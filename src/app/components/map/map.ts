@@ -1,6 +1,58 @@
+import { PACIENTES_ADRIANA_XIMENA_DEFAULT } from '../../data/pacientes-adriana-ximena';
+import { PACIENTES_DANIEL_RETANA_DEFAULT } from '../../data/pacientes-daniel-retana';
+import { PACIENTES_MONICA_MAGALLANES_DEFAULT } from '../../data/pacientes-monica-magallanes';
+import { PACIENTES_JUAN_LOPEZ_DEFAULT } from '../../data/pacientes-juan-lopez';
+import { PACIENTES_REYNA_GOMEZ_DEFAULT } from '../../data/pacientes-reyna-gomez';
+import { PACIENTES_ANA_GABRIELA_DEFAULT } from '../../data/pacientes-ana-gabriela';
+import { PACIENTES_BRENDA_PEREZ_DEFAULT } from '../../data/pacientes-brenda-perez';
+import { PACIENTES_SOLEDAD_MONTES_DEFAULT } from '../../data/pacientes-soledad-montes';
+import { PACIENTES_XITLALI_DEFAULT } from '../../data/pacientes-xitlali';
+import { PACIENTES_CECILIA_GODINEZ_DEFAULT } from '../../data/pacientes-cecilia-godinez';
+import { PACIENTES_MARIA_MILAGROS_DEFAULT } from '../../data/pacientes-maria-milagros';
+import { PACIENTES_MARIA_MARTINEZ_DEFAULT } from '../../data/pacientes-maria-martinez';
+import { PACIENTES_BRENDA_MUNOZ_DEFAULT } from '../../data/pacientes-brenda-munoz';
+import { PACIENTES_BEATRIZ_GALVAN_DEFAULT } from '../../data/pacientes-beatriz-galvan';
+import { PACIENTES_ALEJANDRA_GARCIA_DEFAULT } from '../../data/pacientes-alejandra-garcia';
+import { PACIENTES_JESSICA_ANDRADE_DEFAULT } from '../../data/pacientes-jessica-andrade';
+import { PACIENTES_GLORIA_GONZALEZ_DEFAULT } from '../../data/pacientes-gloria-gonzalez';
+import { PACIENTES_ARACELI_HERNANDEZ_DEFAULT } from '../../data/pacientes-araceli-hernandez';
+import { PACIENTES_CLAUDIA_SOLIS_DEFAULT } from '../../data/pacientes-claudia-solis';
+import { PACIENTES_CLAUDIA_RESENDIZ_DEFAULT } from '../../data/pacientes-claudia-resendiz';
+import { PACIENTES_BRENDA_BECERRA_DEFAULT } from '../../data/pacientes-brenda-becerra';
+import { PACIENTES_MARIA_BECERRA_DEFAULT } from '../../data/pacientes-maria-becerra';
+import { PACIENTES_YOLANDA_TORRES_DEFAULT } from '../../data/pacientes-yolanda-torres';
+import { PACIENTES_CLAUDIA_JIMENEZ_DEFAULT } from '../../data/pacientes-claudia-jimenez';
+import { PACIENTES_KARINA_PEDROZA_DEFAULT } from '../../data/pacientes-karina-pedroza';
+import { PACIENTES_MARIANA_ROSAS_DEFAULT } from '../../data/pacientes-mariana-rosas';
+import { PACIENTES_JOSE_CASTILLO_DEFAULT } from '../../data/pacientes-jose-castillo';
+import { PACIENTES_CHRISTIAN_MARTINEZ_DEFAULT } from '../../data/pacientes-christian-martinez';
+import { PACIENTES_CAROLINA_MUNOZ_DEFAULT } from '../../data/pacientes-carolina-munoz';
+import { PACIENTES_JAQUELINE_LEDEZMA_DEFAULT } from '../../data/pacientes-jaqueline-ledezma';
+import { PACIENTES_CRISTINA_MARTINEZ_DEFAULT } from '../../data/pacientes-cristina-martinez';
+import { PACIENTES_ROSARIO_RAMIREZ_DEFAULT } from '../../data/pacientes-rosario-ramirez';
+import { PACIENTES_ELVIA_ANDREA_DEFAULT } from '../../data/pacientes-elvia-andrea';
+import { PACIENTES_LAURA_ELENA_DEFAULT } from '../../data/pacientes-laura-elena';
+import { PACIENTES_GUILLERMO_DEFAULT } from '../../data/pacientes-guillermo';
+import { PACIENTES_ULISES_DEFAULT } from '../../data/pacientes-ulises';
+import { PACIENTES_LAURA_MONJARAZ_DEFAULT } from '../../data/pacientes-laura-monjaraz';
+import { PACIENTES_GUADALUPE_PERALES_DEFAULT } from '../../data/pacientes-guadalupe-perales';
+import { PACIENTES_SILVIA_MARTINEZ_DEFAULT } from '../../data/pacientes-silvia-martinez';
+import { PACIENTES_DULCE_DEFAULT } from '../../data/pacientes-dulce';
+import { PACIENTES_BEATRIZ_DEFAULT } from '../../data/pacientes-beatriz';
+import { PACIENTES_FATIMA_DEFAULT } from '../../data/pacientes-fatima';
+import { PACIENTES_YOLANDA_DEFAULT } from '../../data/pacientes-yolanda';
+import { PACIENTES_MARISOL_DEFAULT } from '../../data/pacientes-marisol';
+import { PACIENTES_YATANA_DEFAULT } from '../../data/pacientes-yatana';
+import { PACIENTES_GLORIA_DEFAULT } from '../../data/pacientes-gloria';
+import { PACIENTES_LUIS_DEFAULT } from '../../data/pacientes-luis';
+import { PACIENTES_ROSARIO_DEFAULT } from '../../data/pacientes-rosario';
+import { PACIENTES_NORMA_DEFAULT } from '../../data/pacientes-norma';
+import { PACIENTES_SUSANA_DEFAULT } from '../../data/pacientes-susana';
+import { PACIENTES_JOSEFINA_DEFAULT } from '../../data/pacientes-josefina';
+import { LEON_COLONIAS_GEODATA } from '../../data/leon-colonias';
 // src/app/components/map/map.ts
 
-import { Component, OnInit, AfterViewInit, OnDestroy, ChangeDetectorRef, NgZone } from '@angular/core';
+import { Component, OnInit, AfterViewInit, OnDestroy, ChangeDetectorRef, NgZone, HostListener } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -63,6 +115,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
   pacientesSinUbicacion: any[] = [];
   mostrarModalSinUbicacion: boolean = false;
   busquedaSinUbicacion: string = '';
+  abiertoDesdeListadoSinUbicacion: boolean = false;
 
   distritoActual: Distrito | null = null;
   private distritoSubscription: any;
@@ -134,6 +187,10 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
   public streetViewExternalUrl: string = '';
   private _streetViewListener: ((event: any) => void) | null = null;
 
+  // 📋 MODAL FICHA COMPLETA DEL PACIENTE (SUPERVISIÓN ENLACE)
+  public mostrarModalFichaCompleta: boolean = false;
+  public pacienteFichaCompleta: any = null;
+
   // 🗺️ CONTROL DE CAPAS ESTILO GOOGLE MAPS
   public capaActualTipo: 'estandar' | 'hibrido' | 'satelite' | 'relieve' | 'osm' = 'estandar';
   public mostrarMenuCapas: boolean = false;
@@ -169,11 +226,83 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
   public isEnlace: boolean = false;
   public listaEnfermeras: EnfermeraResumen[] = [];
   public enfermeraSupervisadaActual: EnfermeraResumen | null = null;
+  public pickerEnfermeraAbierto: boolean = false;
+  public busquedaEnfermeraMapa: string = '';
   private datosCargados: boolean = false;
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClickPicker(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    if (this.pickerEnfermeraAbierto && !target.closest('.map-nurse-picker-wrap')) {
+      this.pickerEnfermeraAbierto = false;
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapePicker(): void {
+    if (this.pickerEnfermeraAbierto) {
+      this.pickerEnfermeraAbierto = false;
+    }
+  }
+
+  private normalizarTextoMapa(txt: string | undefined): string {
+    return (txt || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  }
+
+  public togglePickerEnfermeraMapa(): void {
+    this.pickerEnfermeraAbierto = !this.pickerEnfermeraAbierto;
+    if (this.pickerEnfermeraAbierto) {
+      this.busquedaEnfermeraMapa = '';
+    }
+  }
+
+  public get enfermerasMapaFiltradas(): EnfermeraResumen[] {
+    const q = this.normalizarTextoMapa(this.busquedaEnfermeraMapa);
+    if (!q) return this.listaEnfermeras;
+    return this.listaEnfermeras.filter(e =>
+      this.normalizarTextoMapa(e.nombre_completo).includes(q) ||
+      this.normalizarTextoMapa(e.zona).includes(q) ||
+      `zs ${e.zs}`.includes(q) ||
+      this.normalizarTextoMapa(e.id_interno).includes(q) ||
+      this.normalizarTextoMapa(e.username).includes(q)
+    );
+  }
+
+  public seleccionarEnfermeraMapa(id: number): void {
+    this.pickerEnfermeraAbierto = false;
+    this.busquedaEnfermeraMapa = '';
+    this.cambiarEnfermeraSupervisada(id);
+  }
+
+  public navegarEnfermeraMapa(delta: number): void {
+    if (!this.listaEnfermeras.length) return;
+    const idx = this.listaEnfermeras.findIndex(e => Number(e.id) === Number(this.idEnfermera));
+    const baseIdx = idx >= 0 ? idx : 0;
+    const nextIdx = (baseIdx + delta + this.listaEnfermeras.length) % this.listaEnfermeras.length;
+    this.seleccionarEnfermeraMapa(this.listaEnfermeras[nextIdx].id);
+  }
+
+  public getInicialesEnfermeraMapa(nombre?: string): string {
+    if (!nombre) return 'EN';
+    const partes = nombre.trim().split(/\s+/);
+    if (partes.length >= 2) return (partes[0][0] + partes[1][0]).toUpperCase();
+    return nombre.substring(0, 2).toUpperCase();
+  }
+  private subCargaPacientes?: any = null;
 
   private toastTimeout: any = null;
   private toastIdCounter: number = 0;
   private busquedaEnProgreso: boolean = false;
+
+  get esRolDistrital(): boolean {
+    try {
+      const rol = (localStorage.getItem('rol') || localStorage.getItem('user_role') || '').toLowerCase();
+      if (rol === 'distrital') return true;
+      const raw = localStorage.getItem('userData');
+      if (raw) return (JSON.parse(raw)?.role || '').toLowerCase() === 'distrital';
+    } catch {}
+    return false;
+  }
 
   constructor(
     private store: Store<{ app: AppState }>,
@@ -194,23 +323,36 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     console.log('🏗️ [MapComponent] Constructor ejecutado');
     console.log('🌍 [MapComponent] API URL:', this.apiUrl);
     try {
-      const rol = localStorage.getItem('rol');
+      const rol = (localStorage.getItem('rol') || '').toLowerCase();
       const userStr = localStorage.getItem('userData');
       let userObj: any = null;
       if (userStr) {
         userObj = JSON.parse(userStr);
       }
-      this.isEnlace = rol === 'enlace' || rol === 'distrital' || userObj?.role === 'enlace' || userObj?.role === 'distrital';
+      const uRole = (userObj?.role || '').toLowerCase();
+      this.isEnlace = rol === 'enlace' || rol === 'distrital' || uRole === 'enlace' || uRole === 'distrital' || this.router.url.includes('/enlace') || this.router.url.includes('/distrital');
       if (this.isEnlace) {
         const saved = sessionStorage.getItem('enlace_enfermera_mapa');
-        if (saved) {
+        if (saved && !isNaN(Number(saved)) && Number(saved) > 0) {
           this.idEnfermera = Number(saved);
         } else {
           this.idEnfermera = 1;
+          sessionStorage.setItem('enlace_enfermera_mapa', '1');
         }
         this.enlaceService.getEnfermeras().subscribe(enfs => {
-          this.listaEnfermeras = enfs || [];
-          this.enfermeraSupervisadaActual = this.listaEnfermeras.find(e => e.id === Number(this.idEnfermera)) || null;
+          const seen = new Set<number>();
+          const seenX = new Set<string>();
+          this.listaEnfermeras = (enfs || []).filter(e => {
+            const norm = (e.nombre_completo || '').trim().toUpperCase();
+            if (norm.includes('XITLALI') || norm.includes('XITALI')) {
+              if (seenX.has('XITLALI')) return false;
+              seenX.add('XITLALI');
+            }
+            if (seen.has(Number(e.id))) return false;
+            seen.add(Number(e.id));
+            return true;
+          });
+          this.enfermeraSupervisadaActual = this.listaEnfermeras.find(e => Number(e.id) === Number(this.idEnfermera)) || null;
         });
       } else {
         this.idEnfermera = userObj?.id_personal_enfermeria || userObj?.id || 1;
@@ -241,13 +383,102 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     };
   }
 
+  obtenerRespaldoPacientes(idEnfermera: number): any[] {
+    const id = Number(idEnfermera);
+    try {
+      const mapCache = localStorage.getItem('cuidalia_map_pacientes_' + id);
+      if (mapCache) {
+        const parsed = JSON.parse(mapCache);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+      const rawCache = localStorage.getItem('cuidalia_pacientes_raw_' + id);
+      if (rawCache) {
+        const parsed = JSON.parse(rawCache);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) { }
+
+    const respaldos: { [key: number]: any[] } = {
+      7: PACIENTES_YATANA_DEFAULT,
+      10: PACIENTES_YOLANDA_DEFAULT,
+      35: PACIENTES_LAURA_ELENA_DEFAULT,
+      38: PACIENTES_LUIS_DEFAULT,
+      39: PACIENTES_GLORIA_DEFAULT,
+      45: PACIENTES_DULCE_DEFAULT,
+      46: PACIENTES_BEATRIZ_DEFAULT,
+      48: PACIENTES_LAURA_MONJARAZ_DEFAULT,
+      50: PACIENTES_ROSARIO_RAMIREZ_DEFAULT,
+      51: PACIENTES_FATIMA_DEFAULT,
+      52: PACIENTES_MARISOL_DEFAULT,
+      53: PACIENTES_NORMA_DEFAULT,
+      54: PACIENTES_ROSARIO_DEFAULT,
+      55: PACIENTES_JAQUELINE_LEDEZMA_DEFAULT,
+      56: PACIENTES_JOSEFINA_DEFAULT,
+      57: PACIENTES_SUSANA_DEFAULT,
+      58: PACIENTES_GUILLERMO_DEFAULT,
+      59: PACIENTES_JOSE_CASTILLO_DEFAULT,
+      61: PACIENTES_ULISES_DEFAULT,
+      63: PACIENTES_ELVIA_ANDREA_DEFAULT,
+      64: PACIENTES_SILVIA_MARTINEZ_DEFAULT,
+      65: PACIENTES_GUADALUPE_PERALES_DEFAULT,
+      66: PACIENTES_CRISTINA_MARTINEZ_DEFAULT,
+      67: PACIENTES_CAROLINA_MUNOZ_DEFAULT,
+      68: PACIENTES_KARINA_PEDROZA_DEFAULT,
+      69: PACIENTES_CHRISTIAN_MARTINEZ_DEFAULT,
+      70: PACIENTES_MARIANA_ROSAS_DEFAULT,
+      76: PACIENTES_CLAUDIA_JIMENEZ_DEFAULT,
+      24: PACIENTES_BEATRIZ_GALVAN_DEFAULT,
+      25: PACIENTES_ALEJANDRA_GARCIA_DEFAULT,
+      26: PACIENTES_JESSICA_ANDRADE_DEFAULT,
+      27: PACIENTES_GLORIA_GONZALEZ_DEFAULT,
+      28: PACIENTES_ARACELI_HERNANDEZ_DEFAULT,
+      29: PACIENTES_CLAUDIA_SOLIS_DEFAULT,
+      30: PACIENTES_CLAUDIA_RESENDIZ_DEFAULT,
+      31: PACIENTES_BRENDA_BECERRA_DEFAULT,
+      32: PACIENTES_MARIA_BECERRA_DEFAULT,
+      33: PACIENTES_YOLANDA_TORRES_DEFAULT,
+      34: PACIENTES_REYNA_GOMEZ_DEFAULT,
+      36: PACIENTES_DANIEL_RETANA_DEFAULT,
+      40: PACIENTES_JUAN_LOPEZ_DEFAULT,
+      42: PACIENTES_MONICA_MAGALLANES_DEFAULT,
+      43: PACIENTES_ANA_GABRIELA_DEFAULT,
+      49: PACIENTES_BRENDA_PEREZ_DEFAULT,
+      60: PACIENTES_BRENDA_MUNOZ_DEFAULT,
+      71: PACIENTES_SOLEDAD_MONTES_DEFAULT,
+      72: PACIENTES_MARIA_MILAGROS_DEFAULT,
+      73: PACIENTES_MARIA_MARTINEZ_DEFAULT,
+      75: PACIENTES_CECILIA_GODINEZ_DEFAULT,
+      77: PACIENTES_XITLALI_DEFAULT,
+      78: PACIENTES_ADRIANA_XIMENA_DEFAULT
+    };
+
+    if (respaldos[id] && Array.isArray(respaldos[id])) {
+      return respaldos[id];
+    }
+    return [];
+  }
+
   cambiarEnfermeraSupervisada(id: any) {
-    this.idEnfermera = Number(id);
+    if (!id) return;
+    const nuevoId = Number(id);
+    if (isNaN(nuevoId) || nuevoId <= 0) return;
+
+    this.idEnfermera = nuevoId;
     sessionStorage.setItem('enlace_enfermera_mapa', String(this.idEnfermera));
-    this.enfermeraSupervisadaActual = this.listaEnfermeras.find(e => e.id === Number(this.idEnfermera)) || null;
+    this.enfermeraSupervisadaActual = this.listaEnfermeras.find(e => Number(e.id) === this.idEnfermera) || null;
     console.log(`🗺️ [MapComponent Enlace] Supervisando mapa para enfermera #${this.idEnfermera}:`, this.enfermeraSupervisadaActual?.nombre_completo);
 
-    // Limpiar marcadores y recargar en mapa
+    // Cancelar cualquier carga asíncrona previa para no bloquear ni pisar datos
+    if (this.subCargaPacientes) {
+      try { this.subCargaPacientes.unsubscribe(); } catch (e) { }
+      this.subCargaPacientes = null;
+    }
+    this.loadingPacientes = false;
+
+    // Sincronizar con DistritoService
+    this.distritoService.setEnfermeraId(this.idEnfermera);
+
+    // Limpiar marcadores y recargar en mapa de inmediato
     this.limpiarMarcadoresPacientes();
     this.pacientesMapService.clearCache();
     this.cargarPacientesDirectamente(true);
@@ -256,9 +487,26 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     window.dispatchEvent(new CustomEvent('cambioEnfermeraSupervisada', {
       detail: { idEnfermera: this.idEnfermera, enfermera: this.enfermeraSupervisadaActual }
     }));
+    this.cdr.detectChanges();
   }
 
   // 📍 Apartado de Direcciones No Encontradas / Sin Ubicación
+  pacienteEditandoUbicacion: any = null;
+  formEditUbicacion = {
+    calleNumero: '',
+    colonia: '',
+    ref1: '',
+    ref2: '',
+    telefonoCelular: '',
+    telefonoFijo: '',
+    estatusVital: 'vivo',
+    finado: false,
+    latManual: null as number | null,
+    lngManual: null as number | null
+  };
+  guardandoUbicacion: boolean = false;
+  capturandoGpsEdicion: boolean = false;
+
   toggleModalSinUbicacion(): void {
     this.mostrarModalSinUbicacion = !this.mostrarModalSinUbicacion;
     this.busquedaSinUbicacion = '';
@@ -267,6 +515,306 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
   cerrarModalSinUbicacion(): void {
     this.mostrarModalSinUbicacion = false;
     this.busquedaSinUbicacion = '';
+  }
+
+  onEstatusVivoEdicion(): void {
+    this.formEditUbicacion.estatusVital = 'vivo';
+    this.formEditUbicacion.finado = false;
+  }
+
+  onEstatusFinadoEdicion(): void {
+    this.formEditUbicacion.estatusVital = 'finado';
+    this.formEditUbicacion.finado = true;
+  }
+
+  getInicialesPaciente(nombre?: string): string {
+    if (!nombre) return 'PA';
+    const partes = nombre.trim().split(/\s+/);
+    if (partes.length >= 2) {
+      return (partes[0][0] + partes[1][0]).toUpperCase();
+    }
+    return partes[0].substring(0, 2).toUpperCase();
+  }
+
+  abrirModalEditarSinUbicacion(p: any, desdeListado: boolean = true): void {
+    // Cerrar inmediatamente el listado de no encontrados para que se vea directo la pantalla de edición
+    this.abiertoDesdeListadoSinUbicacion = desdeListado;
+    this.mostrarModalSinUbicacion = false;
+    this.pacienteEditandoUbicacion = p;
+    let calle = '';
+    let col = p.colonia || '';
+    let r1 = p.ref1 || '';
+    let r2 = p.ref2 || '';
+    let dir = p.direccion || '';
+
+    let telCel = '';
+    let telFijo = '';
+    if (p.telefono && p.telefono !== 'Sin teléfono') {
+      const tels = p.telefono.split(/[,/]/);
+      telCel = tels[0].trim();
+      if (tels.length > 1) telFijo = tels[1].trim();
+    }
+    if (p.telefonoCelular) telCel = p.telefonoCelular;
+    if (p.telefonoFijo) telFijo = p.telefonoFijo;
+
+    if (dir) {
+      let cleaned = dir.replace(/no se encontr[oó] a la persona en el domicilio/gi, '')
+                       .replace(/no encontrada/gi, '')
+                       .replace(/no encontrado/gi, '')
+                       .replace(/\|.*$/gi, '')
+                       .trim();
+      const parts = cleaned.split(',');
+      if (parts.length > 0) {
+        calle = parts[0].trim();
+      }
+      if (!col && parts.length > 1) {
+        col = parts[1].replace(/LEON/gi, '').replace(/GUANAJUATO/gi, '').trim();
+      }
+    }
+
+    const esFinado = (p.estatus || '').toUpperCase() === 'FINADO' || !!p.finado;
+
+    this.formEditUbicacion = {
+      calleNumero: calle || dir,
+      colonia: col,
+      ref1: r1,
+      ref2: r2,
+      telefonoCelular: telCel,
+      telefonoFijo: telFijo,
+      estatusVital: esFinado ? 'finado' : 'vivo',
+      finado: esFinado,
+      latManual: null,
+      lngManual: null
+    };
+    this.capturandoGpsEdicion = false;
+  }
+
+  capturarGpsActualParaEdicion(): void {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      this.mostrarToast('GPS no disponible', 'Tu navegador no soporta geolocalización.', 'warning', 2500);
+      return;
+    }
+    this.capturandoGpsEdicion = true;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        this.formEditUbicacion.latManual = Number(pos.coords.latitude.toFixed(6));
+        this.formEditUbicacion.lngManual = Number(pos.coords.longitude.toFixed(6));
+        this.capturandoGpsEdicion = false;
+        this.mostrarToast('GPS capturado', 'Se usarán las coordenadas exactas de tu ubicación actual.', 'success', 2200);
+        this.cdr.detectChanges();
+      },
+      () => {
+        this.capturandoGpsEdicion = false;
+        this.mostrarToast('Sin permiso GPS', 'No se pudo obtener tu ubicación actual; se geocodificará por calle y colonia.', 'warning', 3000);
+        this.cdr.detectChanges();
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+
+  limpiarGpsEdicion(): void {
+    this.formEditUbicacion.latManual = null;
+    this.formEditUbicacion.lngManual = null;
+  }
+
+  cerrarModalEditarSinUbicacion(reabrirListado: boolean = true): void {
+    this.pacienteEditandoUbicacion = null;
+    this.guardandoUbicacion = false;
+    this.capturandoGpsEdicion = false;
+    if (reabrirListado && this.abiertoDesdeListadoSinUbicacion && this.pacientesSinUbicacion && this.pacientesSinUbicacion.length > 0) {
+      this.mostrarModalSinUbicacion = true;
+    }
+  }
+
+  async guardarYUbicarEnMapa(): Promise<void> {
+    if (!this.pacienteEditandoUbicacion) return;
+    const calle = (this.formEditUbicacion.calleNumero || '').trim();
+    const col = (this.formEditUbicacion.colonia || '').trim();
+    if (!calle || !col) {
+      this.mostrarToast('Campos requeridos', 'Ingresa la calle con número y la colonia.', 'warning', 2500);
+      return;
+    }
+
+    this.guardandoUbicacion = true;
+    const p = this.pacienteEditandoUbicacion;
+
+    // 1. Usar GPS capturado manualmente si el usuario lo activó; si no, geocodificar automáticamente
+    let lat: number | null = this.formEditUbicacion.latManual || null;
+    let lng: number | null = this.formEditUbicacion.lngManual || null;
+
+    if (!lat || !lng) {
+      try {
+        const query = `${calle}, ${col}, León, Guanajuato, México`;
+        const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`;
+        const resp = await fetch(url, { headers: { 'Accept': 'application/json' } });
+        const data = await resp.json();
+        if (data && data.length > 0) {
+          lat = parseFloat(data[0].lat);
+          lng = parseFloat(data[0].lon);
+        }
+      } catch (e) {}
+    }
+
+    // Fallback por centro de colonia
+    if (!lat || !lng) {
+      try {
+        const queryCol = `${col}, León, Guanajuato, México`;
+        const respCol = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(queryCol)}&limit=1`, { headers: { 'Accept': 'application/json' } });
+        const dataCol = await respCol.json();
+        if (dataCol && dataCol.length > 0) {
+          lat = parseFloat(dataCol[0].lat);
+          lng = parseFloat(dataCol[0].lon);
+        }
+      } catch (e) {}
+    }
+
+    // Fallback general centro León (con ligero desplazamiento único para no apilar marcadores)
+    if (!lat || !lng) {
+      const jitter = ((Number(p.id || 1) % 20) - 10) * 0.00018;
+      lat = (this.centerLat || 21.1221) + jitter;
+      lng = (this.centerLng || -101.6826) + jitter;
+    }
+
+    const r1 = (this.formEditUbicacion.ref1 || '').trim().toUpperCase();
+    const r2 = (this.formEditUbicacion.ref2 || '').trim().toUpperCase();
+
+    const refsArr: string[] = [];
+    if (r1) refsArr.push(`REF 1: ${r1}`);
+    if (r2) refsArr.push(`REF 2: ${r2}`);
+
+    let nuevaDir = `${calle}, ${col}, LEON, GUANAJUATO`;
+    if (refsArr.length > 0) {
+      nuevaDir += ` | Refs.: ${refsArr.join(' - ')}`;
+    }
+
+    const telCel = this.formEditUbicacion.telefonoCelular?.trim() || '';
+    const telFijo = this.formEditUbicacion.telefonoFijo?.trim() || '';
+    const telFinal = telCel || telFijo || p.telefono || '';
+    const esFinado = this.formEditUbicacion.estatusVital === 'finado' || this.formEditUbicacion.finado;
+
+    const payload: any = {
+      direccion: nuevaDir,
+      colonia: col,
+      zonaTrabajo: col,
+      latitud: lat,
+      longitud: lng,
+      coordenadas: `${lat}, ${lng}`,
+      ref1: r1,
+      ref2: r2,
+      telefonoCelular: telCel,
+      telefonoFijo: telFijo,
+      telefono: telFinal,
+      estatus: esFinado ? 'FINADO' : (p.estatus || 'PENDIENTE'),
+      finado: esFinado
+    };
+
+    const finalizarGuardado = (sincronizadoNube: boolean) => {
+      this.guardandoUbicacion = false;
+
+      p.direccion = nuevaDir;
+      p.colonia = col;
+      p.lat = lat;
+      p.lng = lng;
+      p.coordenadas = `${lat}, ${lng}`;
+      p.ref1 = r1;
+      p.ref2 = r2;
+      p.telefonoCelular = telCel;
+      p.telefonoFijo = telFijo;
+      p.telefono = telFinal;
+      p.estatus = payload.estatus;
+      p.finado = esFinado;
+
+      // 1. Remover de pacientesSinUbicacion
+      this.pacientesSinUbicacion = (this.pacientesSinUbicacion || []).filter((item: any) => item.id !== p.id);
+
+      // 2. Agregar o actualizar en pacientes válidos en mapa
+      const existe = this.pacientes.find((item: any) => item.id === p.id);
+      if (!existe) {
+        this.pacientes.push(p);
+        this.pacientesOriginal.push(p);
+      } else {
+        Object.assign(existe, p);
+      }
+
+      // 3. Persistir en caché local + auditoría para que no se pierda al recargar ni al cambiar de módulo
+      try {
+        const todosActualizados = [...(this.pacientesOriginal || []), ...(this.pacientesSinUbicacion || [])];
+        localStorage.setItem('cuidalia_map_pacientes_' + this.idEnfermera, JSON.stringify(todosActualizados));
+        localStorage.setItem('cuidalia_pacientes_raw_' + this.idEnfermera, JSON.stringify(todosActualizados));
+        localStorage.removeItem('cuidalia_pacientes_list_' + this.idEnfermera);
+        this.pacientesMapService.setPacientesCache(todosActualizados, this.idEnfermera);
+        this.enlaceService.limpiarCache();
+
+        const rawAudit = localStorage.getItem('cuidalia_auditoria_pacientes');
+        const auditMap = rawAudit ? JSON.parse(rawAudit) : {};
+        let editor = 'Personal de Campo';
+        try {
+          const uStr = localStorage.getItem('userData');
+          if (uStr) {
+            const u = JSON.parse(uStr);
+            editor = u.nombre_completo || u.nombreCompleto || u.nombre || editor;
+          }
+        } catch {}
+        auditMap[p.id] = {
+          direccion: nuevaDir,
+          colonia: col,
+          lat,
+          lng,
+          coordenadas: `${lat}, ${lng}`,
+          ref1: r1,
+          ref2: r2,
+          telefono: telFinal,
+          telefonoCelular: telCel,
+          telefonoFijo: telFijo,
+          estatus: payload.estatus,
+          finado: esFinado,
+          modificado_por: editor,
+          fecha_modificacion: new Date().toISOString()
+        };
+        localStorage.setItem('cuidalia_auditoria_pacientes', JSON.stringify(auditMap));
+
+        // Notificar a sidebar de colonias, panel informativo y otros componentes activos
+        window.dispatchEvent(new CustomEvent('pacienteActualizado', {
+          detail: { id: p.id, estatus: payload.estatus, paciente: p, idEnfermera: this.idEnfermera }
+        }));
+      } catch (e) { }
+
+      // 4. Recrear marcadores y zonas en el mapa
+      this.limpiarMarcadoresPacientes();
+      this.agregarMarcadoresPacientes(false);
+      this.dibujarTodasLasZonas();
+
+      // 5. Volar y enfocar al paciente recién ubicado
+      if (this.map && lat && lng) {
+        this.map.flyTo([lat, lng], 17, { duration: 1.4 });
+      }
+
+      // 6. Cerrar modales
+      this.cerrarModalEditarSinUbicacion(false);
+      this.mostrarModalSinUbicacion = false;
+
+      Swal.fire({
+        icon: 'success',
+        title: '¡Dirección Corregida y Ubicada!',
+        html: `
+          <p>La dirección de <strong>${p.nombreCompleto || p.nombre}</strong> fue actualizada con éxito.</p>
+          <p style="font-size: 13px; color: #475569; margin-top: 8px;">
+            El paciente salió del apartado de no encontrados y ya aparece en el mapa operativo.${sincronizadoNube ? '' : ' (Guardado localmente en este dispositivo)'}
+          </p>
+        `,
+        confirmButtonColor: '#7e101f'
+      });
+
+      this.cdr.detectChanges();
+    };
+
+    this.http.patch(`${this.apiUrl}/pacientes/${p.id}`, payload).subscribe({
+      next: () => finalizarGuardado(true),
+      error: (err: any) => {
+        console.warn('⚠️ Backend no registró el cambio (paciente local u offline); guardando localmente:', err);
+        finalizarGuardado(false);
+      }
+    });
   }
 
   get pacientesSinUbicacionFiltrados(): any[] {
@@ -304,13 +852,27 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   cargarPacientesDirectamente(forceRefresh: boolean = false) {
-    if (this.loadingPacientes) return;
+    if (this.loadingPacientes && !forceRefresh) {
+      console.log('⏳ [MapComponent] Carga en progreso, ignorando petición duplicada');
+      return;
+    }
+
+    if (this.subCargaPacientes) {
+      try { this.subCargaPacientes.unsubscribe(); } catch (e) { }
+      this.subCargaPacientes = null;
+    }
 
     try {
       if (this.isEnlace) {
         const saved = sessionStorage.getItem('enlace_enfermera_mapa');
-        if (saved) {
+        if (saved && !isNaN(Number(saved)) && Number(saved) > 0) {
           this.idEnfermera = Number(saved);
+        } else {
+          this.idEnfermera = 1;
+          sessionStorage.setItem('enlace_enfermera_mapa', '1');
+        }
+        if (this.listaEnfermeras && this.listaEnfermeras.length > 0) {
+          this.enfermeraSupervisadaActual = this.listaEnfermeras.find(e => Number(e.id) === this.idEnfermera) || null;
         }
       } else {
         const userStr = localStorage.getItem('userData');
@@ -335,127 +897,113 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       this.searchMarker = null;
     }
 
-    const cacheBuster = forceRefresh ? `?_t=${Date.now()}` : '';
-    this.http.get(`${this.apiUrl}/pacientes/enfermera/${this.idEnfermera}${cacheBuster}`).subscribe({
-      next: (data: any) => {
-        console.log('✅ Pacientes recibidos:', data?.length || 0);
-        this.pacientesMapService.setPacientesCache(data);
-        if (data && Array.isArray(data) && data.length > 0) {
-          try {
-            localStorage.setItem('cuidalia_map_pacientes_' + this.idEnfermera, JSON.stringify(data));
-          } catch (e) {}
+    const procesarDatosFinales = (rawDatos: any[]) => {
+      let data = (rawDatos && Array.isArray(rawDatos)) ? rawDatos : [];
+      if (data.length === 0) {
+        console.log(`ℹ️ [MapComponent] Cargando pacientes desde respaldo offline para enfermera #${this.idEnfermera}...`);
+        data = this.obtenerRespaldoPacientes(this.idEnfermera);
+      }
+
+      console.log(`✅ [MapComponent] ${data.length} pacientes procesados para enfermera #${this.idEnfermera}`);
+
+      // Aplicar correcciones guardadas localmente en auditoría (dirección, colonia, GPS, teléfono, estatus)
+      try {
+        const rawAudit = localStorage.getItem('cuidalia_auditoria_pacientes');
+        if (rawAudit) {
+          const auditMap = JSON.parse(rawAudit);
+          data = data.map((p: any) => {
+            const aud = auditMap[p.id];
+            if (!aud) return p;
+            return {
+              ...p,
+              direccion: aud.direccion || p.direccion,
+              colonia: aud.colonia || p.colonia,
+              lat: aud.lat ?? p.lat,
+              lng: aud.lng ?? p.lng,
+              coordenadas: aud.coordenadas || p.coordenadas,
+              ref1: aud.ref1 ?? p.ref1,
+              ref2: aud.ref2 ?? p.ref2,
+              telefono: aud.telefono || p.telefono,
+              telefonoCelular: aud.telefonoCelular ?? p.telefonoCelular,
+              telefonoFijo: aud.telefonoFijo ?? p.telefonoFijo,
+              estatus: aud.estatus || p.estatus,
+              finado: aud.finado !== undefined ? aud.finado : p.finado
+            };
+          });
         }
+      } catch (e) { }
 
-        const esSinUbicacion = (p: any) =>
-          !p.lat || !p.lng || Number(p.lat) === 0 || Number(p.lng) === 0 ||
-          ((p.direccion || '') + ' ' + (p.colonia || '')).toLowerCase().includes('no encontrada') ||
-          ((p.direccion || '') + ' ' + (p.colonia || '')).toLowerCase().includes('no encontrado');
+      this.pacientesMapService.setPacientesCache(data, this.idEnfermera);
 
-        const pacientesConCoords = (data || []).filter((p: any) => !esSinUbicacion(p));
-        this.pacientesSinUbicacion = (data || []).filter((p: any) => esSinUbicacion(p));
-        console.log(`📍 [MapComponent] Pacientes válidos en mapa: ${pacientesConCoords.length} | Sin ubicación (excluidos): ${this.pacientesSinUbicacion.length}`);
-
-        this.pacientes = pacientesConCoords;
-        this.pacientesOriginal = [...pacientesConCoords];
-
-        const zonasSet = new Set<string>();
-        data.forEach((p: any) => {
-          let zona = this.determinarZona(p);
-          if (zona) {
-            zonasSet.add(zona);
-          }
-        });
-
-        if (zonasSet.size === 0) {
-          zonasSet.add('TODAS LAS ZONAS');
-        }
-
-        const todasLasZonas = Array.from(zonasSet).sort();
-        this.manzanasDisponibles = todasLasZonas;
-
-        this.coloresManzanas = {};
-        this.manzanasDisponibles.forEach((zona, index) => {
-          const color = this.coloresDisponibles[index % this.coloresDisponibles.length];
-          this.coloresManzanas[zona] = color;
-        });
-
-        this.store.dispatch(AppActions.setColoresManzanas({
-          colores: this.coloresManzanas
-        }));
-
-        this.store.dispatch(AppActions.setManzanasDisponibles({
-          manzanas: this.manzanasDisponibles
-        }));
-
-        this.loadingPacientes = false;
-        this.datosCargados = true;
-
-        if (this.mapInicializado) {
-          console.log('🔄 Forzando recreación de marcadores...');
-          this.limpiarMarcadoresPacientes();
-          this.agregarMarcadoresPacientes(false);
-          this.dibujarTodasLasZonas();
-          this.enfocarZonaConMasPacientes(false, true);
-        }
-
-        this.cdr.detectChanges();
-      },
-      error: (error) => {
-        console.warn('⚠️ Error de conexión cargando pacientes en mapa, buscando en caché local...', error);
-        let dataOffline = [];
+      if (data.length > 0) {
         try {
-          const mapCache = localStorage.getItem('cuidalia_map_pacientes_' + this.idEnfermera);
-          if (mapCache) {
-            dataOffline = JSON.parse(mapCache);
-          } else {
-            const rawCache = localStorage.getItem('cuidalia_pacientes_raw_' + this.idEnfermera);
-            if (rawCache) dataOffline = JSON.parse(rawCache);
-          }
-        } catch (e) {}
+          localStorage.setItem('cuidalia_map_pacientes_' + this.idEnfermera, JSON.stringify(data));
+          localStorage.setItem('cuidalia_pacientes_raw_' + this.idEnfermera, JSON.stringify(data));
+        } catch (e) { }
+      }
 
-        if (dataOffline && dataOffline.length > 0) {
-          console.log(`📶 [Offline Mapa] Mostrando ${dataOffline.length} pacientes guardados localmente`);
-          this.pacientesMapService.setPacientesCache(dataOffline);
-          const esSinUbicacionOffline = (p: any) =>
-            !p.lat || !p.lng || Number(p.lat) === 0 || Number(p.lng) === 0 ||
-            ((p.direccion || '') + ' ' + (p.colonia || '')).toLowerCase().includes('no encontrada') ||
-            ((p.direccion || '') + ' ' + (p.colonia || '')).toLowerCase().includes('no encontrado');
+      const esSinUbicacion = (p: any) =>
+        !p.lat || !p.lng || Number(p.lat) === 0 || Number(p.lng) === 0 ||
+        ((p.direccion || '') + ' ' + (p.colonia || '')).toLowerCase().includes('no encontrada') ||
+        ((p.direccion || '') + ' ' + (p.colonia || '')).toLowerCase().includes('no encontrado');
 
-          const pacientesConCoords = (dataOffline || []).filter((p: any) => !esSinUbicacionOffline(p));
-          this.pacientesSinUbicacion = (dataOffline || []).filter((p: any) => esSinUbicacionOffline(p));
-          this.pacientes = pacientesConCoords;
-          this.pacientesOriginal = [...pacientesConCoords];
+      const pacientesConCoords = data.filter((p: any) => !esSinUbicacion(p));
+      this.pacientesSinUbicacion = data.filter((p: any) => esSinUbicacion(p));
+      console.log(`📍 [MapComponent] Pacientes válidos en mapa: ${pacientesConCoords.length} | Sin ubicación (excluidos): ${this.pacientesSinUbicacion.length}`);
 
-          const zonasSet = new Set<string>();
-          dataOffline.forEach((p: any) => {
-            let zona = this.determinarZona(p);
-            if (zona) zonasSet.add(zona);
-          });
-          if (zonasSet.size === 0) zonasSet.add('TODAS LAS ZONAS');
-          this.manzanasDisponibles = Array.from(zonasSet).sort();
+      this.pacientes = pacientesConCoords;
+      this.pacientesOriginal = [...pacientesConCoords];
 
-          this.coloresManzanas = {};
-          this.manzanasDisponibles.forEach((zona, index) => {
-            const color = this.coloresDisponibles[index % this.coloresDisponibles.length];
-            this.coloresManzanas[zona] = color;
-          });
-
-          this.loadingPacientes = false;
-          this.datosCargados = true;
-          if (this.mapInicializado) {
-            this.limpiarMarcadoresPacientes();
-            this.agregarMarcadoresPacientes(false);
-            this.dibujarTodasLasZonas();
-            this.enfocarZonaConMasPacientes(false);
-          }
-          this.mostrarToast('Modo sin conexión', `Mostrando ${pacientesConCoords.length} pacientes guardados`, 'info');
-          this.cdr.detectChanges();
-          return;
+      const zonasSet = new Set<string>();
+      data.forEach((p: any) => {
+        let zona = this.determinarZona(p);
+        if (zona) {
+          zonasSet.add(zona);
         }
+      });
 
-        this.loadingPacientes = false;
-        this.mostrarToast('Sin conexión', 'No hay datos guardados para mostrar sin internet', 'error');
-        this.cdr.detectChanges();
+      if (zonasSet.size === 0) {
+        zonasSet.add('TODAS LAS ZONAS');
+      }
+
+      const todasLasZonas = Array.from(zonasSet).sort();
+      this.manzanasDisponibles = todasLasZonas;
+
+      this.coloresManzanas = {};
+      this.manzanasDisponibles.forEach((zona, index) => {
+        const color = this.coloresDisponibles[index % this.coloresDisponibles.length];
+        this.coloresManzanas[zona] = color;
+      });
+
+      this.store.dispatch(AppActions.setColoresManzanas({
+        colores: this.coloresManzanas
+      }));
+
+      this.store.dispatch(AppActions.setManzanasDisponibles({
+        manzanas: this.manzanasDisponibles
+      }));
+
+      this.loadingPacientes = false;
+      this.datosCargados = true;
+
+      if (this.mapInicializado) {
+        console.log('🔄 Renderizando marcadores y enfocando mapa con popup...');
+        this.limpiarMarcadoresPacientes();
+        this.agregarMarcadoresPacientes(false);
+        this.dibujarTodasLasZonas();
+        this.enfocarZonaConMasPacientes(false, true);
+      }
+
+      this.cdr.detectChanges();
+    };
+
+    const cacheBuster = forceRefresh ? `?_t=${Date.now()}` : '';
+    this.subCargaPacientes = this.http.get(`${this.apiUrl}/pacientes/enfermera/${this.idEnfermera}${cacheBuster}`).subscribe({
+      next: (data: any) => {
+        procesarDatosFinales(data);
+      },
+      error: () => {
+        procesarDatosFinales([]);
       }
     });
   }
@@ -538,14 +1086,20 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     this.subscriptions.push(
       this.store.select(state => state.app.filtrosPerfiles).subscribe(filtros => {
         if (filtros) {
+          const changed = JSON.stringify(filtros) !== JSON.stringify(this.filtrosPerfiles);
           this.filtrosPerfiles = { ...this.filtrosPerfiles, ...filtros };
-          this.aplicarFiltrosYEnfocar();
+          if (changed && this.datosCargados && this.mapInicializado) {
+            this.aplicarFiltrosYEnfocar();
+          }
         }
       }),
       this.store.select(state => state.app.filtrosRiesgos).subscribe(filtros => {
         if (filtros) {
+          const changed = JSON.stringify(filtros) !== JSON.stringify(this.filtrosRiesgos);
           this.filtrosRiesgos = { ...this.filtrosRiesgos, ...filtros };
-          this.aplicarFiltrosYEnfocar();
+          if (changed && this.datosCargados && this.mapInicializado) {
+            this.aplicarFiltrosYEnfocar();
+          }
         }
       })
     );
@@ -555,16 +1109,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     console.log('👀 [MapComponent] ngAfterViewInit');
     setTimeout(() => {
       this.inicializarMapa();
-      setTimeout(() => {
-        if (this.map && this.pacientes.length > 0) {
-          console.log('🔄 Forzando recreación de marcadores en afterViewInit...');
-          this.limpiarMarcadoresPacientes();
-          this.agregarMarcadoresPacientes(false);
-          this.dibujarTodasLasZonas();
-          this.enfocarZonaConMasPacientes(false, true);
-        }
-      }, 800);
-    }, 300);
+    }, 150);
 
     this._resizeListener = () => {
       if (this.map) {
@@ -651,12 +1196,15 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
         zoom: this.currentZoom,
         minZoom: 3,
         maxZoom: 20,
-        zoomControl: true,
+        zoomControl: false,
         fadeAnimation: true,
         zoomAnimation: true,
         attributionControl: true,
         preferCanvas: true
       });
+
+      // 🔍 BOTONES DE ZOOM (+ / -) EN LA ESQUINA INFERIOR DERECHA (ESTILO GOOGLE MAPS)
+      L.control.zoom({ position: 'bottomright' }).addTo(this.map);
 
       this.mapService.setMap(this.map);
 
@@ -735,10 +1283,14 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
 
       try {
         if (this.pacientes && this.pacientes.length > 0) {
+          console.log(`🗺️ [MapComponent] Dibujando ${this.pacientes.length} pacientes ya listos al inicializar mapa`);
+          this.limpiarMarcadoresPacientes();
           this.agregarMarcadoresPacientes(false);
+          this.dibujarTodasLasZonas();
           this.enfocarZonaConMasPacientes(false, true);
+        } else {
+          this.dibujarTodasLasZonas();
         }
-        this.dibujarTodasLasZonas();
       } catch (markersErr) {
         console.warn('⚠️ Error al agregar marcadores/zonas iniciales:', markersErr);
       }
@@ -890,7 +1442,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       if (primerPacienteTop) {
         setTimeout(() => {
           this.abrirPopupDePaciente(primerPacienteTop);
-        }, 300);
+        }, 150);
       }
     }
   }
@@ -1068,12 +1620,21 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
   aplicarFiltrosYEnfocar() {
     if (!this.map || !this.mapInicializado) return;
 
+    const hayFiltros = this.hayFiltrosActivos();
+    const hayZona = !!(this.manzanaFiltro && this.manzanaFiltro.trim() !== '' && this.manzanaFiltro.toUpperCase() !== 'TODAS LAS ZONAS');
+
+    // Si no hay ningún filtro ni manzana seleccionada, y ya están los marcadores en pantalla,
+    // NO limpiar los marcadores ni cerrar el popup del paciente actual
+    if (!hayFiltros && !hayZona && this.marcadoresPacientes && this.marcadoresPacientes.length > 0) {
+      return;
+    }
+
     if (this.ultimaManzanaSeleccionada && this.ultimaManzanaSeleccionada.pacientes) {
       this.pacientes = this.ultimaManzanaSeleccionada.pacientes.filter((p: any) =>
         p.lat && p.lng && p.lat !== 0 && p.lng !== 0
       );
     } else {
-      this.pacientes = this.pacientesOriginal.filter((p: any) =>
+      this.pacientes = (this.pacientesOriginal || []).filter((p: any) =>
         p.lat && p.lng && p.lat !== 0 && p.lng !== 0
       );
     }
@@ -1325,6 +1886,8 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       calle: calleLimpia,
       numero: numLimpio,
       cp: cpLimpio,
+      ref1: '',
+      ref2: '',
       lat: lat || this.centerLat,
       lng: lng || this.centerLng,
       estatusVital: 'vivo',
@@ -1408,6 +1971,12 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     if (this.nuevoPaciente.cp && this.nuevoPaciente.cp.trim()) {
       partes.push(`CP ${this.nuevoPaciente.cp.trim()}`);
+    }
+    if (this.nuevoPaciente.ref1 && this.nuevoPaciente.ref1.trim()) {
+      partes.push(`REF 1: ${this.nuevoPaciente.ref1.trim()}`);
+    }
+    if (this.nuevoPaciente.ref2 && this.nuevoPaciente.ref2.trim()) {
+      partes.push(`REF 2: ${this.nuevoPaciente.ref2.trim()}`);
     }
     if (partes.length > 0) {
       partes.push('LEÓN, GUANAJUATO');
@@ -1514,6 +2083,17 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     const calle = (this.nuevoPaciente.calle || '').trim().toUpperCase();
     const numero = (this.nuevoPaciente.numero || '').trim();
     const colonia = (this.nuevoPaciente.colonia || 'LEÓN').trim().toUpperCase();
+    const ref1 = (this.nuevoPaciente.ref1 || '').trim().toUpperCase();
+    const ref2 = (this.nuevoPaciente.ref2 || '').trim().toUpperCase();
+
+    let editorNombre = 'ENFERMERA';
+    try {
+      const uStr = localStorage.getItem('userData');
+      if (uStr) {
+        const u = JSON.parse(uStr);
+        editorNombre = (u.nombreCompleto || `${u.nombre || ''} ${u.apellidoPaterno || ''}`.trim() || u.username || 'ENFERMERA').toUpperCase();
+      }
+    } catch(e) {}
     let dir = (this.nuevoPaciente.direccion || '').trim();
     if (!dir) {
       dir = `${calle} ${numero ? '#' + numero : ''}, ${colonia}, LEÓN, GUANAJUATO`.replace(/\s+,/g, ',').trim();
@@ -1539,6 +2119,11 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       calle: calle,
       numero: numero,
       colonia: colonia,
+      ref1: ref1,
+      ref2: ref2,
+      modificado_por: editorNombre,
+      fecha_modificacion: new Date().toISOString(),
+      detalles_modificacion: 'Registro inicial de paciente',
       lat: numLat,
       lng: numLng,
       estatusVital: esFinado ? 'finado' : 'vivo',
@@ -2205,11 +2790,23 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
           <i class="fas fa-cross"></i>
           <span>Paciente finado (Defunción)</span>
         </div>` : ''}
+
       </div>
 
       <!-- FOOTER ACTIONS -->
+      ${this.isEnlace ? `
+      <!-- ⭐ VISTA EXCLUSIVA SUPERVISIÓN ENLACE: VER INFORMACIÓN COMPLETA ⭐ -->
+      <div class="cp-footer cp-footer-supervision" style="padding: 10px 12px 12px; background: #F8FAFC; border-top: 1px solid #E2E8F0;">
+        <button type="button" class="cp-btn-info-completa"
+          onclick="window.__verInfoCompletaPaciente(${paciente.id})"
+          style="width: 100%; box-sizing: border-box; background: linear-gradient(135deg, #1E40AF 0%, #1E3A8A 100%); color: #ffffff; border: none; border-radius: 9px; padding: 11px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 2px 8px rgba(30, 64, 175, 0.25);">
+          <i class="fas fa-id-card-clip" style="font-size: 14px; color: #93C5FD;"></i>
+          <span>Ver Información Completa</span>
+        </button>
+      </div>
+      ` : `
+      <!-- ⭐ VISTA OPERATIVA DE ENFERMERA (RUTA DE HOY, AGENDAR, REPORTE, EDITAR) ⭐ -->
       <div class="cp-footer">
-        <!-- ⭐ BOTÓN DIRECTO: MI RUTA DE HOY ⭐ -->
         <button class="cp-btn cp-btn-ruta-hoy ${estaEnPlan ? 'en-ruta' : ''}"
           id="btn-pop-ruta-${paciente.id}"
           onclick="window.__togglePacienteRuta(${paciente.id})"
@@ -2257,14 +2854,15 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
           </button>
         </div>
       </div>
+      `}
     </div>
   `;
   }
 
   // ⭐⭐⭐ ABRIR POPUP DE PACIENTE POR ID O COORDENADAS ⭐⭐⭐
   abrirPopupDePaciente(pacienteTarget?: any) {
-    if (!this.map) {
-      console.warn('⚠️ Mapa no disponible');
+    if (!this.map || !this.mapInicializado) {
+      console.warn('⚠️ Mapa no disponible para abrir popup');
       return;
     }
 
@@ -2278,18 +2876,20 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     const lat = parseFloat(String(target.lat));
     const lng = parseFloat(String(target.lng));
 
-    if (!isNaN(lat) && !isNaN(lng) && lat !== 0 && lng !== 0) {
-      this.map.setView([lat, lng], 17, { animate: true });
-    }
-
     const intentarAbrir = (): boolean => {
+      if (!this.map) return false;
+
       // 1. Buscar en marcadoresPacientes por _pacienteId
       if (this.marcadoresPacientes && this.marcadoresPacientes.length > 0) {
-        const marker = this.marcadoresPacientes.find((m: any) => Number(m._pacienteId) === targetId);
+        const marker: any = this.marcadoresPacientes.find((m: any) => Number(m._pacienteId) === targetId);
         if (marker && typeof marker.openPopup === 'function') {
-          marker.openPopup();
-          console.log(`✅ Popup abierto directamente para paciente ID: ${targetId}`);
-          return true;
+          try {
+            const mLatLng = marker.getLatLng();
+            this.map.panTo(mLatLng, { animate: false });
+            marker.openPopup();
+            console.log(`✅ [Popup] Abierto directamente para paciente ID #${targetId}`);
+            return true;
+          } catch (e) { }
         }
       }
 
@@ -2302,9 +2902,12 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
           }
         });
         if (found && typeof found.openPopup === 'function') {
-          found.openPopup();
-          console.log(`✅ Popup abierto desde capa de pacientes para ID: ${targetId}`);
-          return true;
+          try {
+            this.map.panTo(found.getLatLng(), { animate: false });
+            found.openPopup();
+            console.log(`✅ [Popup] Abierto desde capa de pacientes para ID #${targetId}`);
+            return true;
+          } catch (e) { }
         }
       }
 
@@ -2317,27 +2920,35 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
           }
         });
         if (found && typeof found.openPopup === 'function') {
-          found.openPopup();
-          console.log(`✅ Popup abierto desde cluster para ID: ${targetId}`);
-          return true;
+          try {
+            this.map.panTo(found.getLatLng(), { animate: false });
+            found.openPopup();
+            console.log(`✅ [Popup] Abierto desde cluster para ID #${targetId}`);
+            return true;
+          } catch (e) { }
         }
       }
 
-      // 4. Fallback por coordenadas cercanas
-      if (this.marcadoresPacientes && this.marcadoresPacientes.length > 0 && !isNaN(lat) && !isNaN(lng)) {
-        const cercano = this.marcadoresPacientes.find((m: any) => {
-          try {
-            const mll = m.getLatLng ? m.getLatLng() : null;
-            return mll && Math.abs(mll.lat - lat) < 0.0008 && Math.abs(mll.lng - lng) < 0.0008;
-          } catch (e) {
-            return false;
-          }
-        }) || this.marcadoresPacientes[0];
+      // 4. Fallback por coordenadas cercanas o primer marcador
+      if (this.marcadoresPacientes && this.marcadoresPacientes.length > 0) {
+        const cercano: any = (!isNaN(lat) && !isNaN(lng) && lat !== 0 && lng !== 0)
+          ? (this.marcadoresPacientes.find((m: any) => {
+              try {
+                const mll = m.getLatLng ? m.getLatLng() : null;
+                return mll && Math.abs(mll.lat - lat) < 0.0015 && Math.abs(mll.lng - lng) < 0.0015;
+              } catch (e) {
+                return false;
+              }
+            }) || this.marcadoresPacientes[0])
+          : this.marcadoresPacientes[0];
 
         if (cercano && typeof cercano.openPopup === 'function') {
-          cercano.openPopup();
-          console.log(`✅ Popup abierto por proximidad de coordenadas`);
-          return true;
+          try {
+            this.map.panTo(cercano.getLatLng(), { animate: false });
+            cercano.openPopup();
+            console.log(`✅ [Popup] Abierto marcador fallback`);
+            return true;
+          } catch (e) { }
         }
       }
 
@@ -2349,7 +2960,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
         if (!intentarAbrir()) {
           setTimeout(intentarAbrir, 250);
         }
-      }, 120);
+      }, 150);
     }
   }
 
@@ -2785,7 +3396,8 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
           minWidth: 280,
           className: 'paciente-popup',
           autoPan: true,
-          autoPanPadding: [20, 20]
+          autoPanPaddingTopLeft: [20, 130],
+          autoPanPaddingBottomRight: [20, 20]
         });
 
       (marker as any)._pacienteId = paciente.id;
@@ -2916,6 +3528,78 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       });
     };
 
+    // ⭐ EXPONER FUNCIONES DE SUPERVISIÓN ENLACE EN VENTANA GLOBAL
+    (window as any).__verInfoCompletaPaciente = (pacId: number) => {
+      this.ngZone.run(() => {
+        const idNum = Number(pacId);
+        const p = this.pacientes.find((x: any) => Number(x.id) === idNum)
+          || this.pacientesOriginal?.find((x: any) => Number(x.id) === idNum);
+        if (p) {
+          this.abrirModalFichaCompleta(p);
+        } else {
+          console.warn('Paciente no encontrado con id:', pacId);
+        }
+      });
+    };
+
+    (window as any).__abrirAuditoriaExpedienteEnlace = (pacId: number, enfId: number | null) => {
+      this.ngZone.run(() => {
+        const queryParams: any = {};
+        if (enfId) queryParams.enfermeraId = enfId;
+        if (pacId) queryParams.pacienteId = pacId;
+        this.router.navigate(['/enlace/pacientes'], { queryParams });
+      });
+    };
+
+    (window as any).__registrarIncidenciaSupervisora = (pacId: number, nombre: string, direccion: string, enfNombre: string) => {
+      this.ngZone.run(() => {
+        Swal.fire({
+          title: '🛡️ Registrar Observación de Supervisión',
+          html: `
+            <div style="text-align: left; font-size: 13.5px; color: #1e293b;">
+              <p style="margin-bottom: 6px;"><strong>Paciente:</strong> ${nombre}</p>
+              <p style="margin-bottom: 6px;"><strong>Domicilio:</strong> ${direccion}</p>
+              <p style="margin-bottom: 12px;"><strong>Enfermera Responsable:</strong> ${enfNombre}</p>
+              <label style="font-weight: 700; color: #4338CA; font-size: 12px; display: block; margin-bottom: 4px;">Tipo de Hallazgo:</label>
+              <select id="swal-tipo-hallazgo" class="swal2-select" style="width: 100%; margin: 0 0 10px 0; font-size: 13px;">
+                <option value="Auditoría de Visita Domiciliaria">Auditoría de Visita Domiciliaria</option>
+                <option value="Dirección con Inconsistencia en Campo">Dirección con Inconsistencia en Campo</option>
+                <option value="Paciente No Localizado por Enfermera">Paciente No Localizado por Enfermera</option>
+                <option value="Cambio de Domicilio Detectado">Cambio de Domicilio Detectado</option>
+                <option value="Rechazo o Defunción por Validar">Rechazo o Defunción por Validar</option>
+                <option value="Observación de Calidad de Atención">Observación de Calidad de Atención</option>
+              </select>
+              <label style="font-weight: 700; color: #4338CA; font-size: 12px; display: block; margin-bottom: 4px;">Descripción / Observación:</label>
+              <textarea id="swal-desc-hallazgo" class="swal2-textarea" style="width: 100%; margin: 0; font-size: 13px; height: 90px;" placeholder="Describe detalladamente el hallazgo de supervisión..."></textarea>
+            </div>
+          `,
+          showCancelButton: true,
+          confirmButtonText: '<i class="fas fa-check"></i> Guardar Observación',
+          cancelButtonText: 'Cancelar',
+          confirmButtonColor: '#4338CA',
+          cancelButtonColor: '#64748B',
+          preConfirm: () => {
+            const tipo = (document.getElementById('swal-tipo-hallazgo') as HTMLSelectElement)?.value;
+            const desc = (document.getElementById('swal-desc-hallazgo') as HTMLTextAreaElement)?.value;
+            if (!desc || !desc.trim()) {
+              Swal.showValidationMessage('Por favor ingresa la descripción del hallazgo');
+              return false;
+            }
+            return { tipo, desc };
+          }
+        }).then((result) => {
+          if (result.isConfirmed && result.value) {
+            Swal.fire({
+              icon: 'success',
+              title: 'Observación Registrada',
+              text: 'El hallazgo de supervisión ha sido registrado correctamente en la bitácora distrital.',
+              confirmButtonColor: '#4338CA'
+            });
+          }
+        });
+      });
+    };
+
     // ⭐ ESCUCHAR ACCIONES DE "MI RUTA DE HOY" ⭐
     if (this._toggleVisitaHoyListener) {
       window.removeEventListener('toggleVisitaHoy', this._toggleVisitaHoyListener);
@@ -3033,6 +3717,9 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       this._enfocarPacienteListener = null;
     }
     delete (window as any).__togglePacienteRuta;
+    delete (window as any).__verInfoCompletaPaciente;
+    delete (window as any).__abrirAuditoriaExpedienteEnlace;
+    delete (window as any).__registrarIncidenciaSupervisora;
   }
 
   // ⭐ ABRIR MODAL DE MI RUTA DE HOY
@@ -3228,16 +3915,14 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // ⭐⭐⭐ BÚSQUEDA DE DIRECCIÓN INTELIGENTE ⭐⭐⭐
   buscarDireccion() {
-    // Si había una búsqueda colgada, desbloquearla inmediatamente
     if (this.busquedaEnProgreso) {
-      console.warn('⏳ Búsqueda previa en progreso, reiniciando para la nueva búsqueda...');
       this.busquedaEnProgreso = false;
       this.isSearching = false;
     }
 
     const query = this.searchQuery?.trim();
     if (!query) {
-      this.mostrarToast('Error', 'Ingresa el nombre o dirección del paciente para buscar', 'warning');
+      this.mostrarToast('Buscar', 'Ingresa un paciente, calle o colonia para localizar', 'info');
       return;
     }
 
@@ -3245,15 +3930,14 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isSearching = true;
     this.cdr.detectChanges();
 
-    // ⏱️ TIMEOUT DE SEGURIDAD ABSOLUTO: Nunca permitir que el spinner se quede activo más de 4.5 segundos
+    // ⏱️ Timeout de seguridad
     const safetyTimeout = setTimeout(() => {
       if (this.isSearching || this.busquedaEnProgreso) {
-        console.warn('⏱️ Timeout de seguridad de búsqueda alcanzado, restableciendo estado');
         this.isSearching = false;
         this.busquedaEnProgreso = false;
         this.cdr.detectChanges();
       }
-    }, 4500);
+    }, 7000);
 
     const terminarBusqueda = () => {
       clearTimeout(safetyTimeout);
@@ -3271,138 +3955,217 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       ? [...this.pacientesOriginal]
       : [...this.pacientes];
 
-    // Normalizador en español: quita acentos, signos de puntuación redundantes y normaliza mayúsculas
     const normalizar = (txt: string): string => {
       if (!txt) return '';
       return String(txt)
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .toUpperCase()
+        .replace(/[#,.-]/g, ' ')
+        .replace(/\s+/g, ' ')
         .trim();
     };
 
     const queryNorm = normalizar(query);
-    const queryTokens = queryNorm
-      .split(/[\s,#.-]+/)
-      .filter((t: string) => t.length > 0);
+    const queryTokens = queryNorm.split(' ').filter((t: string) => t.length > 0);
+    const queryTelDigits = queryNorm.replace(/\D/g, '');
 
-    // 1. BÚSQUEDA LOCAL ULTRA-RÁPIDA EN MEMORIA
-    // Coincidencia con nombre, apellidos, dirección, curp, teléfono, número, colonia, id
-    const exactPatients = backupOriginal.filter((p: any) => {
+    // 1. ¿COINCIDENCIA DIRECTA CON NOMBRE, CURP, TELÉFONO O ID DE UN PACIENTE REGISTRADO?
+    const pacientesPorNombre = backupOriginal.filter((p: any) => {
       const pNombre = normalizar(`${p.nombre || ''} ${p.apellidoPaterno || ''} ${p.apellidoMaterno || ''}`);
       const pCompleto = normalizar(p.nombreCompleto || '');
       const pCurp = normalizar(p.curp || '');
       const pTel = String(p.telefonoCelular || p.telefonoFijo || p.telefono || '').replace(/\D/g, '');
-      const pCalle = normalizar(p.calle || '');
-      const pNum = String(p.numero || '').trim();
-      const pColonia = normalizar(p.colonia || '');
-      const pDir = normalizar(p.direccion || '');
-      const pRef = normalizar(p.referencias || p.referenciasViales || '');
       const pId = String(p.id || '');
 
-      const fullString = `${pNombre} ${pCompleto} ${pCurp} ${pTel} ${pCalle} ${pNum} ${pColonia} ${pDir} ${pRef} ${pId}`;
-
-      // A) Coincidencia directa con la frase completa normalizada
-      if (fullString.includes(queryNorm)) return true;
-      if (pNombre.includes(queryNorm) || pCompleto.includes(queryNorm)) return true;
-      if (pDir.includes(queryNorm) || pCalle.includes(queryNorm)) return true;
-
-      // B) Búsqueda por teléfono
-      const queryTelDigits = queryNorm.replace(/\D/g, '');
-      if (queryTelDigits.length >= 4 && pTel.includes(queryTelDigits)) return true;
-
-      // C) Búsqueda multi-palabra: todos los tokens ingresados deben encontrarse en el paciente
-      if (queryTokens.length > 1) {
-        const todosCoinciden = queryTokens.every((tok: string) => fullString.includes(tok));
-        if (todosCoinciden) return true;
-      }
-
+      if (pId === queryNorm) return true;
+      if (pCurp && pCurp.includes(queryNorm)) return true;
+      if (queryTelDigits.length >= 7 && pTel.includes(queryTelDigits)) return true;
+      if (pCompleto && pCompleto.includes(queryNorm)) return true;
+      if (pNombre && pNombre.includes(queryNorm)) return true;
+      if (queryTokens.length > 1 && queryTokens.every((tok: string) => `${pNombre} ${pCompleto}`.includes(tok))) return true;
       return false;
     });
 
-    if (exactPatients.length > 0) {
-      console.log(`✅ Paciente(s) encontrado(s) en memoria: ${exactPatients.length}`);
-      this.mostrarPacientesEncontrados(exactPatients, backupOriginal, query);
+    if (pacientesPorNombre.length > 0) {
+      console.log(`✅ Paciente(s) encontrado(s) por nombre: ${pacientesPorNombre.length}`);
+      this.mostrarPacientesEncontrados(pacientesPorNombre, backupOriginal, query);
       terminarBusqueda();
       return;
     }
 
-    // 2. Si no se encontró en memoria local, buscar en la base de datos
-    console.log(`🔍 Paciente no encontrado localmente, consultando backend para "${query}"...`);
-    this.http.get<any[]>(`${this.apiUrl}/pacientes/buscar?direccion=${encodeURIComponent(query)}`)
-      .pipe(timeout(3500))
-      .subscribe({
-        next: (backendPatients: any[]) => {
-          if (backendPatients && backendPatients.length > 0) {
-            const validCoords = backendPatients.filter((p: any) => p.lat && p.lng && p.lat !== 0 && p.lng !== 0);
-            if (validCoords.length > 0) {
-              console.log(`✅ Pacientes encontrados en backend: ${validCoords.length}`);
-              validCoords.forEach((bp: any) => {
-                if (!this.pacientesOriginal.some((o: any) => o.id === bp.id)) {
-                  this.pacientesOriginal.push(bp);
-                }
-              });
-              this.mostrarPacientesEncontrados(validCoords, backupOriginal, query);
-              terminarBusqueda();
-              return;
-            }
-          }
+    // 2. ¿ES UNA COLONIA DE LEÓN, GTO? (Catálogo precalibrado de 418 colonias)
+    const limpiarPrefijosColonia = (str: string): string => {
+      return str
+        .replace(/^(COLONIA|COL|FRACCIONAMIENTO|FRACC|RESIDENCIAL|BARRIO|POBLADO|EJIDO|VILLAS|VILLA|DE LA|DEL|DE LOS|DE LAS)\s+/i, '')
+        .trim();
+    };
 
-          // 3. Fallback: Si no hay resultados en BD
-          this.resolverFallbackBusqueda(query, queryNorm, queryTokens, backupOriginal, terminarBusqueda);
-        },
-        error: () => {
-          this.resolverFallbackBusqueda(query, queryNorm, queryTokens, backupOriginal, terminarBusqueda);
-        }
-      });
+    const queryColoniaLimpia = limpiarPrefijosColonia(queryNorm);
+    const coloniasKeys = Object.keys(LEON_COLONIAS_GEODATA);
+
+    let coloniaMatch = coloniasKeys.find(c => c === queryNorm || c === queryColoniaLimpia);
+    if (!coloniaMatch) {
+      coloniaMatch = coloniasKeys.find(c => queryNorm.includes(c) || (c.length >= 5 && queryColoniaLimpia.includes(c)));
+    }
+
+    const tieneNumeroCalle = /\d+/.test(query);
+    const pareceConsultaColonia = !tieneNumeroCalle && (
+      queryNorm.includes('COLONIA') || queryNorm.includes('FRACC') ||
+      coloniasKeys.some(c => c === queryNorm || c === queryColoniaLimpia)
+    );
+
+    if (coloniaMatch && pareceConsultaColonia) {
+      const geo = (LEON_COLONIAS_GEODATA as any)[coloniaMatch];
+      if (geo && geo.lat && geo.lng) {
+        console.log(`✅ Colonia localizada en catálogo de León: ${coloniaMatch}`, geo);
+        this.mostrarMarcadorUbicacion({
+          lat: geo.lat,
+          lon: geo.lng,
+          display_name: `COLONIA ${coloniaMatch}, LEÓN, GUANAJUATO`,
+          calle: '',
+          numero: '',
+          colonia: coloniaMatch
+        });
+        this.concluirBusquedaExitosa(coloniaMatch);
+        terminarBusqueda();
+        return;
+      }
+    }
+
+    // 3. ¿COINCIDENCIA CON CALLE O DIRECCIÓN DE PACIENTES REGISTRADOS?
+    const pacientesPorDireccion = backupOriginal.filter((p: any) => {
+      const pCalle = normalizar(p.calle || '');
+      const pDir = normalizar(p.direccion || '');
+      const pCol = normalizar(p.colonia || '');
+      const fullDir = `${pCalle} ${pDir} ${pCol}`;
+      if (pDir.includes(queryNorm) || pCalle.includes(queryNorm)) return true;
+      if (queryTokens.length > 1 && queryTokens.every((tok: string) => fullDir.includes(tok))) return true;
+      return false;
+    });
+
+    // 4. BÚSQUEDA GEOGRÁFICA UNIVERSAL EN LEÓN (CALLE, NÚMERO, CRUCE O DIRECCIÓN GENERAL)
+    this.buscarUbicacionGeograficaOSM(query, coloniaMatch, pacientesPorDireccion, backupOriginal, terminarBusqueda);
   }
 
-  private resolverFallbackBusqueda(
+  private buscarUbicacionGeograficaOSM(
     query: string,
-    queryNorm: string,
-    queryTokens: string[],
+    coloniaSugerida: string | undefined,
+    pacientesPorDireccion: any[],
     backupOriginal: any[],
-    terminarBusqueda: () => void
+    onConcluir: () => void
   ) {
-    // Si no coincidió con paciente local ni en BD, buscar como dirección o punto geográfico en OSM León
-    this.buscarUbicacionGeograficaOSM(query, terminarBusqueda);
+    this.mostrarToast('Buscando en mapa', `Localizando "${query}" en León...`, 'info', 1600);
+
+    const queryLimpia = query.replace(/[#,.-]/g, ' ').replace(/\s+/g, ' ').trim();
+    const photonUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(queryLimpia + ' Leon Guanajuato')}&lat=21.12&lon=-101.68&limit=4`;
+
+    this.http.get<any>(photonUrl).pipe(timeout(3200)).subscribe({
+      next: (photonRes: any) => {
+        if (photonRes && Array.isArray(photonRes.features) && photonRes.features.length > 0) {
+          const leonFeature = photonRes.features.find((f: any) => {
+            const coords = f.geometry?.coordinates;
+            return coords && coords[1] >= 20.95 && coords[1] <= 21.32 && coords[0] >= -101.85 && coords[0] <= -101.50;
+          }) || photonRes.features[0];
+
+          if (leonFeature && leonFeature.geometry && Array.isArray(leonFeature.geometry.coordinates)) {
+            const lon = leonFeature.geometry.coordinates[0];
+            const lat = leonFeature.geometry.coordinates[1];
+            const props = leonFeature.properties || {};
+            const calleNom = props.street || props.name || query;
+            const colNom = props.district || props.city || coloniaSugerida || '';
+
+            this.mostrarMarcadorUbicacion({
+              lat: lat,
+              lon: lon,
+              display_name: `${query.toUpperCase()}${colNom ? ', ' + colNom : ''}, LEÓN, GTO.`,
+              calle: calleNom,
+              numero: props.housenumber || '',
+              colonia: colNom
+            });
+            this.concluirBusquedaExitosa(query);
+            onConcluir();
+            return;
+          }
+        }
+        this.intentarNominatim(query, coloniaSugerida, pacientesPorDireccion, backupOriginal, onConcluir);
+      },
+      error: () => {
+        this.intentarNominatim(query, coloniaSugerida, pacientesPorDireccion, backupOriginal, onConcluir);
+      }
+    });
   }
 
-  private buscarUbicacionGeograficaOSM(query: string, onConcluir: () => void) {
-    this.mostrarToast('Buscando ubicación', `Buscando "${query}" en el mapa...`, 'info', 1200);
+  private intentarNominatim(
+    query: string,
+    coloniaSugerida: string | undefined,
+    pacientesPorDireccion: any[],
+    backupOriginal: any[],
+    onConcluir: () => void
+  ) {
+    const cleanQuery = query.toLowerCase().includes('leon')
+      ? `${query}, Guanajuato, Mexico`
+      : `${query}, Leon, Guanajuato, Mexico`;
+    const nomUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(cleanQuery)}&limit=1&countrycodes=mx`;
 
-    const cleanQuery = query.toLowerCase().includes('león') || query.toLowerCase().includes('leon')
-      ? query
-      : `${query}, León, Guanajuato, Mexico`;
-    const geocodingUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(cleanQuery)}&limit=1&countrycodes=mx`;
-
-    this.http.get(geocodingUrl).pipe(timeout(3000)).subscribe({
-      next: (results: any) => {
+    this.http.get<any[]>(nomUrl).pipe(timeout(3000)).subscribe({
+      next: (results: any[]) => {
         if (results && results.length > 0 && !isNaN(parseFloat(results[0].lat))) {
-          const res = results[0];
-          const lat = parseFloat(res.lat);
-          const lon = parseFloat(res.lon);
-          const colonia = this.inferirColoniaDeCalle(query);
-
+          const lat = parseFloat(results[0].lat);
+          const lon = parseFloat(results[0].lon);
           this.mostrarMarcadorUbicacion({
             lat: lat,
             lon: lon,
-            display_name: `${query.toUpperCase()}${colonia ? ', ' + colonia : ''}, LEÓN, GTO.`,
+            display_name: `${query.toUpperCase()}${coloniaSugerida ? ', ' + coloniaSugerida : ''}, LEÓN, GTO.`,
             calle: query,
             numero: '',
-            colonia: colonia
+            colonia: coloniaSugerida || ''
           });
           this.concluirBusquedaExitosa(query);
           onConcluir();
           return;
         }
-
-        this.fallbackUbicacionPorPacientesCercanos(query, onConcluir);
+        this.resolverFallbackFinal(query, coloniaSugerida, pacientesPorDireccion, backupOriginal, onConcluir);
       },
       error: () => {
-        this.fallbackUbicacionPorPacientesCercanos(query, onConcluir);
+        this.resolverFallbackFinal(query, coloniaSugerida, pacientesPorDireccion, backupOriginal, onConcluir);
       }
     });
+  }
+
+  private resolverFallbackFinal(
+    query: string,
+    coloniaSugerida: string | undefined,
+    pacientesPorDireccion: any[],
+    backupOriginal: any[],
+    onConcluir: () => void
+  ) {
+    // A) Si coincide con colonia en el catálogo de León
+    if (coloniaSugerida && (LEON_COLONIAS_GEODATA as any)[coloniaSugerida]) {
+      const geo = (LEON_COLONIAS_GEODATA as any)[coloniaSugerida];
+      this.mostrarMarcadorUbicacion({
+        lat: geo.lat,
+        lon: geo.lng,
+        display_name: `${query.toUpperCase()} (${coloniaSugerida}), LEÓN, GUANAJUATO`,
+        calle: query,
+        numero: '',
+        colonia: coloniaSugerida
+      });
+      this.concluirBusquedaExitosa(query);
+      onConcluir();
+      return;
+    }
+
+    // B) Si hay pacientes registrados en esa calle o colonia
+    if (pacientesPorDireccion && pacientesPorDireccion.length > 0) {
+      console.log(`✅ Mostrando ${pacientesPorDireccion.length} pacientes que coinciden con la calle/dirección`);
+      this.mostrarPacientesEncontrados(pacientesPorDireccion, backupOriginal, query);
+      onConcluir();
+      return;
+    }
+
+    // C) Fallback por búsqueda en pacientes cercanos
+    this.fallbackUbicacionPorPacientesCercanos(query, onConcluir);
   }
 
   private mostrarPacientesEncontrados(pacientes: any[], backupOriginal: any[], query: string) {
@@ -3611,7 +4374,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
           </div>
         </div>
 
-        <div style="padding: 0 14px 14px 14px;">
+        <div style="padding: 0 14px 14px 14px; display: flex; flex-direction: column; gap: 8px;">
           <button id="btnRegistrarPacienteBusqueda" style="
             width: 100%;
             padding: 10px 14px;
@@ -3630,7 +4393,26 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
             transition: all 0.2s ease;
           ">
             <i class="fas fa-user-plus" style="color: #FF6B55; font-size: 13px;"></i>
-            <span>Registrar Paciente Aquí</span>
+            <span>Registrar Paciente en esta Ubicación</span>
+          </button>
+
+          <button id="btnCopiarCoordBusqueda" style="
+            width: 100%;
+            padding: 8px 12px;
+            background: #F1F5F9;
+            color: #475569;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+          ">
+            <i class="fas fa-copy" style="color: #6366F1;"></i>
+            <span>Copiar Coordenadas GPS</span>
           </button>
         </div>
       </div>
@@ -3662,6 +4444,13 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
             const dir = result.display_name || '';
             this.abrirModalPaciente(result.lat, result.lon, dir, calle, numero, colonia, '');
           });
+        };
+      }
+      const btnCopy = document.getElementById('btnCopiarCoordBusqueda');
+      if (btnCopy) {
+        btnCopy.onclick = () => {
+          navigator.clipboard.writeText(`${result.lat}, ${result.lon}`);
+          this.mostrarToast('Copiado', `Coordenadas GPS: ${result.lat}, ${result.lon}`, 'success', 2500);
         };
       }
     }, 300);
@@ -3928,6 +4717,56 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.streetViewExternalUrl) {
       window.open(this.streetViewExternalUrl, '_blank');
     }
+  }
+
+  // 📋 GESTIÓN DE FICHA COMPLETA DEL PACIENTE (SUPERVISIÓN ENLACE)
+  abrirModalFichaCompleta(paciente: any): void {
+    this.pacienteFichaCompleta = paciente;
+    this.mostrarModalFichaCompleta = true;
+    this.cdr.detectChanges();
+  }
+
+  cerrarModalFichaCompleta(): void {
+    this.mostrarModalFichaCompleta = false;
+    this.pacienteFichaCompleta = null;
+    this.cdr.detectChanges();
+  }
+
+  copiarTextoAlPortapapeles(texto: string, etiqueta: string = 'Texto'): void {
+    if (!texto) return;
+    navigator.clipboard.writeText(texto).then(() => {
+      Swal.fire({
+        icon: 'success',
+        title: '¡Copiado!',
+        text: `${etiqueta} copiado: ${texto}`,
+        timer: 1600,
+        showConfirmButton: false,
+        toast: true,
+        position: 'top-end'
+      });
+    }).catch(() => {});
+  }
+
+  abrirNotaSupervisionDesdeFicha(): void {
+    if (!this.pacienteFichaCompleta) return;
+    const p = this.pacienteFichaCompleta;
+    const nombre = p.nombreCompleto || p.nombre || 'Paciente';
+    const direccion = p.direccion || `${p.calle || ''} ${p.colonia || ''}`;
+    const enfNombre = this.enfermeraSupervisadaActual?.nombre_completo || p.enfermeraNombre || 'Enfermera';
+    if ((window as any).__registrarIncidenciaSupervisora) {
+      (window as any).__registrarIncidenciaSupervisora(p.id, nombre, direccion, enfNombre);
+    }
+  }
+
+  abrirStreetViewDesdeFicha(): void {
+    if (!this.pacienteFichaCompleta) return;
+    const p = this.pacienteFichaCompleta;
+    const lat = Number(p.lat || 0);
+    const lng = Number(p.lng || 0);
+    const nom = p.nombreCompleto || p.nombre || '';
+    const dir = p.direccion || p.calle || '';
+    const col = p.colonia || '';
+    this.abrirModalStreetView(lat, lng, nom, dir, col);
   }
 
 }

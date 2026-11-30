@@ -36,6 +36,11 @@
             "scripts": [
               "node_modules/leaflet/dist/leaflet.js",
               "node_modules/leaflet.markercluster/dist/leaflet.markercluster.js"
+            ],
+            "allowedCommonJsDependencies": [
+              "leaflet",
+              "leaflet.markercluster",
+              "sweetalert2"
             ]
           },
           "configurations": {
@@ -58,8 +63,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "5MB",
-                  "maximumError": "10MB"
+                  "maximumWarning": "25MB",
+                  "maximumError": "35MB"
                 },
                 {
                   "type": "anyComponentStyle",

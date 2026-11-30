@@ -60,6 +60,7 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
     incidencias: Incidencia[] = [];
     incidenciasFiltradas: Incidencia[] = [];
     filtroActual: string = 'todas';
+    busquedaTexto: string = '';
 
     nuevaIncidencia: Incidencia = {
         tipo: 'no_localizado',
@@ -381,12 +382,10 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
                     this.guardarIncidencias();
                     this.cdr.detectChanges();
                 },
-                error: (error) => {
-                    console.error('❌ Error al cargar incidencias desde BD:', error);
+                error: () => {
                     this.usandoLocalStorage = true;
                     this.cargarIncidenciasLocal();
                     this.loading = false;
-                    this.mostrarToast('⚠️ Usando almacenamiento local (sin conexión a BD)', 'warning');
                     this.cdr.detectChanges();
                 }
             });
@@ -495,23 +494,33 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
 
     private enviarNotificacionLocal(incidencia: Incidencia) {
         const nombrePaciente = incidencia.datosPaciente?.nombre || 'Paciente';
+        let uidActual = 1;
+        try {
+            const rawU = localStorage.getItem('userData') || localStorage.getItem('usuario');
+            if (rawU) {
+                const u = JSON.parse(rawU);
+                uidActual = Number(u.id_usuario || u.id_personal_enfermeria || u.id || 1);
+            }
+        } catch {}
 
         const notificacion = {
             titulo: `⚠️ Nueva Incidencia - ${nombrePaciente}`,
             mensaje: `Se registró una incidencia para ${nombrePaciente}: ${incidencia.descripcion}`,
             tipo: 'incidencia',
             prioridad: 'alta',
-            usuarioId: 1,
+            usuarioId: uidActual,
             metadata: {
                 incidenciaId: incidencia.id,
                 pacienteId: incidencia.pacienteId,
-                tipo: incidencia.tipo
+                tipo: incidencia.tipo,
+                usuarioId: uidActual
             },
             url: `/incidencias/${incidencia.id}`
         };
 
         try {
-            const notificaciones = JSON.parse(localStorage.getItem('notificacionesCache') || '[]');
+            const cacheKey = `notificacionesCache_u_${uidActual}`;
+            const notificaciones = JSON.parse(localStorage.getItem(cacheKey) || '[]');
             const existe = notificaciones.some((n: any) =>
                 n.metadata?.incidenciaId === incidencia.id
             );
@@ -522,8 +531,8 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
                     leida: false,
                     createdAt: new Date().toISOString()
                 });
-                localStorage.setItem('notificacionesCache', JSON.stringify(notificaciones));
-                console.log('📨 Notificación guardada localmente');
+                localStorage.setItem(cacheKey, JSON.stringify(notificaciones));
+                console.log('📨 Notificación guardada localmente para usuario', uidActual);
             }
         } catch (error) {
             console.error('Error guardando notificación local:', error);
@@ -537,7 +546,7 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
         this.http.patch(`${this.apiUrl}/pacientes/${pacienteId}/estatus`, { estatus: estatusFinal })
             .subscribe({
                 next: () => console.log('✅ [Incidencias] Estado del paciente actualizado en BD a:', estatusFinal),
-                error: (err) => console.warn('⚠️ [Incidencias] Aviso PATCH estatus:', err)
+                error: () => { }
             });
 
         // 2. Actualizar inmediatamente cachés locales de pacientes (para reflejo inmediato en el mapa)
@@ -668,17 +677,38 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     aplicarFiltro() {
+        let base: Incidencia[];
         if (this.filtroActual === 'recibidas') {
-            this.incidenciasFiltradas = this.incidencias.filter(i => this.obtenerEstadoNormalizado(i) === 'recibida');
+            base = this.incidencias.filter(i => this.obtenerEstadoNormalizado(i) === 'recibida');
         } else if (this.filtroActual === 'en_proceso') {
-            this.incidenciasFiltradas = this.incidencias.filter(i => this.obtenerEstadoNormalizado(i) === 'en proceso');
+            base = this.incidencias.filter(i => this.obtenerEstadoNormalizado(i) === 'en proceso');
         } else if (this.filtroActual === 'resueltas') {
-            this.incidenciasFiltradas = this.incidencias.filter(i => this.obtenerEstadoNormalizado(i) === 'resuelta');
+            base = this.incidencias.filter(i => this.obtenerEstadoNormalizado(i) === 'resuelta');
         } else if (this.filtroActual === 'pendientes') {
-            this.incidenciasFiltradas = this.incidencias.filter(i => this.obtenerEstadoNormalizado(i) !== 'resuelta');
+            base = this.incidencias.filter(i => this.obtenerEstadoNormalizado(i) !== 'resuelta');
         } else {
-            this.incidenciasFiltradas = [...this.incidencias];
+            base = [...this.incidencias];
         }
+
+        const q = (this.busquedaTexto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+        if (q) {
+            const norm = (s?: string) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+            base = base.filter(i =>
+                norm(i.datosPaciente?.nombre).includes(q) ||
+                norm(i.datosPaciente?.colonia).includes(q) ||
+                norm(i.direccion).includes(q) ||
+                norm(i.descripcion).includes(q) ||
+                norm(this.getTipoLabel(i.tipo)).includes(q) ||
+                String(i.id || '').includes(q)
+            );
+        }
+
+        this.incidenciasFiltradas = base;
+    }
+
+    getTipoColor(tipo: string): string {
+        const found = this.tiposIncidencias.find(t => t.valor === tipo);
+        return found ? found.color : '#7e101f';
     }
 
     // ⭐ ============================================
@@ -1083,14 +1113,29 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
     // ⭐ NOTIFICACIÓN DE INCIDENCIA AL PACIENTE (WHATSAPP / SMS)
     // ⭐ ============================================
 
+    private obtenerDatosEnfermeraActual(): { nombre: string; telefono: string } {
+        try {
+            const raw = localStorage.getItem('userData');
+            if (raw) {
+                const u = JSON.parse(raw);
+                const nom = (u.nombreCompleto || u.nombre_completo || u.nombre || '').trim();
+                const tel = (u.telefono || '').trim();
+                return {
+                    nombre: nom ? `Enfermera(o) ${nom}` : 'Personal de Enfermería',
+                    telefono: tel || 'su enfermera(o) asignada(o)'
+                };
+            }
+        } catch {}
+        return { nombre: 'Personal de Enfermería', telefono: 'su enfermera(o) asignada(o)' };
+    }
+
     construirMensajeIncidencia(incidencia: Incidencia): string {
         const datosP = (incidencia.datosPaciente as any) || (this.datosPaciente as any) || {};
         const nombrePaciente = datosP.nombre || 'Paciente';
         const tipoLabel = this.getTipoLabel(incidencia.tipo);
         const detalle = (incidencia.descripcion || '').trim();
 
-        const nombreEnfermera = 'Enfermera Ana Guerrero';
-        const telefonoEnfermera = '4771596959';
+        const enf = this.obtenerDatosEnfermeraActual();
 
         let motivoTexto = tipoLabel;
         if (detalle && detalle.toLowerCase() !== tipoLabel.toLowerCase()) {
@@ -1098,7 +1143,8 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
             motivoTexto += `: "${detalleLimpio}"`;
         }
 
-        return `Estimado(a) ${nombrePaciente}, le informamos que el personal del programa Salud Casa por Casa acudió a su domicilio y se registró la siguiente eventualidad: ${motivoTexto}. Por favor comuníquese con su ${nombreEnfermera} al teléfono ${telefonoEnfermera} para reagendar una nueva cita de visita médica. Favor de estar al pendiente.`;
+        const telTxt = /\d{7,}/.test(enf.telefono) ? ` al teléfono ${enf.telefono}` : '';
+        return `Estimado(a) ${nombrePaciente}, le informamos que el personal del programa Salud Casa por Casa acudió a su domicilio y se registró la siguiente eventualidad: ${motivoTexto}. Por favor comuníquese con ${enf.nombre}${telTxt} para reagendar una nueva cita de visita médica. Favor de estar al pendiente.`;
     }
 
     lanzarWhatsAppIncidencia(telefonoLimpio: string, mensaje: string) {
@@ -1198,8 +1244,9 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
             telPaciente = telPaciente.substring(2);
         }
 
-        const nombreEnfermera = 'Enfermera Ana Guerrero';
-        const telefonoEnfermera = '4771596959';
+        const enf = this.obtenerDatosEnfermeraActual();
+        const nombreEnfermera = enf.nombre;
+        const telefonoEnfermera = enf.telefono;
         const textoMensaje = this.construirMensajeIncidencia(incidencia);
 
         Swal.fire({

@@ -190,6 +190,48 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans
   }
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-header-csv {
+  background: linear-gradient(135deg, #107C41 0%, #0B5C2F 100%);
+  color: #FFFFFF;
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+  padding: 8px 16px;
+  border-radius: $radius-pill;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 14px rgba(16, 124, 65, 0.35);
+  transition: all 0.2s ease;
+
+  i {
+    font-size: 14px;
+    color: #86EFAC;
+  }
+
+  &:hover:not(:disabled) {
+    background: linear-gradient(135deg, #15803D 0%, #166534 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(16, 124, 65, 0.45);
+    border-color: rgba(255, 255, 255, 0.7);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+}
+
 .btn-header-refresh {
   background: rgba(255, 255, 255, 0.16);
   color: #ffffff;
@@ -252,14 +294,15 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans
 // ============================================
 .controls-card {
   flex-shrink: 0;
-  background: $bg-surface;
-  border-radius: $radius-lg;
-  padding: 14px 16px;
-  box-shadow: $shadow-sm;
-  border: 1px solid $border-color;
+  background: #FFFFFF;
+  border-radius: 16px;
+  padding: 16px 20px;
+  box-shadow: 0 4px 20px -2px rgba(112, 31, 47, 0.07), 0 1px 3px rgba(0, 0, 0, 0.03);
+  border: 1px solid #E5E7EB;
+  border-top: 3.5px solid #701F2F;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 // ⭐ TABS SEGMENTADOS
@@ -267,40 +310,40 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   gap: 8px;
-  background: $bg-surface-subtle;
+  background: #F3EAE1;
   padding: 6px;
-  border-radius: $radius-md;
-  border: 1px solid $border-color;
+  border-radius: 12px;
+  border: 1px solid #E2D5C7;
   width: 100%;
 }
 
 .tab-item {
   width: 100%;
   min-width: 0;
-  padding: 9px 12px;
-  border: 1px solid transparent;
-  border-radius: $radius-sm;
+  padding: 10px 14px;
+  border: 1.5px solid transparent;
+  border-radius: 9px;
   background: transparent;
-  color: $text-secondary;
-  font-size: 12.5px;
-  font-weight: 600;
+  color: #4B5563;
+  font-size: 13px;
+  font-weight: 700;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
   .tab-label-group {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
     min-width: 0;
     overflow: hidden;
 
     i {
-      font-size: 13px;
-      opacity: 0.85;
+      font-size: 14px;
+      color: #701F2F;
       flex-shrink: 0;
     }
 
@@ -308,43 +351,53 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      font-size: 12px;
+      font-size: 12.5px;
+      font-weight: 800;
       letter-spacing: -0.2px;
     }
   }
 
   .tab-count {
     flex-shrink: 0;
-    background: #e2d9cf;
-    color: #444;
-    font-size: 10px;
-    font-weight: 700;
-    padding: 2px 7px;
-    border-radius: $radius-pill;
+    background: #E5DCD3;
+    color: #4B5563;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 9999px;
     line-height: 1.2;
 
-    &.warning { background: $warning; color: white; }
-    &.danger { background: $danger; color: white; }
-    &.info { background: $info; color: white; }
-    &.success { background: $success; color: white; }
+    &.warning { background: #F59E0B; color: white; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.35); }
+    &.danger { background: #DC2626; color: white; box-shadow: 0 2px 6px rgba(220, 38, 38, 0.35); }
+    &.info { background: #2563EB; color: white; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35); }
+    &.success { background: #16A34A; color: white; box-shadow: 0 2px 6px rgba(22, 163, 74, 0.35); }
   }
 
   &:hover:not(.active) {
-    background: rgba(126, 16, 31, 0.05);
-    color: $primary;
-    border-color: rgba(126, 16, 31, 0.1);
+    background: #FFFFFF;
+    color: #701F2F;
+    border-color: #E2D5C7;
+    box-shadow: 0 2px 8px rgba(112, 31, 47, 0.08);
+
+    .tab-label-group i {
+      color: #D4AF37;
+    }
   }
 
   &.active {
-    background: #ffffff;
-    color: $primary;
-    font-weight: 700;
-    border-color: rgba(126, 16, 31, 0.15);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    background: linear-gradient(135deg, #701F2F 0%, #8A253A 100%);
+    color: #FFFFFF;
+    border-color: #520B15;
+    box-shadow: 0 4px 14px rgba(112, 31, 47, 0.35);
+
+    .tab-label-group i {
+      color: #FDE047;
+    }
 
     .tab-count:not(.warning):not(.danger):not(.info):not(.success) {
-      background: $primary;
-      color: #ffffff;
+      background: rgba(255, 255, 255, 0.25);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.4);
     }
   }
 }
@@ -474,24 +527,29 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans
   }
 
   .custom-select {
-    padding: 8px 14px 8px 32px;
-    border: 1.5px solid $border-color;
+    padding: 9px 16px 9px 34px;
+    border: 1.5px solid #CBD5E1;
     border-radius: $radius-pill;
     background: #ffffff;
-    font-size: 12px;
-    font-weight: 600;
-    color: $text-main;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #0F172A;
     cursor: pointer;
     outline: none;
-    transition: all 0.2s ease;
-
-    &:focus {
-      border-color: $primary;
-      box-shadow: 0 0 0 3px $primary-soft;
-    }
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 
     &:hover {
-      border-color: #c9b9ad;
+      border-color: #D4AF37;
+      background: linear-gradient(135deg, #FFFDF8 0%, #FEF9EB 100%);
+    }
+
+    &:focus,
+    &:active {
+      border-color: $primary;
+      background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 50%, #FFFBEB 100%);
+      box-shadow: 0 0 0 3px rgba(112, 31, 47, 0.15), 0 4px 12px rgba(212, 175, 55, 0.25);
+      color: #000000;
     }
   }
 }
@@ -593,10 +651,10 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans
 .data-surface {
   flex-shrink: 0;
   width: 100%;
-  background: $bg-surface;
-  border-radius: $radius-lg;
-  box-shadow: $shadow-sm;
-  border: 1px solid $border-color;
+  background: #FFFFFF;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px -2px rgba(112, 31, 47, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04);
+  border: 1px solid #E5E7EB;
   overflow: hidden;
 }
 
@@ -625,41 +683,45 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans
   min-width: 1050px;
 
   thead {
-    background: #fcf9f6;
-    border-bottom: 2px solid $border-color;
+    background: linear-gradient(135deg, #701F2F 0%, #520B15 100%);
+    border-bottom: 3px solid #D4AF37;
     position: sticky;
     top: 0;
     z-index: 5;
+    box-shadow: 0 4px 14px rgba(112, 31, 47, 0.2);
 
     th {
-      padding: 10px 14px;
-      font-size: 11px;
-      font-weight: 700;
-      color: $primary;
+      padding: 12px 14px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #FFFFFF;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
       text-align: left;
       white-space: nowrap;
 
       i {
-        margin-right: 5px;
-        font-size: 12px;
-        opacity: 0.8;
+        margin-right: 6px;
+        font-size: 12.5px;
+        color: #FDE047;
       }
     }
   }
 
   tbody {
     tr {
-      border-bottom: 1px solid $border-subtle;
-      transition: background 0.15s ease;
+      border-bottom: 1px solid #F1E5DA;
+      transition: all 0.18s ease;
 
       &:hover {
-        background: #fbf8f5;
+        background: #FFF7F2;
       }
 
       &.row-vencido {
-        background: #fffafa;
+        background: #FEF2F2;
+        &:hover {
+          background: #FEE2E2;
+        }
       }
 
       &:last-child {
@@ -668,7 +730,7 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans
     }
 
     td {
-      padding: 9px 14px;
+      padding: 11px 14px;
       vertical-align: middle;
     }
   }
@@ -686,40 +748,40 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans
 .paciente-row-item {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 12px;
 }
 
 .paciente-avatar {
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #f0e6dc, #e5d8cc);
-  border: 2px solid #94a3b8;
+  background: linear-gradient(135deg, #701F2F 0%, #9B2C42 100%);
+  border: 2px solid #E2D9CF;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
-  font-weight: 700;
-  color: $primary;
+  font-size: 12px;
+  font-weight: 800;
+  color: #FFFFFF;
   flex-shrink: 0;
   position: relative;
   margin-top: 2px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 8px rgba(112, 31, 47, 0.25);
 
   .avatar-status-dot {
     position: absolute;
     bottom: -2px;
     right: -2px;
-    width: 11px;
-    height: 11px;
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
-    border: 2px solid #ffffff;
+    border: 2.5px solid #ffffff;
 
-    &.estado-completada { background: $success; }
-    &.estado-pendiente { background: #f59e0b; }
-    &.estado-incidencia { background: #ea580c; }
-    &.estado-rechazo { background: #dc2626; }
-    &.estado-cambio-domicilio { background: #9333ea; }
+    &.estado-completada { background: #16A34A; }
+    &.estado-pendiente { background: #F59E0B; }
+    &.estado-incidencia { background: #EA580C; }
+    &.estado-rechazo { background: #DC2626; }
+    &.estado-cambio-domicilio { background: #9333EA; }
   }
 }
 
@@ -737,9 +799,9 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans
     flex-wrap: wrap;
 
     .nombre-texto {
-      font-size: 13px;
-      font-weight: 700;
-      color: #0f172a;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0F172A;
       line-height: 1.35;
       word-break: break-word;
       white-space: normal;
@@ -755,44 +817,64 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans
 }
 
 .badge-seccion {
-  background: #f1ebe4;
-  color: $primary;
-  padding: 1px 7px;
+  background: #EEF2FF;
+  color: #4338CA;
+  padding: 2px 8px;
   border-radius: $radius-pill;
-  font-size: 9px;
-  font-weight: 700;
-  border: 1px solid #e2d5c7;
+  font-size: 10px;
+  font-weight: 800;
+  border: 1px solid #C7D2FE;
   white-space: nowrap;
+  letter-spacing: 0.3px;
 }
 
 .curp-badge {
-  background: #ede8e3;
-  color: $primary;
-  padding: 2px 7px;
+  background: #F1F5F9;
+  color: #334155;
+  padding: 2px 8px;
   border-radius: 6px;
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 10.5px;
+  font-weight: 700;
   display: inline-flex;
   align-items: center;
   gap: 4px;
   cursor: pointer;
+  border: 1px solid #CBD5E1;
   transition: all 0.15s ease;
 
+  i {
+    color: #64748B;
+  }
+
   &:hover {
-    background: #e2d9d1;
+    background: #E2E8F0;
+    color: #0F172A;
+    border-color: #94A3B8;
   }
 }
 
 .programa-badge {
-  background: $primary;
-  color: #ffffff;
-  padding: 2px 7px;
+  background: #0284C7;
+  color: #FFFFFF;
+  padding: 2px 8px;
   border-radius: 6px;
-  font-size: 9px;
-  font-weight: 700;
+  font-size: 10px;
+  font-weight: 800;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
+  letter-spacing: 0.3px;
+  box-shadow: 0 1px 4px rgba(2, 132, 199, 0.25);
+
+  &.badge-pam {
+    background: #0284C7;
+    box-shadow: 0 1px 4px rgba(2, 132, 199, 0.25);
+  }
+
+  &.badge-pcd {
+    background: #7C3AED;
+    box-shadow: 0 1px 4px rgba(124, 58, 237, 0.25);
+  }
 }
 
 .dias-badge-row {
@@ -847,15 +929,16 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans
     display: flex;
     align-items: flex-start;
     gap: 6px;
-    font-size: 12px;
-    color: #334155;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #1E293B;
     line-height: 1.4;
     word-break: break-word;
     white-space: normal;
 
     .pin-icon {
-      color: $primary;
-      font-size: 12px;
+      color: #E11D48;
+      font-size: 13px;
       margin-top: 2px;
       flex-shrink: 0;
     }
@@ -864,16 +947,53 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans
   .colonia-pill {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    background: #f7f3ee;
-    color: #475569;
-    padding: 1px 8px;
+    gap: 5px;
+    background: #FEF3C7;
+    color: #92400E;
+    padding: 2px 9px;
     border-radius: $radius-pill;
-    font-size: 10px;
-    font-weight: 600;
+    font-size: 10.5px;
+    font-weight: 700;
     align-self: flex-start;
     margin-left: 18px;
-    border: 1px solid #ede4db;
+    border: 1px solid #FDE68A;
+    box-shadow: 0 1px 3px rgba(180, 83, 9, 0.08);
+
+    i {
+      color: #D97706;
+    }
+  }
+
+  .refs-preview-box {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-left: 18px;
+    margin-top: 2px;
+
+    .ref-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      line-height: 1.3;
+
+      &.chip-r1 {
+        background: #EFF6FF;
+        color: #1D4ED8;
+        border: 1px solid #BFDBFE;
+        i { color: #3B82F6; }
+      }
+
+      &.chip-r2 {
+        background: #F0FDF4;
+        color: #15803D;
+        border: 1px solid #BBF7D0;
+        i { color: #22C55E; }
+      }
+    }
   }
 }
 
@@ -883,18 +1003,26 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    color: $success-dark;
+    color: #15803D;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
     text-decoration: none;
-    padding: 3px 8px;
-    border-radius: 6px;
-    background: $success-soft;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: #DCFCE7;
+    border: 1px solid #86EFAC;
+    box-shadow: 0 1px 3px rgba(22, 163, 74, 0.12);
     transition: all 0.2s ease;
 
+    i {
+      color: #16A34A;
+    }
+
     &:hover {
-      background: #bbf7d0;
-      transform: scale(1.02);
+      background: #BBF7D0;
+      border-color: #4ADE80;
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(22, 163, 74, 0.2);
     }
   }
 }
@@ -915,42 +1043,44 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans
 .estado-badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
+  gap: 6px;
+  padding: 4px 11px;
   border-radius: $radius-pill;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
   white-space: nowrap;
   align-self: flex-start;
+  letter-spacing: 0.3px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 
   &.estado-completada {
-    background: $success-soft;
-    color: $success-dark;
-    border: 1px solid rgba(22, 163, 74, 0.2);
+    background: #DCFCE7;
+    color: #15803D;
+    border: 1.5px solid #86EFAC;
   }
 
   &.estado-pendiente {
-    background: #fef3c7;
-    color: #92400e;
-    border: 1px solid rgba(245, 158, 11, 0.25);
+    background: #FEF3C7;
+    color: #B45309;
+    border: 1.5px solid #FCD34D;
   }
 
   &.estado-incidencia {
-    background: #fff7ed;
-    color: #c2410c;
-    border: 1px solid #fed7aa;
+    background: #FFEDD5;
+    color: #C2410C;
+    border: 1.5px solid #FDBA74;
   }
 
   &.estado-rechazo {
-    background: #fee2e2;
-    color: #b91c1c;
-    border: 1px solid #fca5a5;
+    background: #FEE2E2;
+    color: #B91C1C;
+    border: 1.5px solid #FCA5A5;
   }
 
   &.estado-cambio-domicilio {
-    background: #faf5ff;
-    color: #7e22ce;
-    border: 1px solid #e9d5ff;
+    background: #F3E8FF;
+    color: #7E22CE;
+    border: 1.5px solid #D8B4FE;
   }
 }
 
@@ -3749,5 +3879,407 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans
       padding: 11px 16px !important;
       font-size: 13px !important;
     }
+  }
+}
+
+// ============================================
+// ⭐ SELECTOR COLABORATIVO DE ENFERMERAS (DISEÑO EJECUTIVO MODERNO) ⭐
+// ============================================
+.colaborativo-nurse-card {
+  background: #FFFFFF;
+  border-radius: 18px;
+  border: 1.5px solid #E2D5C7;
+  border-left: 6px solid #701F2F;
+  padding: 16px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  box-shadow: 0 4px 20px -2px rgba(112, 31, 47, 0.1), 0 1px 3px rgba(0, 0, 0, 0.05);
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+
+  .colab-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1 1 380px;
+    min-width: 0;
+
+    .colab-icon-bubble {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #701F2F 0%, #9B2034 100%);
+      border: 1.5px solid #D4AF37;
+      color: #FDE047;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(112, 31, 47, 0.3);
+    }
+
+    .colab-texts {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+
+      .colab-label-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+
+        label {
+          font-size: 12px;
+          font-weight: 850;
+          color: #701F2F;
+          text-transform: uppercase;
+          letter-spacing: 0.6px;
+          margin: 0;
+        }
+
+        .colab-tag-badge {
+          background: linear-gradient(135deg, #701F2F 0%, #8E1C31 50%, #B91C1C 100%);
+          color: #FDE047;
+          border: 1.5px solid #D4AF37;
+          font-size: 11px;
+          font-weight: 850;
+          padding: 3px 12px;
+          border-radius: 9999px;
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          letter-spacing: 0.3px;
+          box-shadow: 0 2px 8px rgba(112, 31, 47, 0.28);
+        }
+      }
+
+      .select-colab-wrapper {
+        position: relative;
+        width: 100%;
+        display: flex;
+        align-items: center;
+
+        .select-arrow-icon {
+          position: absolute;
+          right: 14px;
+          color: #701F2F;
+          font-size: 14px;
+          pointer-events: none;
+          z-index: 2;
+          transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
+        }
+
+        .select-colab-nurse {
+          width: 100%;
+          padding: 11px 40px 11px 16px;
+          border-radius: 12px;
+          border: 2px solid #CBD5E1;
+          background: #FFFFFF;
+          font-size: 14px;
+          font-weight: 800 !important;
+          color: #0F172A !important;
+          outline: none;
+          cursor: pointer;
+          transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+          appearance: none;
+          -webkit-appearance: none;
+          max-width: 100%;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          overflow: hidden;
+
+          &:hover {
+            border-color: #D4AF37;
+            background: linear-gradient(135deg, #FFFDF8 0%, #FEF9EB 100%);
+            box-shadow: 0 4px 14px rgba(212, 175, 55, 0.22);
+          }
+
+          &:focus,
+          &:active {
+            background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 50%, #FFFBEB 100%) !important;
+            border: 2px solid #701F2F !important;
+            color: #000000 !important;
+            box-shadow: 0 0 0 4px rgba(112, 31, 47, 0.18), 0 6px 20px rgba(212, 175, 55, 0.35) !important;
+            & + .select-arrow-icon {
+              color: #701F2F;
+              transform: rotate(180deg);
+            }
+          }
+
+          option {
+            background: #FFFFFF;
+            color: #0F172A !important;
+            font-weight: 700;
+            padding: 12px;
+            &:checked {
+              background: #FEF3C7 !important;
+              color: #701F2F !important;
+              font-weight: 850 !important;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .colab-right-meta {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+
+    .active-editor-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: #ECFDF5;
+      color: #047857;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid #A7F3D0;
+
+      .status-dot-pulse {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #10B981;
+        box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
+      }
+    }
+
+    .zone-info-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: #FEF3C7;
+      color: #92400E;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid #FDE68A;
+    }
+
+    .colab-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: #F3E8FF;
+      color: #6B21A8;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid #E9D5FF;
+    }
+  }
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px 14px;
+    gap: 12px;
+
+    .colab-left {
+      min-width: 0;
+      width: 100%;
+      gap: 10px;
+
+      .colab-icon-bubble {
+        width: 38px;
+        height: 38px;
+        font-size: 17px;
+        border-radius: 10px;
+      }
+
+      .colab-texts {
+        .select-colab-wrapper {
+          .select-colab-nurse {
+            font-size: 13px;
+            padding: 9px 34px 9px 12px;
+          }
+        }
+      }
+    }
+
+    .colab-right-meta {
+      width: 100%;
+      justify-content: flex-start;
+      gap: 6px;
+
+      .active-editor-pill,
+      .zone-info-pill,
+      .colab-mode-badge {
+        font-size: 11px;
+        padding: 4px 10px;
+      }
+    }
+  }
+}
+
+// ⭐ AVISO DE MODO COLABORATIVO INTER-BRIGADA EN MODAL ⭐
+.colab-edit-notice-banner {
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border: 1px solid #fde68a;
+  border-left: 5px solid #d97706;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.08);
+
+  .notice-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(217, 119, 6, 0.15);
+    color: #b45309;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .notice-body {
+    flex: 1;
+
+    h6 {
+      margin: 0 0 4px 0;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #92400e;
+      letter-spacing: 0.2px;
+    }
+
+    p {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #78350f;
+
+      strong {
+        color: #451a03;
+        font-weight: 700;
+      }
+    }
+  }
+}
+
+// BANNER DE AUDITORÍA: QUIÉN MODIFICÓ
+.patient-audit-hero-banner {
+  background: linear-gradient(135deg, #FFFDF8 0%, #FEF9EE 100%);
+  border: 1.5px solid #F5D380;
+  border-left: 5px solid #D97706;
+  border-radius: 12px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 18px;
+  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.1);
+
+  .audit-icon-circle {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #FEF3C7;
+    color: #B45309;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .audit-content {
+    flex: 1;
+
+    .audit-badge-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #B45309;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .audit-editor-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      color: #78350F;
+      strong { color: #5c1422; font-size: 14.5px; }
+    }
+
+    .audit-time-txt {
+      margin: 4px 0 0 0;
+      font-size: 12px;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+
+      .audit-details-pill {
+        color: #B45309;
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+// PILL DE AUDITORÍA EN LISTADO
+.pill-edited-by {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: #fef3c7;
+  color: #92400e;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid #fde68a;
+  margin-top: 3px;
+  width: fit-content;
+
+  strong { color: #5c1422; }
+}
+
+// CHIPS DE REF 1 Y REF 2
+.refs-preview-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+
+  .ref-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: #475569;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 1px 6px;
+    border-radius: 4px;
+    width: fit-content;
+
+    strong { color: #7E101F; }
+
+    &.chip-r1 { border-left: 3px solid #0284c7; }
+    &.chip-r2 { border-left: 3px solid #10b981; }
   }
 }

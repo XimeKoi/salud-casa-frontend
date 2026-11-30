@@ -1,0 +1,277 @@
+<!-- src/app/pages/distrital/enfermeras/distrital-enfermeras.component.html -->
+
+<div class="distrital-page">
+  <header class="page-header">
+    <div class="header-main-row">
+      <div class="header-title-box">
+        <app-page-header-nav></app-page-header-nav>
+        <div class="header-icon-wrapper">
+          <i class="fas fa-user-nurse"></i>
+        </div>
+        <div>
+          <div class="distrital-rank-tag">
+            <i class="fas fa-shield-halved"></i> SUPERVISIÓN DE PERSONAL EN CAMPO
+          </div>
+          <h1>Directorio & Supervisión de Enfermeras</h1>
+          <p class="header-subtitle">
+            Padrón nominal del personal de salud, asignación por Zonas (ZS) y control operativo en Distrito 03
+          </p>
+        </div>
+      </div>
+
+      <div class="header-badges-and-actions">
+        <div class="header-quick-badges">
+          <span class="header-pill pill-total">
+            <i class="fas fa-users"></i>
+            <span>Total: <strong>{{ enfermeras.length }}</strong> Enfermeras</span>
+          </span>
+          <span class="header-pill pill-zs">
+            <i class="fas fa-layer-group"></i>
+            <span>{{ zonasSupervision.length }} Zonas de Supervisión</span>
+          </span>
+        </div>
+
+        <div class="header-action-buttons">
+          <button class="btn-header-export" (click)="exportarDirectorio()" title="Exportar directorio a CSV">
+            <i class="fas fa-file-excel"></i>
+            <span>Directorio CSV</span>
+          </button>
+          <button class="btn-header-refresh" (click)="cargarDatos()" [disabled]="loading">
+            <i class="fas fa-rotate" [class.fa-spin]="loading"></i>
+            <span>{{ loading ? 'Cargando...' : 'Actualizar' }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS NAV -->
+    <nav class="distrital-tabs-nav">
+      <button class="distrital-tab-btn" (click)="navegarA('/distrital/dashboard')">
+        <i class="fas fa-chart-line"></i>
+        <span>Tablero Ejecutivo</span>
+      </button>
+      <button class="distrital-tab-btn active" (click)="navegarA('/distrital/enfermeras')">
+        <i class="fas fa-user-nurse"></i>
+        <span>Supervisión ZS & Enfermeras</span>
+        <span class="tab-badge">{{ enfermeras.length }}</span>
+      </button>
+      <button class="distrital-tab-btn" (click)="navegarA('/distrital/pacientes')">
+        <i class="fas fa-hospital-user"></i>
+        <span>Padrón Distrital Maestro</span>
+      </button>
+      <button class="distrital-tab-btn" (click)="navegarA('/distrital/rendimiento')">
+        <i class="fas fa-chart-pie"></i>
+        <span>Analítica & Metas</span>
+      </button>
+      <button class="distrital-tab-btn" (click)="navegarA('/distrital/incidencias')">
+        <i class="fas fa-triangle-exclamation"></i>
+        <span>Centro de Incidencias</span>
+      </button>
+      <button class="distrital-tab-btn" (click)="navegarA('/distrital/evidencias')">
+        <i class="fas fa-folder-open"></i>
+        <span>Evidencias Digitales</span>
+      </button>
+      <button class="distrital-tab-btn btn-map-tab" (click)="navegarA('/dashboard')">
+        <i class="fas fa-map-location-dot"></i>
+        <span>Mapa Operativo</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="content-wrapper">
+
+    <!-- BARRA DE CONTROL, FILTROS Y CAMBIO DE VISTA -->
+    <div class="directory-toolbar-card">
+      <div class="search-input-box">
+        <i class="fas fa-search"></i>
+        <input 
+          type="text" 
+          [(ngModel)]="busqueda" 
+          placeholder="Buscar por nombre, zona (ej. 11 LEON 277), cédula, CURP o teléfono..." 
+          class="input-search"
+        />
+        <button *ngIf="busqueda" class="btn-clear-search" (click)="busqueda = ''">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="filters-and-views">
+        <div class="select-wrapper">
+          <label>Zona (ZS):</label>
+          <select [(ngModel)]="filtroZS" class="select-filter">
+            <option value="TODAS">Todas las ZS</option>
+            <option *ngFor="let z of zonasSupervision" [value]="z.zs">ZS {{ z.zs }} ({{ z.totalEnfermeras }} enf.)</option>
+          </select>
+        </div>
+
+        <div class="select-wrapper">
+          <label>Semáforo:</label>
+          <select [(ngModel)]="filtroSemaforo" class="select-filter">
+            <option value="TODOS">Todos</option>
+            <option value="optimo">🟢 Óptimo (≥ 55%)</option>
+            <option value="regular">🟡 Regular (40-54%)</option>
+            <option value="critico">🔴 Requiere Atención (&lt; 40%)</option>
+          </select>
+        </div>
+
+        <div class="view-toggle-group">
+          <button class="btn-toggle-view" [class.active]="vista === 'cards'" (click)="vista = 'cards'" title="Vista de Tarjetas">
+            <i class="fas fa-grip"></i>
+          </button>
+          <button class="btn-toggle-view" [class.active]="vista === 'table'" (click)="vista = 'table'" title="Vista de Tabla">
+            <i class="fas fa-table-list"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTEO DE RESULTADOS -->
+    <div class="results-meta-bar">
+      <span>Mostrando <strong>{{ enfermerasFiltradas.length }}</strong> de <strong>{{ enfermeras.length }}</strong> enfermeras del Distrito 03</span>
+    </div>
+
+    <!-- VISTA 1: TARJETAS EJECUTIVAS (CARDS) -->
+    <div class="nurses-cards-grid" *ngIf="vista === 'cards'">
+      <div class="nurse-executive-card" *ngFor="let enf of enfermerasFiltradas" [class.card-critico]="enf.semaforo === 'critico'">
+        
+        <!-- CARD HEADER -->
+        <div class="card-top-row">
+          <div class="avatar-wrap" [ngClass]="'avatar-' + enf.semaforo">
+            <i class="fas fa-user-nurse"></i>
+          </div>
+
+          <div class="nurse-header-meta">
+            <span class="nurse-card-name">{{ enf.nombre_completo }}</span>
+            <span class="nurse-card-academic">{{ enf.nivel_academico || 'LIC. EN ENFERMERÍA' }}</span>
+            <span class="nurse-card-cedula">Cédula: <strong>{{ enf.no_cedula || 'En trámite' }}</strong></span>
+          </div>
+
+          <span class="semaphore-corner-badge" [ngClass]="'sem-' + enf.semaforo">
+            {{ enf.progresoPct }}%
+          </span>
+        </div>
+
+        <!-- ZONE & TERRITORY -->
+        <div class="card-territory-row">
+          <div class="territory-item">
+            <span class="lbl"><i class="fas fa-map-pin"></i> Zona Asignada</span>
+            <span class="val">{{ enf.zona }}</span>
+          </div>
+          <div class="territory-item">
+            <span class="lbl"><i class="fas fa-layer-group"></i> Supervisión</span>
+            <span class="val">ZS {{ enf.zs }} • {{ enf.region }}</span>
+          </div>
+        </div>
+
+        <!-- METRICS PROGRESS -->
+        <div class="card-metrics-box">
+          <div class="metrics-row">
+            <div class="m-col">
+              <span class="m-val">{{ enf.totalPacientes }}</span>
+              <span class="m-lbl">Padrón</span>
+            </div>
+            <div class="m-col">
+              <span class="m-val text-emerald">{{ enf.visitados }}</span>
+              <span class="m-lbl">Visitados</span>
+            </div>
+            <div class="m-col">
+              <span class="m-val text-gold">{{ enf.pendientes }}</span>
+              <span class="m-lbl">Pendientes</span>
+            </div>
+            <div class="m-col">
+              <span class="m-val">{{ enf.visitasHoy }}</span>
+              <span class="m-lbl">Hoy</span>
+            </div>
+          </div>
+
+          <div class="card-progress-bar">
+            <div class="card-progress-fill" [style.width.%]="enf.progresoPct" [ngClass]="'bg-' + enf.semaforo"></div>
+          </div>
+        </div>
+
+        <!-- INCIDENCES MINI ROW -->
+        <div class="card-incidences-row">
+          <span class="inc-chip"><i class="fas fa-triangle-exclamation"></i> {{ enf.incidencias }} Incidencias</span>
+          <span class="inc-chip"><i class="fas fa-ban"></i> {{ enf.rechazos }} Rechazos</span>
+          <span class="inc-chip"><i class="fas fa-house-chimney-crack"></i> {{ enf.cambiosDomicilio }} Cambios</span>
+        </div>
+
+        <!-- ACTIONS ROW -->
+        <div class="card-actions-row">
+          <button class="btn-contact btn-call" (click)="llamar(enf.telefono)" [disabled]="!enf.telefono" title="Llamar">
+            <i class="fas fa-phone"></i>
+            <span>{{ enf.telefono || 'Sin tel.' }}</span>
+          </button>
+
+          <button class="btn-contact btn-whatsapp" (click)="whatsapp(enf.telefono, enf.nombre_completo)" [disabled]="!enf.telefono" title="WhatsApp">
+            <i class="fab fa-whatsapp"></i>
+            <span>Mensaje</span>
+          </button>
+
+          <button class="btn-view-padron" (click)="verPadron(enf.id)" title="Ver pacientes asignados">
+            <i class="fas fa-hospital-user"></i>
+            <span>Padrón</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- VISTA 2: TABLA DETALLADA -->
+    <div class="table-responsive-card" *ngIf="vista === 'table'">
+      <table class="detailed-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Profesional de Enfermería</th>
+            <th>Cédula / CURP</th>
+            <th>Zona Territorial</th>
+            <th>ZS</th>
+            <th class="text-center">Padrón Total</th>
+            <th class="text-center">Visitados</th>
+            <th class="text-center">Pendientes</th>
+            <th class="text-center">Progreso</th>
+            <th class="text-center">Hoy</th>
+            <th class="text-right">Contacto & Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let enf of enfermerasFiltradas; let i = index">
+            <td>{{ i + 1 }}</td>
+            <td>
+              <strong>{{ enf.nombre_completo }}</strong>
+              <div class="sub-caption">{{ enf.nivel_academico }}</div>
+            </td>
+            <td>
+              <div>{{ enf.no_cedula || 'En trámite' }}</div>
+              <div class="sub-caption">{{ enf.curp || 'N/A' }}</div>
+            </td>
+            <td><span class="badge-zone">{{ enf.zona }}</span></td>
+            <td><span class="badge-zs">ZS {{ enf.zs }}</span></td>
+            <td class="text-center"><strong>{{ enf.totalPacientes }}</strong></td>
+            <td class="text-center text-emerald">{{ enf.visitados }}</td>
+            <td class="text-center text-gold">{{ enf.pendientes }}</td>
+            <td class="text-center">
+              <span class="badge-sem" [ngClass]="'sem-' + enf.semaforo">{{ enf.progresoPct }}%</span>
+            </td>
+            <td class="text-center"><strong>{{ enf.visitasHoy }}</strong></td>
+            <td class="text-right">
+              <div class="table-actions-flex">
+                <button class="btn-tbl-icon" (click)="llamar(enf.telefono)" [disabled]="!enf.telefono"><i class="fas fa-phone"></i></button>
+                <button class="btn-tbl-icon btn-tbl-wa" (click)="whatsapp(enf.telefono, enf.nombre_completo)" [disabled]="!enf.telefono"><i class="fab fa-whatsapp"></i></button>
+                <button class="btn-tbl-open" (click)="verPadron(enf.id)"><i class="fas fa-folder-open"></i> Padrón</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="empty-state-wrap" *ngIf="enfermerasFiltradas.length === 0">
+      <i class="fas fa-user-slash empty-icon"></i>
+      <p>No se encontraron enfermeras con los criterios de búsqueda seleccionados.</p>
+      <button class="btn-reset" (click)="filtroZS = 'TODAS'; filtroSemaforo = 'TODOS'; busqueda = ''">Restablecer filtros</button>
+    </div>
+
+  </main>
+</div>

@@ -1,0 +1,511 @@
+<!-- src/app/pages/distrital/dashboard/distrital-dashboard.component.html -->
+
+<div class="distrital-page">
+
+  <!-- ⭐ HEADER INSTITUCIONAL EJECUTIVO (JEFATURA DISTRITAL) -->
+  <header class="page-header">
+    <div class="header-main-row">
+      <div class="header-title-box">
+        <app-page-header-nav></app-page-header-nav>
+        <div class="header-icon-wrapper">
+          <i class="fas fa-crown"></i>
+        </div>
+        <div>
+          <div class="distrital-rank-tag">
+            <i class="fas fa-shield-halved"></i> JEFATURA Y COORDINACIÓN DISTRITAL
+          </div>
+          <h1>Tablero de Mando Ejecutivo</h1>
+          <p class="header-subtitle">
+            Supervisión territorial integral de enfermería, padrón de pacientes y metas • {{ usuarioDistrital?.distrito || 'DISTRITO 03 • LEÓN' }}
+          </p>
+        </div>
+      </div>
+
+      <div class="header-badges-and-actions">
+        <div class="header-quick-badges">
+          <span class="header-pill pill-jefe">
+            <i class="fas fa-user-tie"></i>
+            <span><strong>{{ usuarioDistrital?.nombreCompleto || 'RAFAEL GOMEZ MORENO' }}</strong> (Tel: {{ usuarioDistrital?.telefono || '479 110 3945' }})</span>
+          </span>
+          <span class="header-pill pill-distrito">
+            <i class="fas fa-map-location-dot"></i>
+            <span>{{ usuarioDistrital?.distrito || 'DISTRITO 03' }} • LEÓN</span>
+          </span>
+        </div>
+
+        <div class="header-action-buttons">
+          <button class="btn-header-export" (click)="exportarInforme()" title="Descargar informe completo en Excel/CSV">
+            <i class="fas fa-file-excel"></i>
+            <span>Exportar CSV</span>
+          </button>
+
+          <button class="btn-header-refresh" (click)="cargarDatos()" [disabled]="loading" title="Actualizar datos en tiempo real">
+            <i class="fas fa-rotate" [class.fa-spin]="loading"></i>
+            <span>{{ loading ? 'Actualizando...' : 'Actualizar' }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ⭐ SUB-NAVEGACIÓN DISTRITAL EN PESTAÑAS ⭐ -->
+    <nav class="distrital-tabs-nav">
+      <button class="distrital-tab-btn active" (click)="navegarA('/distrital/dashboard')">
+        <i class="fas fa-chart-line"></i>
+        <span>Tablero Ejecutivo</span>
+      </button>
+      <button class="distrital-tab-btn" (click)="navegarA('/distrital/enfermeras')">
+        <i class="fas fa-user-nurse"></i>
+        <span>Supervisión ZS & Enfermeras</span>
+        <span class="tab-badge">{{ enfermeras.length || 23 }}</span>
+      </button>
+      <button class="distrital-tab-btn" (click)="navegarA('/distrital/pacientes')">
+        <i class="fas fa-hospital-user"></i>
+        <span>Padrón Distrital Maestro</span>
+      </button>
+      <button class="distrital-tab-btn" (click)="navegarA('/distrital/rendimiento')">
+        <i class="fas fa-chart-pie"></i>
+        <span>Analítica & Metas</span>
+      </button>
+      <button class="distrital-tab-btn" (click)="navegarA('/distrital/incidencias')">
+        <i class="fas fa-triangle-exclamation"></i>
+        <span>Centro de Incidencias</span>
+        <span class="tab-badge badge-alert" *ngIf="resumen?.totalIncidencias">{{ resumen?.totalIncidencias }}</span>
+      </button>
+      <button class="distrital-tab-btn" (click)="navegarA('/distrital/evidencias')">
+        <i class="fas fa-folder-open"></i>
+        <span>Evidencias Digitales</span>
+      </button>
+      <button class="distrital-tab-btn btn-map-tab" (click)="navegarA('/dashboard')">
+        <i class="fas fa-map-location-dot"></i>
+        <span>Mapa Operativo</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="content-wrapper">
+
+    <!-- BANNER DE RESUMEN EJECUTIVO Y ESTADO DISTRITAL -->
+    <section class="executive-banner-card">
+      <div class="banner-left-info">
+        <div class="banner-status-badge" [ngClass]="'status-' + (resumen?.semaforoDistrital || 'optimo')">
+          <span class="pulse-dot"></span>
+          <span>ESTADO DISTRITAL: {{ (resumen?.semaforoDistrital || 'optimo') | uppercase }}</span>
+        </div>
+        <h2>Control Operativo de Salud Casa por Casa • León</h2>
+        <p>
+          Supervisando <strong>{{ resumen?.totalEnfermeras || 23 }}</strong> profesionales de salud distribuidos en 
+          <strong>{{ zonasSupervision.length || 6 }} Zonas de Supervisión (ZS)</strong> con una meta diaria consolidada de 
+          <strong>{{ resumen?.metaTotalDiaria || 345 }} visitas domiciliarias</strong>.
+        </p>
+      </div>
+      <div class="banner-right-metrics">
+        <div class="banner-metric-pill">
+          <span class="metric-title">Avance Global</span>
+          <span class="metric-big">{{ resumen?.porcentajeGlobal || 53 }}%</span>
+        </div>
+        <div class="banner-metric-pill">
+          <span class="metric-title">Visitas Realizadas Hoy</span>
+          <span class="metric-big text-emerald">{{ resumen?.visitasHoyTotal || 280 }}</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI SUMMARY GRID (6 CARDS) -->
+    <section class="kpi-grid">
+      <!-- 1. PERSONAL DE ENFERMERÍA -->
+      <div class="kpi-card card-nurses" (click)="navegarA('/distrital/enfermeras')">
+        <div class="kpi-icon-wrap">
+          <i class="fas fa-user-nurse"></i>
+        </div>
+        <div class="kpi-details">
+          <span class="kpi-label">Fuerza Operativa de Enfermería</span>
+          <span class="kpi-value">{{ resumen?.totalEnfermeras || 23 }}</span>
+          <span class="kpi-foot text-emerald">
+            <i class="fas fa-circle-check"></i> 100% asignadas a Zonas (ZS)
+          </span>
+        </div>
+      </div>
+
+      <!-- 2. PADRÓN GLOBAL DISTRITAL -->
+      <div class="kpi-card card-patients" (click)="navegarA('/distrital/pacientes')">
+        <div class="kpi-icon-wrap">
+          <i class="fas fa-hospital-user"></i>
+        </div>
+        <div class="kpi-details">
+          <span class="kpi-label">Padrón Total Supervisado</span>
+          <span class="kpi-value">{{ (resumen?.totalPacientes || 13500) | number }}</span>
+          <span class="kpi-foot">
+            <i class="fas fa-id-card"></i> Pacientes PAM y PCD
+          </span>
+        </div>
+      </div>
+
+      <!-- 3. COBERTURA ACUMULADA -->
+      <div class="kpi-card card-coverage" (click)="navegarA('/distrital/rendimiento')">
+        <div class="kpi-icon-wrap">
+          <i class="fas fa-chart-line"></i>
+        </div>
+        <div class="kpi-details">
+          <span class="kpi-label">Cobertura Acumulada</span>
+          <span class="kpi-value">{{ resumen?.porcentajeGlobal || 53 }}%</span>
+          <div class="kpi-progress-bar">
+            <div class="kpi-progress-fill" [style.width.%]="resumen?.porcentajeGlobal || 53"></div>
+          </div>
+          <span class="kpi-foot">
+            <strong>{{ (resumen?.totalVisitados || 7150) | number }}</strong> visitados de {{ (resumen?.totalPacientes || 13500) | number }}
+          </span>
+        </div>
+      </div>
+
+      <!-- 4. META DIARIA DISTRITAL -->
+      <div class="kpi-card card-daily" (click)="navegarA('/distrital/rendimiento')">
+        <div class="kpi-icon-wrap">
+          <i class="fas fa-bullseye"></i>
+        </div>
+        <div class="kpi-details">
+          <span class="kpi-label">Meta Diaria Distrital</span>
+          <span class="kpi-value">{{ resumen?.visitasHoyTotal || 280 }} <small>/ {{ resumen?.metaTotalDiaria || 345 }}</small></span>
+          <span class="kpi-foot text-gold">
+            <i class="fas fa-bolt"></i> 15 visitas diarias por enfermera
+          </span>
+        </div>
+      </div>
+
+      <!-- 5. INCIDENCIAS EN CAMPO -->
+      <div class="kpi-card card-incidents" (click)="navegarA('/distrital/incidencias')">
+        <div class="kpi-icon-wrap">
+          <i class="fas fa-triangle-exclamation"></i>
+        </div>
+        <div class="kpi-details">
+          <span class="kpi-label">Incidencias Críticas</span>
+          <span class="kpi-value text-red">{{ resumen?.totalIncidencias || 148 }}</span>
+          <span class="kpi-foot">
+            <i class="fas fa-file-medical"></i> {{ resumen?.totalRechazos || 220 }} rechazos • {{ resumen?.totalCambiosDomicilio || 480 }} cambios
+          </span>
+        </div>
+      </div>
+
+      <!-- 6. PROGRAMAS DE SALUD -->
+      <div class="kpi-card card-programs" (click)="navegarA('/distrital/pacientes')">
+        <div class="kpi-icon-wrap">
+          <i class="fas fa-heart-pulse"></i>
+        </div>
+        <div class="kpi-details">
+          <span class="kpi-label">Distribución de Programas</span>
+          <div class="kpi-program-split">
+            <div class="split-item">
+              <span class="split-label">PAM (Mayores)</span>
+              <span class="split-val">{{ (resumen?.pamTotal || 11880) | number }} <small>(88%)</small></span>
+            </div>
+            <div class="split-divider"></div>
+            <div class="split-item">
+              <span class="split-label">PCD (Discapacidad)</span>
+              <span class="split-val">{{ (resumen?.pcdTotal || 1620) | number }} <small>(12%)</small></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⭐ MANDO Y DESPLIEGUE POR ZONAS DE SUPERVISIÓN (ZS) ⭐ -->
+    <section class="section-container">
+      <div class="section-header">
+        <div class="section-title-box">
+          <i class="fas fa-sitemap section-icon"></i>
+          <div>
+            <h3>Mando Operativo por Zonas de Supervisión (ZS)</h3>
+            <p>Monitoreo descentralizado de las áreas territoriales asignadas en el Distrito 03</p>
+          </div>
+        </div>
+        <span class="badge-total-zonas">{{ zonasSupervision.length }} Zonas Activas</span>
+      </div>
+
+      <div class="zs-grid">
+        <div class="zs-card" *ngFor="let z of zonasSupervision" (click)="seleccionarZS(z.zs)">
+          <div class="zs-card-header">
+            <span class="zs-tag">ZS {{ z.zs }}</span>
+            <span class="zs-semaphore-pill" [ngClass]="'sem-' + z.semaforo">
+              {{ z.semaforo | uppercase }}
+            </span>
+          </div>
+
+          <div class="zs-card-body">
+            <h4 class="zs-name">{{ z.nombre }}</h4>
+            <div class="zs-stats-row">
+              <div class="zs-stat">
+                <span class="zs-stat-lbl"><i class="fas fa-user-nurse"></i> Enfermeras</span>
+                <span class="zs-stat-val">{{ z.totalEnfermeras }}</span>
+              </div>
+              <div class="zs-stat">
+                <span class="zs-stat-lbl"><i class="fas fa-hospital-user"></i> Padrón</span>
+                <span class="zs-stat-val">{{ z.totalPacientes | number }}</span>
+              </div>
+              <div class="zs-stat">
+                <span class="zs-stat-lbl"><i class="fas fa-calendar-check"></i> Hoy</span>
+                <span class="zs-stat-val text-emerald">{{ z.visitasHoyTotal }}</span>
+              </div>
+            </div>
+
+            <div class="zs-progress-group">
+              <div class="zs-progress-labels">
+                <span>Avance de visitas</span>
+                <strong>{{ z.progresoPct }}%</strong>
+              </div>
+              <div class="zs-progress-bar">
+                <div class="zs-progress-fill" [style.width.%]="z.progresoPct" [ngClass]="'bg-' + z.semaforo"></div>
+              </div>
+              <span class="zs-foot-detail">{{ z.visitados }} visitados • {{ z.pendientes }} pendientes</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⭐ SEMÁFORO DISTRITAL DE PERSONAL DE ENFERMERÍA (TABLA DE CONTROL) ⭐ -->
+    <section class="section-container">
+      <div class="section-header">
+        <div class="section-title-box">
+          <i class="fas fa-list-check section-icon"></i>
+          <div>
+            <h3>Semáforo Distrital de Personal de Enfermería</h3>
+            <p>Control nominal de cobertura, efectividad en campo y comunicación directa</p>
+          </div>
+        </div>
+
+        <div class="table-actions-header">
+          <span class="pill-count-filtered">{{ enfermerasFiltradas.length }} de {{ enfermeras.length }} enfermeras</span>
+        </div>
+      </div>
+
+      <!-- BARRA DE FILTROS Y BÚSQUEDA -->
+      <div class="filter-toolbar">
+        <div class="search-input-box">
+          <i class="fas fa-search"></i>
+          <input 
+            type="text" 
+            [(ngModel)]="busqueda" 
+            placeholder="Buscar por nombre, zona (ej. 11 LEON 277), cédula o teléfono..." 
+            class="input-search"
+          />
+          <button *ngIf="busqueda" class="btn-clear-search" (click)="busqueda = ''">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <div class="filters-pills-row">
+          <div class="select-wrapper">
+            <label><i class="fas fa-layer-group"></i> Zona ZS:</label>
+            <select [(ngModel)]="filtroZS" class="select-filter">
+              <option value="TODAS">Todas las Zonas</option>
+              <option *ngFor="let z of zonasSupervision" [value]="z.zs">ZS {{ z.zs }} ({{ z.nombre }})</option>
+            </select>
+          </div>
+
+          <div class="select-wrapper">
+            <label><i class="fas fa-traffic-light"></i> Semáforo:</label>
+            <select [(ngModel)]="filtroSemaforo" class="select-filter">
+              <option value="TODOS">Todos los Semáforos</option>
+              <option value="optimo">🟢 Óptimo (≥ 55%)</option>
+              <option value="regular">🟡 Regular (40% - 54%)</option>
+              <option value="critico">🔴 Requiere Atención (&lt; 40%)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABLA EJECUTIVA -->
+      <div class="table-responsive-wrapper">
+        <table class="distrital-table">
+          <thead>
+            <tr>
+              <th (click)="cambiarOrden('nombre')" class="sortable-th">
+                Enfermera / Profesional <i class="fas fa-sort"></i>
+              </th>
+              <th (click)="cambiarOrden('zs')" class="sortable-th">
+                Zona Territorial & ZS <i class="fas fa-sort"></i>
+              </th>
+              <th (click)="cambiarOrden('pacientes')" class="sortable-th text-center">
+                Padrón Asignado <i class="fas fa-sort"></i>
+              </th>
+              <th (click)="cambiarOrden('progreso')" class="sortable-th text-center">
+                Progreso y Semáforo <i class="fas fa-sort"></i>
+              </th>
+              <th (click)="cambiarOrden('visitasHoy')" class="sortable-th text-center">
+                Operación Hoy <i class="fas fa-sort"></i>
+              </th>
+              <th class="text-center">Incidencias</th>
+              <th class="text-right">Acciones Directas</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let enf of enfermerasFiltradas" [class.row-critico]="enf.semaforo === 'critico'">
+              <!-- 1. ENFERMERA -->
+              <td>
+                <div class="nurse-identity-cell">
+                  <div class="nurse-avatar-bubble" [ngClass]="'avatar-' + enf.semaforo">
+                    <i class="fas fa-user-nurse"></i>
+                  </div>
+                  <div class="nurse-text-col">
+                    <span class="nurse-full-name">{{ enf.nombre_completo }}</span>
+                    <span class="nurse-sub-meta">
+                      Cédula: <strong>{{ enf.no_cedula || 'En trámite' }}</strong> • ID: {{ enf.id_interno || '#' + enf.id }}
+                    </span>
+                    <span class="nurse-academic-badge">{{ enf.nivel_academico || 'LICENCIATURA EN ENFERMERÍA' }}</span>
+                  </div>
+                </div>
+              </td>
+
+              <!-- 2. ZONA & ZS -->
+              <td>
+                <div class="zone-cell">
+                  <span class="zone-badge">{{ enf.zona }}</span>
+                  <span class="zs-pill-tag">ZS {{ enf.zs }}</span>
+                  <span class="region-caption">{{ enf.region }} • {{ enf.distrito }}</span>
+                </div>
+              </td>
+
+              <!-- 3. PADRÓN -->
+              <td class="text-center">
+                <div class="census-cell">
+                  <span class="total-census">{{ enf.totalPacientes }}</span>
+                  <span class="census-breakdown">{{ enf.visitados }} visitados / {{ enf.pendientes }} pend.</span>
+                </div>
+              </td>
+
+              <!-- 4. PROGRESO Y SEMÁFORO -->
+              <td class="text-center">
+                <div class="progress-cell">
+                  <div class="progress-pct-row">
+                    <span class="semaphore-badge" [ngClass]="'sem-' + enf.semaforo">
+                      <i class="fas" [ngClass]="enf.semaforo === 'optimo' ? 'fa-circle-check' : (enf.semaforo === 'regular' ? 'fa-clock' : 'fa-triangle-exclamation')"></i>
+                      {{ enf.progresoPct }}%
+                    </span>
+                  </div>
+                  <div class="mini-progress-bar">
+                    <div class="mini-progress-fill" [style.width.%]="enf.progresoPct" [ngClass]="'bg-' + enf.semaforo"></div>
+                  </div>
+                </div>
+              </td>
+
+              <!-- 5. OPERACIÓN HOY -->
+              <td class="text-center">
+                <div class="today-cell">
+                  <span class="today-val" [class.text-emerald]="enf.visitasHoy >= 15">{{ enf.visitasHoy }}</span>
+                  <span class="today-goal">Meta: {{ enf.metaDiaria }}</span>
+                </div>
+              </td>
+
+              <!-- 6. INCIDENCIAS -->
+              <td class="text-center">
+                <span class="incidents-badge" [class.badge-has-incidents]="enf.incidencias > 0">
+                  <i class="fas fa-file-shield"></i> {{ enf.incidencias }}
+                </span>
+              </td>
+
+              <!-- 7. ACCIONES DIRECTAS -->
+              <td class="text-right">
+                <div class="actions-cell">
+                  <button 
+                    class="btn-action-icon btn-call" 
+                    (click)="llamar(enf.telefono)" 
+                    [disabled]="!enf.telefono"
+                    title="Llamar directamente a {{ enf.nombre_completo }}"
+                  >
+                    <i class="fas fa-phone"></i>
+                  </button>
+
+                  <button 
+                    class="btn-action-icon btn-whatsapp" 
+                    (click)="whatsapp(enf.telefono, enf.nombre_completo)" 
+                    [disabled]="!enf.telefono"
+                    title="Enviar WhatsApp institucional"
+                  >
+                    <i class="fab fa-whatsapp"></i>
+                  </button>
+
+                  <button 
+                    class="btn-action-view" 
+                    (click)="verPadronEnfermera(enf.id)"
+                    title="Auditar padrón de pacientes de {{ enf.nombre_completo }}"
+                  >
+                    <i class="fas fa-folder-open"></i>
+                    <span>Padrón</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <tr *ngIf="enfermerasFiltradas.length === 0">
+              <td colspan="7" class="empty-state-cell">
+                <i class="fas fa-filter-circle-xmark empty-icon"></i>
+                <p>No se encontraron enfermeras que coincidan con los filtros aplicados.</p>
+                <button class="btn-reset-filters" (click)="filtroZS = 'TODAS'; filtroSemaforo = 'TODOS'; busqueda = ''">
+                  Restablecer filtros
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ⭐ INCIDENCIAS CRÍTICAS RECIENTES DE CAMPO ⭐ -->
+    <section class="section-container" *ngIf="incidenciasCriticas.length > 0">
+      <div class="section-header">
+        <div class="section-title-box">
+          <i class="fas fa-triangle-exclamation text-red section-icon"></i>
+          <div>
+            <h3>Alertas e Incidencias Críticas en Campo</h3>
+            <p>Casos prioritarios que requieren atención o reasignación por jefatura distrital</p>
+          </div>
+        </div>
+        <button class="btn-view-all-incidents" (click)="navegarA('/distrital/incidencias')">
+          Ver todas las incidencias ({{ resumen?.totalIncidencias || 0 }}) <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+
+      <div class="incidents-feed-grid">
+        <div class="incident-card" *ngFor="let inc of incidenciasCriticas">
+          <div class="inc-card-top">
+            <span class="inc-priority-badge" [ngClass]="'priority-' + inc.prioridad.toLowerCase()">
+              {{ inc.prioridad }}
+            </span>
+            <span class="inc-type-tag">{{ inc.tipo | uppercase }}</span>
+            <span class="inc-date">{{ inc.fecha | date:'dd/MM/yyyy' }}</span>
+          </div>
+
+          <h4 class="inc-patient-name">{{ inc.datosPaciente?.nombre || 'Paciente Registrado' }}</h4>
+          <p class="inc-address"><i class="fas fa-location-dot"></i> {{ inc.direccion }}</p>
+          <p class="inc-desc">"{{ inc.descripcion }}"</p>
+
+          <div class="inc-card-footer">
+            <div class="inc-nurse-info">
+              <i class="fas fa-user-nurse"></i>
+              <span>{{ inc.enfermeraNombre }} ({{ inc.enfermeraZona }})</span>
+            </div>
+            <button class="btn-resolve-quick" (click)="navegarA('/distrital/incidencias')">
+              Gestionar
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER INSTITUCIONAL DISTRITAL -->
+    <footer class="distrital-footer">
+      <div class="footer-seal">
+        <img src="cuidalia-casa-cuidados.png" alt="Cuidalia" class="footer-logo" />
+        <div class="footer-seal-text">
+          <span class="seal-brand">CUIDALIA • ATENCIÓN DOMICILIARIA INTEGRAL</span>
+          <span class="seal-auth">Jefatura y Mando Distrital • Distrito 03 León, Guanajuato</span>
+        </div>
+      </div>
+      <div class="footer-distrital-meta">
+        <span>Coordinador: <strong>RAFAEL GOMEZ MORENO</strong></span>
+        <span>Última sincronización: {{ ultimaActualizacion | date:'HH:mm:ss dd/MM/yyyy' }}</span>
+      </div>
+    </footer>
+
+  </main>
+</div>

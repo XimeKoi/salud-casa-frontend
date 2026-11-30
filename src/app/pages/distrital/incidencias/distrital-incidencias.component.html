@@ -1,0 +1,204 @@
+<!-- src/app/pages/distrital/incidencias/distrital-incidencias.component.html -->
+
+<div class="distrital-page">
+  <header class="page-header">
+    <div class="header-main-row">
+      <div class="header-title-box">
+        <app-page-header-nav></app-page-header-nav>
+        <div class="header-icon-wrapper">
+          <i class="fas fa-triangle-exclamation"></i>
+        </div>
+        <div>
+          <div class="distrital-rank-tag">
+            <i class="fas fa-shield-halved"></i> GESTIÓN Y RESOLUCIÓN DISTRITAL
+          </div>
+          <h1>Centro de Incidencias en Campo</h1>
+          <p class="header-subtitle">
+            Auditoría de novedades, no localización de pacientes, rechazos y evidencias fotográficas • Distrito 03
+          </p>
+        </div>
+      </div>
+
+      <div class="header-badges-and-actions">
+        <div class="header-quick-badges">
+          <span class="header-pill pill-alert" *ngIf="totalAltas > 0">
+            <i class="fas fa-bell"></i>
+            <span><strong>{{ totalAltas }}</strong> Prioridad Alta</span>
+          </span>
+          <span class="header-pill pill-pend">
+            <i class="fas fa-clock"></i>
+            <span>{{ totalPendientes }} Pendientes</span>
+          </span>
+        </div>
+
+        <div class="header-action-buttons">
+          <button class="btn-header-export" (click)="exportarIncidencias()">
+            <i class="fas fa-file-excel"></i>
+            <span>Exportar CSV</span>
+          </button>
+          <button class="btn-header-refresh" (click)="cargarDatos()" [disabled]="loading">
+            <i class="fas fa-rotate" [class.fa-spin]="loading"></i>
+            <span>{{ loading ? 'Cargando...' : 'Actualizar' }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS NAV -->
+    <nav class="distrital-tabs-nav">
+      <button class="distrital-tab-btn" (click)="navegarA('/distrital/dashboard')">
+        <i class="fas fa-chart-line"></i>
+        <span>Tablero Ejecutivo</span>
+      </button>
+      <button class="distrital-tab-btn" (click)="navegarA('/distrital/enfermeras')">
+        <i class="fas fa-user-nurse"></i>
+        <span>Supervisión ZS & Enfermeras</span>
+      </button>
+      <button class="distrital-tab-btn" (click)="navegarA('/distrital/pacientes')">
+        <i class="fas fa-hospital-user"></i>
+        <span>Padrón Distrital Maestro</span>
+      </button>
+      <button class="distrital-tab-btn" (click)="navegarA('/distrital/rendimiento')">
+        <i class="fas fa-chart-pie"></i>
+        <span>Analítica & Metas</span>
+      </button>
+      <button class="distrital-tab-btn active" (click)="navegarA('/distrital/incidencias')">
+        <i class="fas fa-triangle-exclamation"></i>
+        <span>Centro de Incidencias</span>
+        <span class="tab-badge badge-alert" *ngIf="totalPendientes > 0">{{ totalPendientes }}</span>
+      </button>
+      <button class="distrital-tab-btn" (click)="navegarA('/distrital/evidencias')">
+        <i class="fas fa-folder-open"></i>
+        <span>Evidencias Digitales</span>
+      </button>
+      <button class="distrital-tab-btn btn-map-tab" (click)="navegarA('/dashboard')">
+        <i class="fas fa-map-location-dot"></i>
+        <span>Mapa Operativo</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="content-wrapper">
+
+    <!-- KPI ROW INCIDENCIAS -->
+    <div class="kpi-inc-row">
+      <div class="inc-kpi-card" [class.active]="filtroEstado === 'TODAS'" (click)="filtroEstado = 'TODAS'">
+        <span class="k-lbl">Total Incidencias</span>
+        <span class="k-val">{{ incidencias.length }}</span>
+      </div>
+      <div class="inc-kpi-card card-pend" [class.active]="filtroEstado === 'PENDIENTES'" (click)="filtroEstado = 'PENDIENTES'">
+        <span class="k-lbl">Pendientes de Resolución</span>
+        <span class="k-val text-red">{{ totalPendientes }}</span>
+      </div>
+      <div class="inc-kpi-card card-res" [class.active]="filtroEstado === 'RESUELTAS'" (click)="filtroEstado = 'RESUELTAS'">
+        <span class="k-lbl">Resueltas / Atendidas</span>
+        <span class="k-val text-emerald">{{ totalResueltas }}</span>
+      </div>
+      <div class="inc-kpi-card card-alta" [class.active]="filtroPrioridad === 'ALTA'" (click)="filtroPrioridad = filtroPrioridad === 'ALTA' ? 'TODAS' : 'ALTA'">
+        <span class="k-lbl">Urgencia Crítica</span>
+        <span class="k-val text-gold">{{ totalAltas }}</span>
+      </div>
+    </div>
+
+    <!-- BARRA DE FILTROS -->
+    <div class="inc-filters-bar">
+      <div class="search-input-box">
+        <i class="fas fa-search"></i>
+        <input 
+          type="text" 
+          [(ngModel)]="busqueda" 
+          placeholder="Buscar por paciente, domicilio, descripción o enfermera..." 
+          class="input-search"
+        />
+        <button *ngIf="busqueda" class="btn-clear-search" (click)="busqueda = ''">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="selects-row">
+        <div class="select-wrap">
+          <label>Prioridad:</label>
+          <select [(ngModel)]="filtroPrioridad" class="select-f">
+            <option value="TODAS">Todas</option>
+            <option value="ALTA">🔴 Alta</option>
+            <option value="MEDIA">🟡 Media</option>
+            <option value="BAJA">🔵 Baja</option>
+          </select>
+        </div>
+
+        <div class="select-wrap">
+          <label>Enfermera:</label>
+          <select [(ngModel)]="filtroEnfermera" class="select-f">
+            <option value="TODAS">Todas las enfermeras</option>
+            <option *ngFor="let e of enfermeras" [value]="e.id">{{ e.nombre_completo }} ({{ e.zona }})</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- LISTADO DE INCIDENCIAS -->
+    <div class="incidents-container-grid">
+      <div class="distrital-inc-card" *ngFor="let inc of incidenciasFiltradas" [class.inc-resolved]="inc.resuelta">
+        
+        <div class="card-head">
+          <div class="head-tags">
+            <span class="priority-tag" [ngClass]="'prio-' + inc.prioridad.toLowerCase()">
+              {{ inc.prioridad }}
+            </span>
+            <span class="type-tag">{{ inc.tipo | uppercase }}</span>
+          </div>
+
+          <div class="head-status">
+            <span class="status-pill" [class.pill-resolved]="inc.resuelta">
+              <i class="fas" [ngClass]="inc.resuelta ? 'fa-circle-check' : 'fa-clock'"></i>
+              {{ inc.resuelta ? 'Resuelta' : 'Pendiente' }}
+            </span>
+            <span class="date-txt">{{ inc.fecha | date:'dd/MM/yyyy' }}</span>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <h4 class="paciente-nom">{{ inc.datosPaciente?.nombre || 'Paciente Registrado' }}</h4>
+          <p class="dir-txt"><i class="fas fa-location-dot"></i> {{ inc.direccion }}</p>
+          <div class="desc-box">
+            <p>"{{ inc.descripcion }}"</p>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <div class="nurse-col">
+            <span class="n-name"><i class="fas fa-user-nurse"></i> {{ inc.enfermeraNombre }}</span>
+            <span class="n-zone">{{ inc.enfermeraZona }}</span>
+          </div>
+
+          <div class="action-buttons-box">
+            <button 
+              class="btn-call-patient" 
+              *ngIf="inc.datosPaciente?.telefono && inc.datosPaciente?.telefono !== 'Sin teléfono'"
+              (click)="llamar(inc.datosPaciente?.telefono)"
+              title="Llamar al paciente"
+            >
+              <i class="fas fa-phone"></i>
+            </button>
+
+            <button 
+              class="btn-resolve-toggle" 
+              [class.btn-reopen]="inc.resuelta"
+              (click)="cambiarEstado(inc)"
+            >
+              <i class="fas" [ngClass]="inc.resuelta ? 'fa-rotate-left' : 'fa-check'"></i>
+              <span>{{ inc.resuelta ? 'Reabrir' : 'Resolver' }}</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="empty-inc-state" *ngIf="incidenciasFiltradas.length === 0">
+        <i class="fas fa-clipboard-check empty-icon"></i>
+        <p>No se encontraron incidencias que coincidan con los filtros aplicados.</p>
+      </div>
+    </div>
+
+  </main>
+</div>

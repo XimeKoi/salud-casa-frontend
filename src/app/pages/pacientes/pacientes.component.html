@@ -21,6 +21,11 @@
             </div>
 
             <div class="header-actions">
+                <button class="btn-header-csv" (click)="descargarCsvCompletoPacientes()" [disabled]="loading || pacientes.length === 0"
+                    title="Descargar padrón completo de pacientes con toda su información en CSV (Excel)">
+                    <i class="fas fa-file-excel"></i>
+                    <span>Descargar Padrón CSV</span>
+                </button>
                 <button class="btn-header-refresh" (click)="cargarPacientes()" [disabled]="loading"
                     title="Recargar datos">
                     <i class="fas fa-rotate" [class.fa-spin]="loading"></i>
@@ -34,6 +39,45 @@
     <!-- ⭐ CONTENEDOR PRINCIPAL                      -->
     <!-- ============================================ -->
     <main class="content-wrapper">
+
+        <!-- ⭐ SELECTOR COLABORATIVO DE ENFERMERAS (PADRÓN NOMINAL) ⭐ -->
+        <div class="colaborativo-nurse-card">
+            <div class="colab-left">
+                <div class="colab-icon-bubble">
+                    <i class="fas fa-user-nurse"></i>
+                </div>
+                <div class="colab-texts">
+                    <div class="colab-label-row">
+                        <label for="selectNurseColab">
+                            Padrón de Pacientes Asignado a:
+                        </label>
+                        <span class="colab-tag-badge">
+                            {{ catalogoEnfermeras.length }} Enfermeras registradas
+                        </span>
+                    </div>
+                    <div class="select-colab-wrapper">
+                        <select id="selectNurseColab" [(ngModel)]="idEnfermeraSeleccionada" (change)="cambiarEnfermeraSeleccionada()" class="select-colab-nurse">
+                            <option *ngFor="let enf of catalogoEnfermeras; let idx = index" [value]="enf.id">
+                                {{ idx + 1 }}. {{ enf.nombre_completo }} — Zona: {{ enf.zona }} (ZS {{ enf.zs }})
+                            </option>
+                        </select>
+                        <i class="fas fa-chevron-down select-arrow-icon"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="colab-right-meta">
+                <span class="active-editor-pill">
+                    <span class="status-dot-pulse"></span> Sesión activa: <strong>{{ nombreUsuarioActual || 'ENFERMERA' }}</strong>
+                </span>
+                <span class="zone-info-pill" *ngIf="enfermeraActualObj">
+                    <i class="fas fa-map-pin"></i> {{ enfermeraActualObj.zona }} (ZS {{ enfermeraActualObj.zs }})
+                </span>
+                <span class="colab-mode-badge" *ngIf="!puedeEditarCompleto">
+                    <i class="fas fa-handshake-angle"></i> Modo Colaborativo
+                </span>
+            </div>
+        </div>
 
         <!-- ⭐ TABS Y BARRA DE FILTROS -->
         <div class="controls-card">
@@ -194,8 +238,10 @@
                                     </div>
                                     <div class="paciente-main-info">
                                         <div class="nombre-row">
-                                            <strong class="nombre-texto" [title]="paciente.nombre">{{ paciente.nombre
-                                                }}</strong>
+                                            <strong class="nombre-texto" [title]="paciente.nombre">{{ paciente.nombre }}</strong>
+                                            <span class="pill-edited-by" *ngIf="paciente.modificado_por || paciente.modificadoPor" [title]="'Modificado por ' + (paciente.modificado_por || paciente.modificadoPor)">
+                                                <i class="fas fa-user-pen"></i> Editado por: <strong>{{ paciente.modificado_por || paciente.modificadoPor }}</strong>
+                                            </span>
                                             <span class="badge-seccion" *ngIf="paciente.seccion">Sec. {{
                                                 paciente.seccion }}</span>
                                         </div>
@@ -206,7 +252,9 @@
                                                 title="Clic para copiar CURP">
                                                 <i class="fas fa-id-card"></i> {{ paciente.curp }}
                                             </span>
-                                            <span *ngIf="paciente.programa" class="programa-badge">
+                                            <span *ngIf="paciente.programa" class="programa-badge"
+                                                [class.badge-pam]="(paciente.programa || '').includes('PAM')"
+                                                [class.badge-pcd]="(paciente.programa || '').includes('PCD') || (paciente.programa || '').includes('DISC')">
                                                 <i class="fas fa-tag"></i> {{ paciente.programa }}
                                             </span>
                                         </div>
@@ -240,6 +288,10 @@
                                     <div class="colonia-pill" *ngIf="paciente.colonia">
                                         <i class="fas fa-city"></i>
                                         <span>{{ paciente.colonia }}</span>
+                                    </div>
+                                    <div class="refs-preview-box" *ngIf="paciente.ref1 || paciente.ref2">
+                                        <span class="ref-chip chip-r1" *ngIf="paciente.ref1"><i class="fas fa-signs-post"></i> <strong>R1:</strong> {{ paciente.ref1 }}</span>
+                                        <span class="ref-chip chip-r2" *ngIf="paciente.ref2"><i class="fas fa-house-chimney"></i> <strong>R2:</strong> {{ paciente.ref2 }}</span>
                                     </div>
                                 </div>
                             </td>
@@ -379,30 +431,30 @@
                             <!-- Acciones Rápidas -->
                             <td class="acciones-cell">
                                 <div class="acciones-toolbar">
-                                    <!-- Botón Completar Visita -->
-                                    <button class="btn-action btn-completar" (click)="abrirModalCompletada(paciente)"
+                                    <!-- Botón Completar Visita (Solo titular o supervisor) -->
+                                    <button *ngIf="puedeEditarCompleto" class="btn-action btn-completar" (click)="abrirModalCompletada(paciente)"
                                         [disabled]="paciente.estadoVisita === 'pendiente' && (paciente.diasPendiente ?? 0) < 20"
                                         [attr.aria-label]="'Completar visita'"
                                         [title]="paciente.estadoVisita === 'pendiente' && (paciente.diasPendiente ?? 0) < 20 ? 'Bloqueada: Requiere 20 días de espera' : 'Completar visita con foto'">
                                         <i class="fas fa-check"></i>
                                     </button>
 
-                                    <!-- Botón Marcar Pendiente -->
-                                    <button class="btn-action btn-pendiente" (click)="marcarPendiente(paciente)"
+                                    <!-- Botón Marcar Pendiente (Solo titular o supervisor) -->
+                                    <button *ngIf="puedeEditarCompleto" class="btn-action btn-pendiente" (click)="marcarPendiente(paciente)"
                                         [class.disabled-style]="paciente.estadoVisita === 'pendiente'"
                                         [title]="paciente.estadoVisita === 'pendiente' ? 'Ya se encuentra pendiente' : 'Marcar como pendiente'">
                                         <i class="fas fa-clock"></i>
                                     </button>
 
-                                    <!-- Botón Reportar Incidencia -->
-                                    <button class="btn-action btn-incidencia" (click)="abrirIncidencia(paciente)"
+                                    <!-- Botón Reportar Incidencia (Solo titular o supervisor) -->
+                                    <button *ngIf="puedeEditarCompleto" class="btn-action btn-incidencia" (click)="abrirIncidencia(paciente)"
                                         title="Reportar incidencia de visita">
                                         <i class="fas fa-triangle-exclamation"></i>
                                     </button>
 
                                     <!-- Botón Editar Paciente (Dirección, Colonia, Contacto y Estado) -->
                                     <button class="btn-action btn-editar" (click)="abrirModalEditar(paciente)"
-                                        title="Editar dirección, colonia, teléfonos y estado">
+                                        [title]="puedeEditarCompleto ? 'Editar dirección, colonia, teléfonos y estado' : 'Colaborar: Editar dirección, referencias y teléfonos'">
                                         <i class="fas fa-pen-to-square"></i>
                                     </button>
 
@@ -539,24 +591,24 @@
 
                 <!-- Footer con Acciones -->
                 <div class="patient-card-footer">
-                    <button class="btn-card-action btn-completar" (click)="abrirModalCompletada(paciente)"
+                    <button *ngIf="puedeEditarCompleto" class="btn-card-action btn-completar" (click)="abrirModalCompletada(paciente)"
                         [disabled]="paciente.estadoVisita === 'pendiente' && (paciente.diasPendiente ?? 0) < 20">
                         <i class="fas fa-check"></i> <span>Completar</span>
                     </button>
 
-                    <button class="btn-card-action btn-pendiente" (click)="marcarPendiente(paciente)"
+                    <button *ngIf="puedeEditarCompleto" class="btn-card-action btn-pendiente" (click)="marcarPendiente(paciente)"
                         [class.disabled-style]="paciente.estadoVisita === 'pendiente'">
                         <i class="fas fa-clock"></i> <span>Pendiente</span>
                     </button>
 
-                    <button class="btn-card-action btn-incidencia" (click)="abrirIncidencia(paciente)"
+                    <button *ngIf="puedeEditarCompleto" class="btn-card-action btn-incidencia" (click)="abrirIncidencia(paciente)"
                         title="Incidencia">
                         <i class="fas fa-triangle-exclamation"></i>
                     </button>
 
                     <button class="btn-card-action btn-editar" (click)="abrirModalEditar(paciente)"
-                        title="Editar dirección, colonia, contacto y estado">
-                        <i class="fas fa-pen-to-square"></i>
+                        [title]="puedeEditarCompleto ? 'Editar dirección, colonia, contacto y estado' : 'Colaborar: Editar dirección y teléfonos'">
+                        <i class="fas fa-pen-to-square"></i> <span>{{ puedeEditarCompleto ? 'Editar' : 'Editar Datos' }}</span>
                     </button>
 
                     <button class="btn-card-action btn-historial" (click)="verHistorial(paciente)" title="Historial"
@@ -855,6 +907,37 @@
 
             <!-- Body -->
             <div class="dialog-body editar-dialog-body">
+                <!-- ⭐ BANNER DE AUDITORÍA: QUIÉN MODIFICÓ ESTE PACIENTE ⭐ -->
+                <div class="patient-audit-hero-banner" *ngIf="pacienteEditando && (pacienteEditando.modificado_por || pacienteEditando.modificadoPor)">
+                    <div class="audit-icon-circle">
+                        <i class="fas fa-user-pen"></i>
+                    </div>
+                    <div class="audit-content">
+                        <span class="audit-badge-label">ÚLTIMA MODIFICACIÓN REGISTRADA</span>
+                        <h5 class="audit-editor-title">
+                            Modificado por: <strong>{{ pacienteEditando.modificado_por || pacienteEditando.modificadoPor }}</strong>
+                        </h5>
+                        <p class="audit-time-txt">
+                            <i class="fas fa-clock"></i> {{ (pacienteEditando.fecha_modificacion || pacienteEditando.fechaModificacion) | date:'dd/MM/yyyy' }} a las {{ (pacienteEditando.fecha_modificacion || pacienteEditando.fechaModificacion) | date:'HH:mm' }} hrs
+                            <span class="audit-details-pill" *ngIf="pacienteEditando.detalles_modificacion">• {{ pacienteEditando.detalles_modificacion }}</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- ⭐ AVISO DE MODO COLABORATIVO INTER-BRIGADA ⭐ -->
+                <div class="colab-edit-notice-banner" *ngIf="!puedeEditarCompleto">
+                    <div class="notice-icon">
+                        <i class="fas fa-handshake-angle"></i>
+                    </div>
+                    <div class="notice-body">
+                        <h6>Modo de Colaboración Inter-Brigada</h6>
+                        <p>
+                            Estás colaborando en el padrón asignado a <strong>{{ enfermeraActualObj?.nombre_completo || 'otra enfermera' }}</strong>. 
+                            Por normativa, únicamente tienes autorización para actualizar <strong>Ubicación y Referencias</strong>, <strong>Canales de Contacto Directo</strong> y <strong>Condición Vital (VIVO / FINADO)</strong>. El estatus operativo de visitas e incidencias se mantiene protegido.
+                        </p>
+                    </div>
+                </div>
+
                 <!-- Patient Profile Hero Card -->
                 <div class="patient-hero-card" *ngIf="pacienteEditando">
                     <div class="hero-avatar-box">
@@ -931,7 +1014,34 @@
                                 </div>
                             </div>
 
-                            <div class="form-group">
+                            <!-- REF 1 Y REF 2 -->
+                            <div class="form-row">
+                                <div class="form-group flex-2">
+                                    <label for="editRef1">
+                                        REF 1 (Referencia Vial / Entre Calles)
+                                    </label>
+                                    <div class="input-icon-wrap">
+                                        <i class="fas fa-signs-post"></i>
+                                        <input type="text" id="editRef1" [(ngModel)]="formEdicion.ref1" name="ref1"
+                                            placeholder="Ej. ENTRE HERMENEGILDO BUSTOS Y PELETEROS" class="form-control" />
+                                    </div>
+                                    <small class="field-hint">Calles transversales, esquinas o avenidas cercanas.</small>
+                                </div>
+
+                                <div class="form-group flex-2">
+                                    <label for="editRef2">
+                                        REF 2 (Fachada / Color / Negocio / Señal Particular)
+                                    </label>
+                                    <div class="input-icon-wrap">
+                                        <i class="fas fa-house-chimney"></i>
+                                        <input type="text" id="editRef2" [(ngModel)]="formEdicion.ref2" name="ref2"
+                                            placeholder="Ej. CASA VERDE DE 2 PISOS CON BARANDAL CAFÉ" class="form-control" />
+                                    </div>
+                                    <small class="field-hint">Color de fachada, portón, tipo de cancel o negocios vecinos.</small>
+                                </div>
+                            </div>
+
+                            <div class="form-group" style="display: none;">
                                 <label for="editReferencias">
                                     Referencias Viales y Fachada de la Vivienda
                                 </label>
@@ -1039,8 +1149,8 @@
                         </div>
                     </div>
 
-                    <!-- ♿ TARJETA 4: VALORACIÓN DE DISCAPACIDADES -->
-                    <div class="form-module-card" [class.is-finado-dimmed]="formEdicion.estatusVital === 'finado' || formEdicion.finado">
+                    <!-- ♿ TARJETA 4: VALORACIÓN DE DISCAPACIDADES (Solo titular o supervisor) -->
+                    <div class="form-module-card" *ngIf="puedeEditarCompleto" [class.is-finado-dimmed]="formEdicion.estatusVital === 'finado' || formEdicion.finado">
                         <div class="module-header">
                             <div class="module-icon icon-disability">
                                 <i class="fas fa-wheelchair"></i>
@@ -1160,8 +1270,8 @@
                         </div>
                     </div>
 
-                    <!-- 🩺 TARJETA 5: ESTADO Y CICLO DE ATENCIÓN -->
-                    <div class="form-module-card">
+                    <!-- 🩺 TARJETA 5: ESTADO Y CICLO DE ATENCIÓN (Solo titular o supervisor) -->
+                    <div class="form-module-card" *ngIf="puedeEditarCompleto">
                         <div class="module-header">
                             <div class="module-icon icon-status">
                                 <i class="fas fa-heart-pulse"></i>

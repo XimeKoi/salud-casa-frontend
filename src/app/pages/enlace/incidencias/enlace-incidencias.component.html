@@ -2,331 +2,591 @@
 
 <div class="enlace-page">
 
-  <!-- ⭐ HEADER INSTITUCIONAL (ESTILO ENFERMERA) -->
+  <!-- TOAST FLOTANTE ROYAL BURGUNDY & GOLD -->
+  <div class="toast-floating" *ngIf="toastMensaje">
+    <i class="fas fa-circle-check"></i>
+    <span>{{ toastMensaje }}</span>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 1. HERO HEADER ROYAL BURGUNDY & GOLD                      -->
+  <!-- ========================================================= -->
   <header class="page-header">
+    <div class="header-glow-gold"></div>
+    <div class="header-glow-ruby"></div>
+
     <div class="header-main-row">
       <div class="header-title-box">
         <app-page-header-nav></app-page-header-nav>
         <div class="header-icon-wrapper">
           <i class="fas fa-triangle-exclamation"></i>
         </div>
-        <div>
-          <h1>Incidencias y Reportes de Campo</h1>
+        <div class="header-texts">
+          <div class="header-rank-pill">
+            <span class="pulse-dot"></span>
+            <span *ngIf="enVistaDistrital">JEFATURA DISTRITAL</span>
+            <span *ngIf="!enVistaDistrital">DISTRITO 03 LEÓN · {{ incidencias.length | number }} REPORTES · {{ totalConFotos | number }} CON EVIDENCIA</span>
+          </div>
+          <h1>{{ enVistaDistrital ? 'Centro de Incidencias Distrital' : 'Centro de Incidencias y Reportes' }}</h1>
           <p class="header-subtitle">
-            Evidencia fotográfica, motivos de no localización y seguimiento operativo reportado por las enfermeras
+            Dictamen operativo, evidencia fotográfica de campo y resolución de alertas territoriales
           </p>
         </div>
       </div>
 
-      <div class="header-badges-and-actions">
-        <div class="header-quick-badges">
-          <span class="header-pill pill-total">
-            <i class="fas fa-list-check"></i>
-            <span>Total: <strong>{{ incidencias.length }}</strong> incidencias</span>
-          </span>
-          <span class="header-pill pill-pending">
-            <i class="fas fa-clock"></i>
-            <span>Por Dictaminar: <strong>{{ incidenciasPendientes }}</strong></span>
-          </span>
+      <div class="header-right-cluster">
+        <!-- Anillo circular de tasa de resolución -->
+        <div class="header-progress-pill" title="Porcentaje de incidencias resueltas">
+          <svg viewBox="0 0 36 36" class="circular-chart-sm">
+            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+            <path class="circle-fill"
+              [attr.stroke-dasharray]="porcentajeResolucion + ', 100'"
+              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+          </svg>
+          <div class="hpp-text">
+            <span class="hpp-pct">{{ porcentajeResolucion }}%</span>
+            <span class="hpp-lbl">Resueltas</span>
+          </div>
         </div>
 
-        <button class="btn-header-refresh" (click)="cargarDatos()" [disabled]="loading" title="Actualizar datos">
-          <i class="fas fa-rotate" [class.fa-spin]="loading"></i>
-          <span>{{ loading ? 'Actualizando...' : 'Actualizar' }}</span>
-        </button>
+        <div class="header-actions-bar">
+          <button type="button" class="btn-header-emerald" (click)="exportarIncidenciasExcel()" [disabled]="loading || incidenciasFiltradas.length === 0" title="Exportar incidencias filtradas a Excel">
+            <i class="fas fa-file-excel"></i>
+            <span>Exportar Excel</span>
+          </button>
+
+          <button type="button" class="btn-header-gold" (click)="cargarDatos(true)" [disabled]="loading" title="Actualizar reportes">
+            <i class="fas fa-rotate" [class.fa-spin]="loading"></i>
+            <span>{{ loading ? 'Actualizando...' : 'Actualizar' }}</span>
+          </button>
+        </div>
       </div>
     </div>
   </header>
 
-  <!-- CUERPO PRINCIPAL -->
+  <!-- ========================================================= -->
+  <!-- 2. CONTENIDO PRINCIPAL (100% ANCHO COMPLETO)              -->
+  <!-- ========================================================= -->
   <main class="content-wrapper">
 
-    <!-- FILTROS -->
-    <section class="filters-panel">
-      <div class="search-bar-row">
-        <div class="search-input-box">
-          <i class="fas fa-search search-icon"></i>
-          <input
-            type="text"
-            [(ngModel)]="searchTerm"
-            (input)="aplicarFiltros()"
-            placeholder="Buscar por paciente, dirección, motivo o enfermera..."
-            class="search-input"
-          />
-          <button *ngIf="searchTerm" (click)="searchTerm = ''; aplicarFiltros()" class="btn-clear">
-            <i class="fas fa-times"></i>
+    <!-- ESPACIO DE TRABAJO VIBRANTE DE INCIDENCIAS -->
+    <section class="incidents-workspace">
+
+      <!-- CINTA INTERACTIVA DE RESOLUCIÓN + MOTIVOS RÁPIDOS -->
+      <div class="workspace-overview-strip" *ngIf="!loading && incidencias.length > 0">
+        <div class="overview-bar-head">
+          <span class="ov-title"><i class="fas fa-chart-simple"></i> Distribución Operativa del Distrito</span>
+          <div class="ov-motivos" *ngIf="resumenMotivos.length > 0">
+            <button type="button"
+              *ngFor="let m of resumenMotivos"
+              class="motivo-pill"
+              [ngClass]="'mp-' + m.clase"
+              [class.active]="filtroTipo === m.key"
+              (click)="toggleFiltroTipo(m.key)">
+              <i class="fas" [ngClass]="m.icono"></i>
+              <span>{{ m.label }}</span>
+              <span class="mp-cnt">{{ m.count }}</span>
+            </button>
+          </div>
+        </div>
+        <div class="overview-progress-track">
+          <button type="button"
+            *ngFor="let seg of segmentosBarraEstado"
+            class="ov-seg"
+            [class.dimmed]="filtroEstado !== 'todos' && filtroEstado !== seg.key"
+            [style.width.%]="seg.pct"
+            [style.background]="seg.color"
+            (click)="setFiltroEstado(filtroEstado === seg.key ? 'todos' : seg.key)"
+            [title]="seg.label + ': ' + seg.count + ' (' + seg.pct + '%)'">
           </button>
         </div>
       </div>
 
-      <div class="filters-row">
-        <!-- FILTRO POR ENFERMERA -->
-        <div class="filter-item">
-          <label class="f-label"><i class="fas fa-user-nurse"></i> Enfermera:</label>
-          <div class="f-select-wrap">
-            <select [(ngModel)]="filtroEnfermera" (change)="aplicarFiltros()" class="f-select styled-f-select">
-              <option value="todas">Todas las enfermeras ({{ enfermeras.length }})</option>
-              <option *ngFor="let enf of enfermeras" [value]="enf.id">
-                {{ enf.nombre_completo }} — {{ enf.zona }}
-              </option>
-            </select>
+      <!-- BARRA UNIFICADA DE FILTROS COLORIDOS -->
+      <div class="workspace-toolbar">
+        <div class="toolbar-row-top">
+          <div class="segmented-tabs">
+            <button type="button" class="seg-tab tab-all" [class.active]="filtroEstado === 'todos' && !soloConFotos" (click)="setFiltroEstado('todos')">
+              <i class="fas fa-layer-group"></i>
+              <span>Todas</span>
+              <span class="seg-count">{{ totalRecibidas }}</span>
+            </button>
+            <button type="button" class="seg-tab tab-low" [class.active]="filtroEstado === 'recibida' && !soloConFotos" (click)="setFiltroEstado('recibida')">
+              <i class="fas fa-inbox"></i>
+              <span>Recibidas</span>
+              <span class="seg-count">{{ totalRecibidas }}</span>
+            </button>
+            <button type="button" class="seg-tab tab-mid" [class.active]="filtroEstado === 'en proceso' && !soloConFotos" (click)="setFiltroEstado('en proceso')">
+              <i class="fas fa-arrows-rotate"></i>
+              <span>En Proceso</span>
+              <span class="seg-count">{{ totalEnProceso }}</span>
+            </button>
+            <button type="button" class="seg-tab tab-ok" [class.active]="filtroEstado === 'resuelta' && !soloConFotos" (click)="setFiltroEstado('resuelta')">
+              <i class="fas fa-circle-check"></i>
+              <span>Resueltas</span>
+              <span class="seg-count">{{ totalResueltas }}</span>
+            </button>
+
+            <button type="button" class="seg-tab tab-photo" [class.active]="soloConFotos" (click)="toggleSoloConFotos()">
+              <i class="fas fa-camera"></i>
+              <span>Con Evidencia</span>
+              <span class="seg-count">{{ totalConFotos }}</span>
+            </button>
+          </div>
+
+          <!-- Selector Buscable Amplio de Enfermera -->
+          <div class="nurse-picker-wrap">
+            <button type="button" class="picker-trigger" (click)="togglePicker()">
+              <i class="fas fa-user-nurse"></i>
+              <span class="picker-text">
+                {{ enfermeraSeleccionadaObj ? enfermeraSeleccionadaObj.nombre_completo : 'Filtrar por enfermera (' + enfermeras.length + ')' }}
+              </span>
+              <span class="picker-chip">Cambiar</span>
+              <i class="fas fa-chevron-down" [class.rotated]="pickerAbierto"></i>
+            </button>
+
+            <div class="picker-popover" *ngIf="pickerAbierto">
+              <div class="picker-search-box">
+                <i class="fas fa-magnifying-glass"></i>
+                <input type="text" [(ngModel)]="busquedaPicker" placeholder="Buscar enfermera, zona o ZS..." autofocus />
+              </div>
+              <div class="picker-list">
+                <button type="button" class="picker-item" [class.active]="filtroEnfermera === 'todas'" (click)="seleccionarEnfermeraFiltro('todas')">
+                  <div class="pi-avatar all"><i class="fas fa-users"></i></div>
+                  <div class="pi-info">
+                    <strong>Todas las enfermeras</strong>
+                    <span>Mostrar incidencias de todo el distrito</span>
+                  </div>
+                </button>
+                <button type="button" class="picker-item"
+                  *ngFor="let enf of enfermerasPickerFiltradas"
+                  [class.active]="filtroEnfermera === '' + enf.id"
+                  (click)="seleccionarEnfermeraFiltro(enf.id)">
+                  <div class="pi-avatar">{{ getIniciales(enf.nombre_completo) }}</div>
+                  <div class="pi-info">
+                    <strong>{{ enf.nombre_completo }}</strong>
+                    <span>{{ enf.zona }} • ZS {{ enf.zs }}</span>
+                  </div>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- FILTRO POR TIPO -->
-        <div class="filter-item">
-          <label class="f-label"><i class="fas fa-filter"></i> Tipo de Incidencia:</label>
-          <div class="f-select-wrap">
-            <select [(ngModel)]="filtroTipo" (change)="aplicarFiltros()" class="f-select styled-f-select">
-              <option value="todos">Todos los motivos</option>
-              <option value="no_localizado">No Localizado</option>
-              <option value="rechazo">Rechazo de Visita</option>
-              <option value="cambio_domicilio">Cambio de Domicilio</option>
-              <option value="finado">Defunción / Finado</option>
-              <option value="zona_insegura">Zona de Difícil Acceso</option>
-              <option value="otro">Otro Motivo / Descripción Personalizada</option>
-            </select>
+        <div class="toolbar-row-bottom">
+          <div class="clean-search-box">
+            <i class="fas fa-magnifying-glass"></i>
+            <input type="text" [(ngModel)]="searchTerm" (input)="aplicarFiltros()"
+              placeholder="Buscar por folio, paciente, dirección, motivo, observación o enfermera..." />
+            <button *ngIf="searchTerm" type="button" class="btn-clear" (click)="searchTerm = ''; aplicarFiltros()" title="Limpiar">
+              <i class="fas fa-times"></i>
+            </button>
           </div>
-        </div>
 
-        <!-- FILTRO POR ESTADO -->
-        <div class="filter-item">
-          <label class="f-label">Estado:</label>
-          <div class="status-pills">
-            <button class="s-pill" [class.active]="filtroEstado === 'todos'" (click)="filtroEstado = 'todos'; aplicarFiltros()">Todos ({{ incidencias.length }})</button>
-            <button class="s-pill recibida" [class.active]="filtroEstado === 'recibida'" (click)="filtroEstado = 'recibida'; aplicarFiltros()">Recibidas ({{ totalRecibidas }})</button>
-            <button class="s-pill proceso" [class.active]="filtroEstado === 'en proceso'" (click)="filtroEstado = 'en proceso'; aplicarFiltros()">En Proceso ({{ totalEnProceso }})</button>
-            <button class="s-pill done" [class.active]="filtroEstado === 'resuelta'" (click)="filtroEstado = 'resuelta'; aplicarFiltros()">Resueltas ({{ totalResueltas }})</button>
+          <div class="controls-cluster">
+            <div class="select-wrapper">
+              <i class="fas fa-tag select-icon"></i>
+              <select class="clean-select" [(ngModel)]="filtroTipo" (change)="aplicarFiltros()" title="Filtrar por tipo de incidencia">
+                <option value="todos">Todos los motivos</option>
+                <option value="no_localizado">No Localizado</option>
+                <option value="rechazo">Rechazo de Visita</option>
+                <option value="cambio_domicilio">Cambio de Domicilio</option>
+                <option value="finado">Defunción / Finado</option>
+                <option value="zona_insegura">Zona de Difícil Acceso</option>
+                <option value="otro">Otro Motivo</option>
+              </select>
+            </div>
+
+            <div class="select-wrapper">
+              <i class="fas fa-arrow-down-wide-short select-icon"></i>
+              <select class="clean-select" [(ngModel)]="ordenCampo" (change)="aplicarFiltros()">
+                <option value="fecha">Orden: Fecha</option>
+                <option value="estado">Orden: Estatus</option>
+                <option value="tipo">Orden: Motivo</option>
+                <option value="enfermera">Orden: Enfermera</option>
+              </select>
+            </div>
+
+            <button type="button" class="btn-icon-ctrl" (click)="ordenAsc = !ordenAsc; aplicarFiltros()" [title]="ordenAsc ? 'Ascendente' : 'Descendente'">
+              <i class="fas" [class.fa-arrow-up-short-wide]="ordenAsc" [class.fa-arrow-down-wide-short]="!ordenAsc"></i>
+            </button>
+
+            <div class="view-switch">
+              <button type="button" [class.active]="vistaModo === 'tarjetas'" (click)="vistaModo = 'tarjetas'">
+                <i class="fas fa-grip"></i>
+                <span>Tarjetas</span>
+              </button>
+              <button type="button" [class.active]="vistaModo === 'tabla'" (click)="vistaModo = 'tabla'">
+                <i class="fas fa-list-ul"></i>
+                <span>Tabla</span>
+              </button>
+            </div>
+
+            <button type="button" class="btn-icon-ctrl reset" *ngIf="tieneFiltrosActivos" (click)="limpiarFiltros()" title="Limpiar filtros">
+              <i class="fas fa-rotate-left"></i>
+            </button>
           </div>
-        </div>
-
-        <div class="counter-label">
-          <span>Mostrando: <b>{{ incidenciasFiltradas.length }}</b> de {{ incidencias.length }}</span>
         </div>
       </div>
-    </section>
 
-    <!-- ⭐ BARRA DE PAGINACIÓN DE INCIDENCIAS (SUPERIOR) -->
-    <div class="pagination-modern-bar" *ngIf="!loading && incidenciasFiltradas.length > 0">
-      <div class="pagination-info-badge">
-        <i class="fas fa-triangle-exclamation"></i>
-        <span>Mostrando <strong>{{ (paginaActual - 1) * pageSize + 1 }} - {{ Math.min(paginaActual * pageSize, incidenciasFiltradas.length) }}</strong> de <strong>{{ incidenciasFiltradas.length }}</strong> incidencias</span>
+      <!-- LOADING -->
+      <div class="loading-state" *ngIf="loading">
+        <div class="spinner-ring"></div>
+        <div>
+          <h4>Cargando incidencias del distrito...</h4>
+          <p>Sincronizando reportes fotográficos y estatus de atención</p>
+        </div>
       </div>
 
-      <div class="pagination-nav-center" *ngIf="totalPaginas > 1">
-        <button class="btn-nav-arrow" (click)="cambiarPagina(paginaActual - 1)" [disabled]="paginaActual === 1" title="Página anterior">
-          <i class="fas fa-chevron-left"></i>
+      <!-- ========================================================= -->
+      <!-- VISTA 1: TARJETAS VIBRANTES DE INCIDENCIAS                -->
+      <!-- ========================================================= -->
+      <section class="incidents-grid" *ngIf="!loading && vistaModo === 'tarjetas' && incidenciasFiltradas.length > 0">
+        <div class="incident-card"
+             *ngFor="let inc of incidenciasPaginadas"
+             [ngClass]="'est-' + (normalizarEstado(inc) === 'en proceso' ? 'proceso' : normalizarEstado(inc))"
+             (click)="abrirDetalle(inc)">
+
+          <div class="inc-ribbon" [ngClass]="normalizarEstado(inc) === 'en proceso' ? 'proceso' : normalizarEstado(inc)"></div>
+
+          <!-- Cabecera: Tipo + Estatus -->
+          <div class="inc-head">
+            <span class="type-chip" [ngClass]="'type-' + getTipoClase(inc.tipo)">
+              <i class="fas" [ngClass]="getTipoIcono(inc.tipo)"></i>
+              {{ getTipoLabel(inc.tipo) }}
+            </span>
+
+            <span class="status-pill"
+              [class.recibida]="normalizarEstado(inc) === 'recibida'"
+              [class.proceso]="normalizarEstado(inc) === 'en proceso'"
+              [class.resuelta]="normalizarEstado(inc) === 'resuelta'">
+              <i class="fas"
+                [class.fa-inbox]="normalizarEstado(inc) === 'recibida'"
+                [class.fa-arrows-rotate]="normalizarEstado(inc) === 'en proceso'"
+                [class.fa-circle-check]="normalizarEstado(inc) === 'resuelta'"></i>
+              {{ normalizarEstado(inc) === 'resuelta' ? 'Resuelta' : (normalizarEstado(inc) === 'en proceso' ? 'En Proceso' : 'Recibida') }}
+            </span>
+          </div>
+
+          <!-- Paciente & Timestamp -->
+          <div class="inc-patient-block">
+            <div class="ipb-top">
+              <h3>{{ inc.datosPaciente?.nombre || 'Paciente Registrado' }}</h3>
+              <span class="folio-tag">#{{ inc.id }}</span>
+            </div>
+            <span class="inc-date">
+              <i class="far fa-clock"></i> {{ inc.fecha | date:'dd/MM/yyyy • HH:mm' }} hrs
+            </span>
+          </div>
+
+          <!-- Enfermera que reportó (Royal Burgundy Banner) -->
+          <div class="reporter-bar" (click)="$event.stopPropagation()">
+            <div class="rep-left">
+              <div class="rep-avatar">{{ getIniciales(inc.enfermeraNombre) }}</div>
+              <div class="rep-info">
+                <strong>{{ inc.enfermeraNombre || 'Enfermera asignada' }}</strong>
+                <span><i class="fas fa-map-pin"></i> {{ inc.enfermeraZona || 'Zona territorial' }}</span>
+              </div>
+            </div>
+            <button type="button" class="btn-mini-wa" (click)="contactarEnfermeraWhatsApp(inc, $event)" title="Contactar enfermera por WhatsApp">
+              <i class="fab fa-whatsapp"></i>
+            </button>
+          </div>
+
+          <!-- Dirección & Motivo -->
+          <div class="inc-address-chip" (click)="$event.stopPropagation()">
+            <i class="fas fa-location-dot"></i>
+            <span>{{ inc.direccion }}</span>
+            <button type="button" class="btn-copy-xs" (click)="copiarDato(inc.direccion, 'Dirección', $event)" title="Copiar dirección">
+              <i class="far fa-copy"></i>
+            </button>
+          </div>
+
+          <div class="inc-desc-box">
+            <p>{{ inc.descripcion }}</p>
+            <span class="inc-note" *ngIf="inc.otroTexto"><strong>Nota:</strong> {{ inc.otroTexto }}</span>
+          </div>
+
+          <!-- Fotos de evidencia -->
+          <div class="inc-photos-strip" *ngIf="inc.fotos && inc.fotos.length > 0" (click)="$event.stopPropagation()">
+            <span class="photos-count-pill"><i class="fas fa-camera"></i> {{ inc.fotos.length }}</span>
+            <div class="photo-thumb-wrap" *ngFor="let f of inc.fotos" (click)="abrirFoto(f, $event)" title="Ampliar evidencia">
+              <img [src]="f" alt="Evidencia en campo" class="photo-thumb" />
+              <div class="photo-overlay"><i class="fas fa-magnifying-glass-plus"></i></div>
+            </div>
+          </div>
+
+          <!-- Control segmentado de Dictamen / Resolución -->
+          <div class="resolution-dock" (click)="$event.stopPropagation()">
+            <span class="res-title"><i class="fas fa-gavel"></i> DICTAMEN OPERATIVO</span>
+            <div class="res-segment">
+              <button type="button" class="res-opt recibida" [class.active]="normalizarEstado(inc) === 'recibida'" (click)="cambiarEstado(inc, 'recibida', $event)">
+                <i class="fas fa-inbox"></i> Recibida
+              </button>
+              <button type="button" class="res-opt proceso" [class.active]="normalizarEstado(inc) === 'en proceso'" (click)="cambiarEstado(inc, 'en proceso', $event)">
+                <i class="fas fa-arrows-rotate"></i> Proceso
+              </button>
+              <button type="button" class="res-opt resuelta" [class.active]="normalizarEstado(inc) === 'resuelta'" (click)="cambiarEstado(inc, 'resuelta', $event)">
+                <i class="fas fa-check"></i> Resuelta
+              </button>
+            </div>
+          </div>
+
+          <!-- Acciones pie -->
+          <div class="inc-card-footer" (click)="$event.stopPropagation()">
+            <button type="button" class="btn-card-maps" (click)="abrirEnGoogleMaps(inc.direccion, $event)">
+              <i class="fas fa-diamond-turn-right"></i> Google Maps
+            </button>
+            <button type="button" class="btn-card-detail" (click)="abrirDetalle(inc, $event)">
+              <span>Ver Detalle</span>
+              <i class="fas fa-chevron-right"></i>
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VISTA 2: TABLA VIBRANTE CON FILAS-TARJETA FLOTANTES       -->
+      <!-- ========================================================= -->
+      <div class="table-container" *ngIf="!loading && vistaModo === 'tabla' && incidenciasFiltradas.length > 0">
+        <table class="inc-table">
+          <thead>
+            <tr>
+              <th><span class="th-lbl"><i class="fas fa-tag"></i> Folio y Motivo</span></th>
+              <th><span class="th-lbl"><i class="fas fa-hospital-user"></i> Paciente y Domicilio</span></th>
+              <th><span class="th-lbl"><i class="fas fa-user-nurse"></i> Reportado por</span></th>
+              <th class="text-center"><span class="th-lbl center"><i class="far fa-clock"></i> Fecha</span></th>
+              <th class="text-center"><span class="th-lbl center"><i class="fas fa-gavel"></i> Dictamen Rápido</span></th>
+              <th class="text-right"><span class="th-lbl end"><i class="fas fa-bolt"></i> Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let inc of incidenciasPaginadas"
+                class="inc-row"
+                [ngClass]="'row-' + (normalizarEstado(inc) === 'en proceso' ? 'proceso' : normalizarEstado(inc))"
+                (click)="abrirDetalle(inc)">
+              <td>
+                <div class="tbl-type-col">
+                  <span class="type-chip" [ngClass]="'type-' + getTipoClase(inc.tipo)">
+                    <i class="fas" [ngClass]="getTipoIcono(inc.tipo)"></i>
+                    {{ getTipoLabel(inc.tipo) }}
+                  </span>
+                  <div class="tbl-folio-row">
+                    <span class="folio-tag">#{{ inc.id }}</span>
+                    <span class="photo-badge" *ngIf="inc.fotos && inc.fotos.length > 0">
+                      <i class="fas fa-camera"></i> {{ inc.fotos.length }}
+                    </span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="tbl-patient-col">
+                  <strong>{{ inc.datosPaciente?.nombre || 'Paciente Registrado' }}</strong>
+                  <span class="tbl-addr"><i class="fas fa-location-dot"></i> {{ inc.direccion }}</span>
+                  <small class="tbl-desc">{{ inc.descripcion }}</small>
+                </div>
+              </td>
+              <td>
+                <div class="tbl-nurse-col">
+                  <div class="tbl-nurse-av">{{ getIniciales(inc.enfermeraNombre) }}</div>
+                  <div class="tbl-nurse-meta">
+                    <strong>{{ inc.enfermeraNombre }}</strong>
+                    <span class="tbl-zone-pill">{{ inc.enfermeraZona }}</span>
+                  </div>
+                </div>
+              </td>
+              <td class="text-center">
+                <span class="tbl-date">{{ inc.fecha | date:'dd/MM/yy' }}<br><small>{{ inc.fecha | date:'HH:mm' }} hrs</small></span>
+              </td>
+              <td class="text-center" (click)="$event.stopPropagation()">
+                <div class="res-segment mini">
+                  <button type="button" class="res-opt recibida" [class.active]="normalizarEstado(inc) === 'recibida'" (click)="cambiarEstado(inc, 'recibida', $event)" title="Recibida">
+                    <i class="fas fa-inbox"></i>
+                  </button>
+                  <button type="button" class="res-opt proceso" [class.active]="normalizarEstado(inc) === 'en proceso'" (click)="cambiarEstado(inc, 'en proceso', $event)" title="En Proceso">
+                    <i class="fas fa-arrows-rotate"></i>
+                  </button>
+                  <button type="button" class="res-opt resuelta" [class.active]="normalizarEstado(inc) === 'resuelta'" (click)="cambiarEstado(inc, 'resuelta', $event)" title="Resuelta">
+                    <i class="fas fa-check"></i>
+                  </button>
+                </div>
+              </td>
+              <td class="text-right" (click)="$event.stopPropagation()">
+                <div class="tbl-actions">
+                  <button type="button" class="btn-mini-wa" (click)="contactarEnfermeraWhatsApp(inc, $event)" title="WhatsApp enfermera">
+                    <i class="fab fa-whatsapp"></i>
+                  </button>
+                  <button type="button" class="btn-card-maps icon-only" (click)="abrirEnGoogleMaps(inc.direccion, $event)" title="Google Maps">
+                    <i class="fas fa-diamond-turn-right"></i>
+                  </button>
+                  <button type="button" class="btn-card-detail" (click)="abrirDetalle(inc, $event)">
+                    <span>Detalle</span>
+                    <i class="fas fa-chevron-right"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- EMPTY STATE -->
+      <div class="empty-state" *ngIf="!loading && incidenciasFiltradas.length === 0">
+        <div class="empty-icon-circle">
+          <i class="fas fa-shield-check"></i>
+        </div>
+        <h3>Sin incidencias en esta vista</h3>
+        <p *ngIf="tieneFiltrosActivos">No hay reportes que coincidan con los filtros actuales.</p>
+        <p *ngIf="!tieneFiltrosActivos">¡Excelente! No existen incidencias reportadas por el momento.</p>
+        <button type="button" class="btn-reset" *ngIf="tieneFiltrosActivos" (click)="limpiarFiltros()">
+          <i class="fas fa-rotate-left"></i> Mostrar todas las incidencias
         </button>
-        <div class="pagination-pills-list">
-          <button *ngFor="let p of paginasArray" class="page-num-pill" [class.active]="p === paginaActual" (click)="cambiarPagina(p)">
-            {{ p }}
+      </div>
+
+      <!-- PAGINACIÓN COLORIDA -->
+      <div class="pagination-modern-bar" *ngIf="!loading && incidenciasFiltradas.length > 0">
+        <div class="pagination-info-badge">
+          <i class="fas fa-triangle-exclamation"></i>
+          <span>
+            Mostrando <strong>{{ (paginaActual - 1) * pageSize + 1 }} – {{ Math.min(paginaActual * pageSize, incidenciasFiltradas.length) }}</strong>
+            de <strong>{{ incidenciasFiltradas.length }}</strong> incidencias
+          </span>
+        </div>
+
+        <div class="pagination-nav-center" *ngIf="totalPaginas > 1">
+          <button type="button" class="btn-nav-arrow" (click)="cambiarPagina(1)" [disabled]="paginaActual === 1">
+            <i class="fas fa-angles-left"></i>
+          </button>
+          <button type="button" class="btn-nav-arrow" (click)="cambiarPagina(paginaActual - 1)" [disabled]="paginaActual === 1">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+          <div class="pagination-pills-list">
+            <button *ngFor="let p of paginasVisibles" type="button" class="page-num-pill" [class.active]="p === paginaActual" (click)="cambiarPagina(p)">
+              {{ p }}
+            </button>
+          </div>
+          <button type="button" class="btn-nav-arrow" (click)="cambiarPagina(paginaActual + 1)" [disabled]="paginaActual === totalPaginas">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+          <button type="button" class="btn-nav-arrow" (click)="cambiarPagina(totalPaginas)" [disabled]="paginaActual === totalPaginas">
+            <i class="fas fa-angles-right"></i>
           </button>
         </div>
-        <button class="btn-nav-arrow" (click)="cambiarPagina(paginaActual + 1)" [disabled]="paginaActual === totalPaginas" title="Página siguiente">
-          <i class="fas fa-chevron-right"></i>
-        </button>
-      </div>
 
-      <div class="pagination-rows-selector">
-        <span class="rows-label">Por página:</span>
-        <div class="select-rows-wrap">
+        <div class="pagination-rows-selector">
+          <span>Mostrar:</span>
           <select [ngModel]="pageSize" (ngModelChange)="cambiarPageSize($event)" class="select-rows-dropdown">
-            <option *ngFor="let s of pageSizes" [value]="s">{{ s }}</option>
+            <option *ngFor="let s of pageSizes" [value]="s">{{ s }} por pág.</option>
           </select>
         </div>
       </div>
-    </div>
 
-
-    <!-- LOADING -->
-    <div class="loading-state" *ngIf="loading">
-      <i class="fas fa-spinner fa-spin fa-2x"></i>
-      <p>Cargando incidencias del distrito...</p>
-    </div>
-
-    <!-- GRID DE INCIDENCIAS -->
-    <section class="incidents-grid" *ngIf="!loading">
-      <div class="incident-card" *ngFor="let inc of incidenciasPaginadas">
-        
-        <!-- CABECERA DE LA INCIDENCIA -->
-        <div class="inc-card-head">
-          <span class="inc-badge-type">
-            <i class="fas fa-triangle-exclamation"></i>
-            {{ getTipoLabel(inc.tipo) }}
-          </span>
-          <span class="inc-badge-status" [class.recibida]="inc.estado === 'recibida' || (!inc.estado && !inc.resuelta)"
-                                         [class.proceso]="inc.estado === 'en proceso'"
-                                         [class.done]="inc.resuelta || inc.estado === 'resuelta'">
-            <i class="fas" [class.fa-inbox]="inc.estado === 'recibida' || (!inc.estado && !inc.resuelta)"
-                           [class.fa-arrows-rotate]="inc.estado === 'en proceso'"
-                           [class.fa-circle-check]="inc.resuelta || inc.estado === 'resuelta'"></i>
-            {{ (inc.resuelta || inc.estado === 'resuelta') ? 'Resuelta' : (inc.estado === 'en proceso' ? 'En Proceso' : 'Recibida') }}
-          </span>
-        </div>
-
-        <!-- ENFERMERA QUE REPORTÓ -->
-        <div class="nurse-reporter-strip">
-          <i class="fas fa-user-nurse"></i>
-          <span>Reportado por: <b>{{ inc.enfermeraNombre }}</b> ({{ inc.enfermeraZona }})</span>
-        </div>
-
-        <!-- PACIENTE Y FECHA -->
-        <h3 class="patient-title">{{ inc.datosPaciente?.nombre || 'Paciente Registrado' }}</h3>
-        <span class="inc-timestamp">
-          <i class="fas fa-clock"></i> {{ inc.fecha | date:'dd/MM/yyyy HH:mm' }} hrs
-        </span>
-
-        <!-- DIRECCIÓN -->
-        <div class="inc-address-box">
-          <i class="fas fa-location-dot"></i>
-          <span>{{ inc.direccion }}</span>
-        </div>
-
-        <!-- MOTIVO / DESCRIPCIÓN -->
-        <div class="inc-desc-box">
-          <p>{{ inc.descripcion }}</p>
-          <span *ngIf="inc.otroTexto" class="inc-extra-note">Nota: {{ inc.otroTexto }}</span>
-        </div>
-
-        <!-- FOTOS DE EVIDENCIA -->
-        <div class="inc-photos-strip" *ngIf="inc.fotos && inc.fotos.length > 0">
-          <div class="photo-thumb-wrap" *ngFor="let f of inc.fotos" (click)="abrirFoto(f)" title="Ampliar evidencia fotográfica">
-            <img [src]="f" alt="Evidencia en campo" class="photo-thumb" />
-            <div class="photo-overlay"><i class="fas fa-search-plus"></i></div>
-          </div>
-        </div>
-
-        <!-- CONTROL DE ESTATUS PARA EL ENLACE (RESOLVER) -->
-        <div class="status-resolution-box">
-          <span class="res-label">RESOLVER / CAMBIAR ESTATUS:</span>
-          <div class="res-buttons-group">
-            <button
-              type="button"
-              class="btn-res btn-res-recibida"
-              [class.active]="inc.estado === 'recibida' || (!inc.estado && !inc.resuelta)"
-              (click)="cambiarEstado(inc, 'recibida')"
-              title="Marcar como Recibida">
-              <i class="fas fa-inbox"></i> Recibida
-            </button>
-            <button
-              type="button"
-              class="btn-res btn-res-proceso"
-              [class.active]="inc.estado === 'en proceso'"
-              (click)="cambiarEstado(inc, 'en proceso')"
-              title="Marcar como En Proceso de solución">
-              <i class="fas fa-arrows-rotate" [class.fa-spin]="inc.estado === 'en proceso'"></i> En Proceso
-            </button>
-            <button
-              type="button"
-              class="btn-res btn-res-resuelta"
-              [class.active]="inc.resuelta || inc.estado === 'resuelta'"
-              (click)="cambiarEstado(inc, 'resuelta')"
-              title="Marcar como Resuelta">
-              <i class="fas fa-circle-check"></i> Resuelta
-            </button>
-          </div>
-        </div>
-
-        <!-- ACCIONES DE SUPERVISIÓN -->
-        <div class="inc-footer-actions">
-          <button class="btn-inc-action maps" (click)="abrirEnGoogleMaps(inc.direccion)" title="Abrir en Google Maps">
-            <i class="fas fa-map-location-dot"></i> Ver en Mapa
-          </button>
-          <button class="btn-inc-action inspect" (click)="abrirDetalle(inc)">
-            <i class="fas fa-eye"></i> Detalle
-          </button>
-        </div>
-
-      </div>
     </section>
-
-    <!-- ⭐ BARRA DE PAGINACIÓN DE INCIDENCIAS (INFERIOR) -->
-    <div class="pagination-modern-bar" *ngIf="!loading && incidenciasFiltradas.length > pageSize">
-      <div class="pagination-info-badge">
-        <i class="fas fa-triangle-exclamation"></i>
-        <span>Mostrando <strong>{{ (paginaActual - 1) * pageSize + 1 }} - {{ Math.min(paginaActual * pageSize, incidenciasFiltradas.length) }}</strong> de <strong>{{ incidenciasFiltradas.length }}</strong> incidencias</span>
-      </div>
-
-      <div class="pagination-nav-center" *ngIf="totalPaginas > 1">
-        <button class="btn-nav-arrow" (click)="cambiarPagina(paginaActual - 1)" [disabled]="paginaActual === 1" title="Página anterior">
-          <i class="fas fa-chevron-left"></i>
-        </button>
-        <div class="pagination-pills-list">
-          <button *ngFor="let p of paginasArray" class="page-num-pill" [class.active]="p === paginaActual" (click)="cambiarPagina(p)">
-            {{ p }}
-          </button>
-        </div>
-        <button class="btn-nav-arrow" (click)="cambiarPagina(paginaActual + 1)" [disabled]="paginaActual === totalPaginas" title="Página siguiente">
-          <i class="fas fa-chevron-right"></i>
-        </button>
-      </div>
-
-      <div class="pagination-rows-selector">
-        <span class="rows-label">Por página:</span>
-        <div class="select-rows-wrap">
-          <select [ngModel]="pageSize" (ngModelChange)="cambiarPageSize($event)" class="select-rows-dropdown">
-            <option *ngFor="let s of pageSizes" [value]="s">{{ s }}</option>
-          </select>
-        </div>
-      </div>
-    </div>
-
-    <!-- EMPTY STATE -->
-    <div class="empty-state" *ngIf="!loading && incidenciasFiltradas.length === 0">
-      <i class="fas fa-shield-check"></i>
-      <h3>No se encontraron incidencias</h3>
-      <p>No hay reportes que coincidan con los filtros seleccionados.</p>
-    </div>
-
   </main>
 
-  <!-- MODAL LIGHTBOX DE FOTO -->
-  <div class="lightbox-backdrop" *ngIf="mostrarModalFoto" (click)="cerrarModalFoto()">
+  <!-- ========================================================= -->
+  <!-- MODAL LIGHTBOX DE FOTO                                    -->
+  <!-- ========================================================= -->
+  <div class="modal-backdrop dark" *ngIf="mostrarModalFoto" (click)="cerrarModalFoto()">
     <div class="lightbox-content" (click)="$event.stopPropagation()">
-      <button class="btn-close-lightbox" (click)="cerrarModalFoto()"><i class="fas fa-times"></i></button>
+      <button type="button" class="btn-close-float" (click)="cerrarModalFoto()" title="Cerrar (Esc)">
+        <i class="fas fa-times"></i>
+      </button>
       <img [src]="fotoSeleccionada" alt="Evidencia ampliada" class="lightbox-img" />
-      <span class="lightbox-caption">Evidencia fotográfica capturada por personal de enfermería en campo</span>
+      <span class="lightbox-caption"><i class="fas fa-camera"></i> Evidencia fotográfica capturada en campo</span>
     </div>
   </div>
 
-  <!-- MODAL DETALLE DE INCIDENCIA -->
-  <div class="lightbox-backdrop" *ngIf="mostrarModalDetalle" (click)="cerrarModalDetalle()">
-    <div class="modal-detail-card" (click)="$event.stopPropagation()">
-      <div class="modal-detail-head">
-        <h3>Detalle Completo de Incidencia</h3>
-        <button class="btn-close-lightbox" (click)="cerrarModalDetalle()"><i class="fas fa-times"></i></button>
+  <!-- ========================================================= -->
+  <!-- MODAL EJECUTIVO DE DETALLE ROYAL BURGUNDY & GOLD          -->
+  <!-- ========================================================= -->
+  <div class="modal-backdrop" *ngIf="mostrarModalDetalle" (click)="cerrarModalDetalle()">
+    <div class="modal-detail-card" (click)="$event.stopPropagation()" *ngIf="incidenciaDetalle as det">
+      <div class="modal-head">
+        <div class="modal-head-title">
+          <div class="modal-head-icon">
+            <i class="fas" [ngClass]="getTipoIcono(det.tipo)"></i>
+          </div>
+          <div>
+            <span class="modal-kicker">REPORTE DE CAMPO · FOLIO #{{ det.id }}</span>
+            <h2>{{ getTipoLabel(det.tipo) }}</h2>
+          </div>
+        </div>
+        <button type="button" class="btn-close" (click)="cerrarModalDetalle()">
+          <i class="fas fa-times"></i>
+        </button>
       </div>
-      <div class="modal-detail-body" *ngIf="incidenciaDetalle">
-        <div class="m-row">
-          <span class="m-lbl">Enfermera:</span>
-          <span class="m-val">{{ incidenciaDetalle.enfermeraNombre }} ({{ incidenciaDetalle.enfermeraZona }})</span>
+
+      <div class="modal-body">
+        <!-- Dictamen interactivo dentro del modal -->
+        <div class="modal-status-bar">
+          <span><i class="fas fa-gavel"></i> Estatus actual del dictamen:</span>
+          <div class="res-segment">
+            <button type="button" class="res-opt recibida" [class.active]="normalizarEstado(det) === 'recibida'" (click)="cambiarEstado(det, 'recibida')">
+              <i class="fas fa-inbox"></i> Recibida
+            </button>
+            <button type="button" class="res-opt proceso" [class.active]="normalizarEstado(det) === 'en proceso'" (click)="cambiarEstado(det, 'en proceso')">
+              <i class="fas fa-arrows-rotate"></i> En Proceso
+            </button>
+            <button type="button" class="res-opt resuelta" [class.active]="normalizarEstado(det) === 'resuelta'" (click)="cambiarEstado(det, 'resuelta')">
+              <i class="fas fa-check"></i> Resuelta
+            </button>
+          </div>
         </div>
-        <div class="m-row">
-          <span class="m-lbl">Paciente:</span>
-          <span class="m-val">{{ incidenciaDetalle.datosPaciente?.nombre }}</span>
-        </div>
-        <div class="m-row">
-          <span class="m-lbl">Tipo:</span>
-          <span class="m-val">{{ getTipoLabel(incidenciaDetalle.tipo) }}</span>
-        </div>
-        <div class="m-row">
-          <span class="m-lbl">Fecha y Hora:</span>
-          <span class="m-val">{{ incidenciaDetalle.fecha | date:'dd/MM/yyyy HH:mm:ss' }}</span>
-        </div>
-        <div class="m-row">
-          <span class="m-lbl">Dirección:</span>
-          <span class="m-val">{{ incidenciaDetalle.direccion }}</span>
-        </div>
-        <div class="m-row">
-          <span class="m-lbl">Observaciones:</span>
-          <span class="m-val">{{ incidenciaDetalle.descripcion }}</span>
+
+        <div class="modal-info-grid">
+          <div class="info-tile accent-wine">
+            <span class="it-label"><i class="fas fa-hospital-user"></i> Paciente</span>
+            <strong>{{ det.datosPaciente?.nombre || 'Paciente Registrado' }}</strong>
+            <span class="it-sub" *ngIf="det.datosPaciente?.telefono">Tel: {{ det.datosPaciente?.telefono }}</span>
+          </div>
+
+          <div class="info-tile accent-purple">
+            <span class="it-label"><i class="fas fa-user-nurse"></i> Enfermera Reportante</span>
+            <strong>{{ det.enfermeraNombre }}</strong>
+            <span class="it-sub">{{ det.enfermeraZona }}</span>
+          </div>
+
+          <div class="info-tile full accent-sky">
+            <span class="it-label"><i class="fas fa-location-dot"></i> Domicilio del Evento</span>
+            <div class="it-row">
+              <strong>{{ det.direccion }}</strong>
+              <button type="button" class="btn-copy-xs" (click)="copiarDato(det.direccion, 'Dirección', $event)" title="Copiar dirección">
+                <i class="far fa-copy"></i>
+              </button>
+            </div>
+            <span class="it-sub"><i class="far fa-clock"></i> Reportado el {{ det.fecha | date:'dd/MM/yyyy HH:mm' }} hrs</span>
+          </div>
+
+          <div class="info-tile full obs-tile">
+            <span class="it-label"><i class="fas fa-comment-medical"></i> Observaciones de Campo</span>
+            <p class="obs-text">{{ det.descripcion }}</p>
+            <p class="obs-extra" *ngIf="det.otroTexto"><strong>Nota adicional:</strong> {{ det.otroTexto }}</p>
+          </div>
+
+          <div class="info-tile full accent-emerald" *ngIf="det.fotos && det.fotos.length > 0">
+            <span class="it-label"><i class="fas fa-camera"></i> Evidencia Fotográfica ({{ det.fotos.length }})</span>
+            <div class="modal-photos-grid">
+              <div class="photo-thumb-wrap lg" *ngFor="let f of det.fotos" (click)="abrirFoto(f, $event)">
+                <img [src]="f" alt="Evidencia" class="photo-thumb" />
+                <div class="photo-overlay"><i class="fas fa-magnifying-glass-plus"></i></div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="modal-detail-foot">
-        <button class="btn-close-foot" (click)="cerrarModalDetalle()">Cerrar</button>
+
+      <div class="modal-foot">
+        <button type="button" class="btn-foot wa" (click)="contactarEnfermeraWhatsApp(det, $event)">
+          <i class="fab fa-whatsapp"></i> WhatsApp Enfermera
+        </button>
+        <button type="button" class="btn-foot maps" (click)="abrirEnGoogleMaps(det.direccion, $event)">
+          <i class="fas fa-diamond-turn-right"></i> Google Maps
+        </button>
+        <button type="button" class="btn-foot close" (click)="cerrarModalDetalle()">Cerrar</button>
       </div>
     </div>
   </div>
 
 </div>
-

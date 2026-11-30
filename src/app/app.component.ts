@@ -48,9 +48,7 @@ export class AppComponent implements OnInit {
       });
 
     // 2. Comprobar actualizaciones de inmediato al iniciar
-    this.swUpdate.checkForUpdate().catch(err => {
-      console.warn('⚠️ [PWA] Error al comprobar actualización inicial:', err);
-    });
+    this.swUpdate.checkForUpdate().catch(() => {});
 
     // 3. Comprobar actualización cada vez que el usuario regresa a la app (visibilidad cambiada)
     document.addEventListener('visibilitychange', () => {

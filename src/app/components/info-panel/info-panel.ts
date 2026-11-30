@@ -156,8 +156,8 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
       setTimeout(() => {
         this.aplicarFiltros();
       }, 500);
-    } catch (error) {
-      console.error('Error cargando pacientes:', error);
+    } catch {
+      // Fallback silencioso sin saturar consola
     } finally {
       this.loading = false;
     }

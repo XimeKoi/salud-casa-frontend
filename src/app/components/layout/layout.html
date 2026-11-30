@@ -4,10 +4,8 @@
   <app-header></app-header>
 
   <div class="main-container">
-    <!-- Backdrop oscuro para móvil cuando el sidebar de colonias está abierto -->
     <div class="sidebar-backdrop" *ngIf="mostrarSidebar && sidebarMobileOpen" (click)="closeSidebarMobile()"></div>
 
-    <!-- Botón flotante móvil para abrir filtros territoriales cuando estamos en el mapa -->
     <button *ngIf="mostrarSidebar" class="btn-colonias-floating-mobile" (click)="toggleSidebarMobile()"
       title="Ver Zonas">
       <i class="fas fa-layer-group"></i>
@@ -16,7 +14,6 @@
       <span class="active-dot" *ngIf="coloniaSeleccionada || modoProximidad"></span>
     </button>
 
-    <!-- Botón flotante para restaurar panel en tablet / escritorio cuando está minimizado -->
     <button *ngIf="mostrarSidebar && sidebarCollapsed" class="btn-sidebar-restore-floating"
       (click)="toggleSidebarCollapse()" title="Mostrar panel de zonas y filtros">
       <i class="fas fa-layer-group"></i>
@@ -25,7 +22,7 @@
         {{ coloniaSeleccionadaNombre }}
       </span>
       <span class="restore-badge gps" *ngIf="modoProximidad">
-        🎯 {{ coloniaSeleccionadaNombre }}
+        {{ coloniaSeleccionadaNombre }}
       </span>
       <i class="fas fa-angles-right"></i>
     </button>
@@ -34,23 +31,24 @@
     <div *ngIf="mostrarSidebar" class="new-sidebar" [class.mobile-open]="sidebarMobileOpen"
       [class.sidebar-collapsed]="sidebarCollapsed">
 
-      <!-- CABECERA INSTITUCIONAL ROJA CON BOTÓN CERRAR -->
+      <!-- CABECERA INSTITUCIONAL ROYAL BURGUNDY & GOLD -->
       <div class="header-red">
         <div class="header-red-title">
-          <i class="fas fa-layer-group"></i>
+          <div class="header-icon-badge">
+            <i class="fas fa-layer-group"></i>
+          </div>
           <div>
             <h2>FILTRO TERRITORIAL</h2>
-            <span class="header-sub-tag">ZONAS TERRITORIALES • LEÓN</span>
+            <span class="header-sub-tag">ZONAS TERRITORIALES · LEÓN</span>
           </div>
         </div>
-        <button type="button" class="btn-collapse-sidebar" (click)="cerrarSidebar()"
-          title="Cerrar panel">
+        <button type="button" class="btn-collapse-sidebar" (click)="cerrarSidebar()" title="Cerrar panel">
           <i class="fas fa-times"></i>
         </button>
       </div>
 
-      <!-- ⭐ RADAR DE PROXIMIDAD GPS "CERCA DE MÍ" (ELEGANTE Y COMPACTO) -->
-      <div class="radar-card" [class.active]="modoProximidad">
+      <!-- ⭐ RADAR DE PROXIMIDAD GPS "CERCA DE MÍ" (SOLO ENFERMERAS EN CAMPO, OCULTO EN ROL ENLACE) -->
+      <div class="radar-card" [class.active]="modoProximidad" *ngIf="!isEnlace">
         <div class="radar-top">
           <div class="radar-icon-box" [class.pulsing]="modoProximidad || cargandoProximidad">
             <i class="fas fa-location-crosshairs"></i>
@@ -58,10 +56,12 @@
           <div class="radar-info">
             <span class="radar-title">PACIENTES CERCA DE MÍ</span>
             <span class="radar-desc">
-              {{ modoProximidad ? pacientesCercanosCount + ' pacientes a menos de ' + radioProximidadKm + ' km' : 'Filtra pacientes por GPS en tiempo real' }}
+              {{ modoProximidad ? pacientesCercanosCount + ' pacientes a menos de ' + radioProximidadKm + ' km' :
+              'Filtra pacientes por GPS en tiempo real' }}
             </span>
           </div>
-          <button type="button" class="btn-radar-action" (click)="toggleModoProximidad()" [disabled]="cargandoProximidad"
+          <button type="button" class="btn-radar-action" (click)="toggleModoProximidad()"
+            [disabled]="cargandoProximidad"
             [title]="modoProximidad ? 'Desactivar filtro de proximidad' : 'Activar geocerca GPS'">
             <i class="fas" [class.fa-location-dot]="!cargandoProximidad && !modoProximidad"
               [class.fa-spinner]="cargandoProximidad" [class.fa-spin]="cargandoProximidad"
@@ -74,24 +74,28 @@
         <div class="radar-radios-row" *ngIf="modoProximidad">
           <span class="radios-lbl">Radio:</span>
           <div class="radios-pills">
-            <button type="button" class="pill-radio" [class.active]="radioProximidadKm === 0.5" (click)="cambiarRadioProximidad(0.5)">500 m</button>
-            <button type="button" class="pill-radio" [class.active]="radioProximidadKm === 1" (click)="cambiarRadioProximidad(1)">1 km</button>
-            <button type="button" class="pill-radio" [class.active]="radioProximidadKm === 2" (click)="cambiarRadioProximidad(2)">2 km</button>
+            <button type="button" class="pill-radio" [class.active]="radioProximidadKm === 0.5"
+              (click)="cambiarRadioProximidad(0.5)">500 m</button>
+            <button type="button" class="pill-radio" [class.active]="radioProximidadKm === 1"
+              (click)="cambiarRadioProximidad(1)">1 km</button>
+            <button type="button" class="pill-radio" [class.active]="radioProximidadKm === 2"
+              (click)="cambiarRadioProximidad(2)">2 km</button>
           </div>
         </div>
       </div>
 
-      <!-- ⭐ ACCESO RÁPIDO A MI RUTA DE HOY EN BARRA LATERAL ⭐ -->
-      <button type="button" class="btn-sidebar-plan-hoy" (click)="abrirMiRutaHoy()"
-        [class.has-patients]="totalPlanHoy > 0"
-        title="Ver mis visitas seleccionadas para hoy">
+      <!-- ⭐ ACCESO RÁPIDO A MI RUTA DE HOY (SOLO ENFERMERAS EN CAMPO, OCULTO EN ROL ENLACE) ⭐ -->
+      <button type="button" class="btn-sidebar-plan-hoy" *ngIf="!isEnlace" (click)="abrirMiRutaHoy()"
+        [class.has-patients]="totalPlanHoy > 0" title="Ver mis visitas seleccionadas para hoy">
         <div class="plan-hoy-icon">
-          <i class="fas" [class.fa-clipboard-check]="completadasPlanHoy > 0" [class.fa-route]="completadasPlanHoy === 0"></i>
+          <i class="fas" [class.fa-clipboard-check]="completadasPlanHoy > 0"
+            [class.fa-route]="completadasPlanHoy === 0"></i>
         </div>
         <div class="plan-hoy-text">
           <span class="plan-hoy-title">MI RUTA DE HOY</span>
           <span class="plan-hoy-sub">
-            {{ totalPlanHoy === 0 ? 'Sin pacientes asignados' : (completadasPlanHoy + '/' + totalPlanHoy + ' completadas') }}
+            {{ totalPlanHoy === 0 ? 'Sin pacientes asignados' : (completadasPlanHoy + '/' + totalPlanHoy + '
+            completadas') }}
           </span>
         </div>
         <span class="badge-plan-hoy-counter" *ngIf="totalPlanHoy > 0">{{ totalPlanHoy }}</span>
@@ -114,16 +118,17 @@
           [class.selected]="!coloniaSeleccionada && !modoProximidad">
           <div class="card-main-info">
             <div class="card-title-col">
-              <span class="card-name">Todas las zonas</span>
+              <span class="card-name"><i class="fas fa-globe-americas"></i> Todas las zonas</span>
               <span class="card-totals">Padrón total territorial</span>
             </div>
             <span class="card-status-badge badge-all">
-              {{ totalPacientes }} pac.
+              {{ totalPacientes | number }} pac.
             </span>
           </div>
           <div class="card-footer-stats">
-            <span><i class="fas fa-check" style="color:#16a34a"></i> {{ totalVisitados }} visitados</span>
-            <span><i class="fas fa-clock" style="color:#f59e0b"></i> {{ totalPendientes }} pendientes</span>
+            <span class="stat-pill ok"><i class="fas fa-circle-check"></i> {{ totalVisitados | number }}
+              visitados</span>
+            <span class="stat-pill warn"><i class="fas fa-clock"></i> {{ totalPendientes | number }} pend.</span>
           </div>
         </div>
 
@@ -133,7 +138,8 @@
           <div class="card-main-info">
             <div class="card-title-col">
               <span class="card-name" [title]="col.nombre">{{ col.nombre }}</span>
-              <span class="card-totals">{{ col.totalPacientes }} pacientes</span>
+              <span class="card-totals">{{ col.totalPacientes | number }} pacientes · <strong>{{ col.progresoPct
+                  }}%</strong></span>
             </div>
             <span class="card-status-badge" [class.badge-alta]="col.pendientes >= 30"
               [class.badge-media]="col.pendientes > 0 && col.pendientes < 30"
@@ -156,7 +162,8 @@
     </div>
 
     <!-- ÁREA DINÁMICA CON ROUTER-OUTLET -->
-    <div class="content-area" [class.full-width]="!mostrarSidebar || sidebarCollapsed" [class.is-map-route]="mostrarSidebar">
+    <div class="content-area" [class.full-width]="!mostrarSidebar || sidebarCollapsed"
+      [class.is-map-route]="mostrarSidebar">
       <router-outlet></router-outlet>
     </div>
   </div>

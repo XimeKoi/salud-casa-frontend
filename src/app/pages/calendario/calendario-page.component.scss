@@ -4545,3 +4545,1358 @@ $shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.12);
     }
   }
 }
+
+
+// ============================================================================
+// ✨ REDISEÑO PREMIUM CUIDALIA: CALENDARIO DE VISITAS Y MODALES DE AGENDA
+// ============================================================================
+
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.calendario-page {
+  background: radial-gradient(circle at top right, #fdf8f2 0%, #f6f1eb 52%, #f3ede6 100%);
+}
+
+// 1. HEADER INSTITUCIONAL REFINADO
+.page-header {
+  position: relative;
+  background: linear-gradient(135deg, #4a0c18 0%, #7e101f 55%, #961b2c 100%);
+  border-bottom: 3px solid #d4af37;
+  box-shadow: 0 8px 26px rgba(74, 12, 24, 0.26);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 86% 20%, rgba(212, 175, 55, 0.18), transparent 52%);
+    pointer-events: none;
+  }
+
+  .header-main-row {
+    position: relative;
+    z-index: 1;
+    padding: 16px 26px;
+  }
+
+  .header-icon-wrapper {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1.5px solid rgba(212, 175, 55, 0.45);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+
+    i {
+      color: #f6e09a;
+      font-size: 20px;
+    }
+  }
+
+  .header-title-box h1 {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+
+  .header-title-box .header-subtitle {
+    font-size: 12px;
+    color: rgba(255, 248, 238, 0.86);
+  }
+
+  .header-pill {
+    padding: 6px 14px;
+    background: rgba(255, 255, 255, 0.13);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    backdrop-filter: blur(6px);
+    font-size: 12px;
+
+    i {
+      color: #f6e09a;
+    }
+  }
+
+  .btn-selection-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 15px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: translateY(-1px);
+    }
+
+    &.active {
+      background: #fef3c7;
+      color: #78350f;
+      border-color: #f59e0b;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+    }
+  }
+
+  .btn-programar-header {
+    height: 38px;
+    padding: 0 18px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #fffdf7 0%, #f7ebd2 100%);
+    color: #5b101d;
+    border: 1.5px solid rgba(212, 175, 55, 0.8);
+    font-size: 12.5px;
+    font-weight: 800;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+
+    i {
+      color: #7e101f;
+      font-size: 13.5px;
+    }
+
+    &:hover {
+      background: #ffffff;
+      color: #4a0c18;
+      transform: translateY(-1.5px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.26);
+    }
+  }
+}
+
+// 2. STRIP DE KPIs RÁPIDOS DEL CALENDARIO
+.calendar-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.kpi-mini-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #ffffff;
+  border: 1px solid #eadfd4;
+  border-radius: 15px;
+  box-shadow: 0 2px 10px rgba(74, 12, 24, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(74, 12, 24, 0.08);
+  }
+
+  .kpi-mini-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .kpi-mini-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .kpi-mini-val {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #1e293b;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kpi-mini-lbl {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
+
+  &.kpi-month .kpi-mini-icon {
+    background: #fdf2f4;
+    color: #7e101f;
+    border: 1px solid #f5d0d7;
+  }
+
+  &.kpi-today .kpi-mini-icon {
+    background: #fef9e7;
+    color: #b45309;
+    border: 1px solid #fde68a;
+  }
+
+  &.kpi-pending .kpi-mini-icon {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+  }
+
+  &.kpi-done .kpi-mini-icon {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+  }
+}
+
+// 3. SUPERFICIE Y MATRIZ DEL CALENDARIO
+.calendar-surface-card {
+  border-radius: 20px;
+  border: 1px solid #e6dacd;
+  box-shadow: 0 10px 30px rgba(74, 12, 24, 0.06);
+  background: #ffffff;
+}
+
+.calendar-toolbar {
+  padding: 16px 22px;
+  background: linear-gradient(180deg, #ffffff 0%, #fcf9f5 100%);
+  border-bottom: 1px solid #ebe0d4;
+}
+
+.arrow-group {
+  background: #f5efe8;
+  padding: 3px;
+  border-radius: 10px;
+  gap: 3px;
+}
+
+.btn-nav-cal {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #5b1c24;
+
+  &:hover {
+    background: #7e101f;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(126, 16, 31, 0.25);
+  }
+}
+
+.month-title-display {
+  align-items: center;
+  gap: 8px;
+
+  .month-name {
+    font-size: 20px;
+    font-weight: 800;
+    color: #3f0e17;
+    letter-spacing: -0.35px;
+  }
+
+  .year-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: #9c7a4c;
+  }
+}
+
+.btn-today-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid #dfcfb8;
+  background: #fdf9f2;
+  color: #7e101f;
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-left: 6px;
+
+  i {
+    font-size: 10.5px;
+    color: #b48a2c;
+  }
+
+  &:hover {
+    background: #7e101f;
+    color: #ffffff;
+    border-color: #7e101f;
+
+    i {
+      color: #f6e09a;
+    }
+  }
+}
+
+.calendar-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.calendar-legend-pills {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px;
+  background: #f8f4ee;
+  border: 1px solid #eadfd3;
+  border-radius: 999px;
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #57534e;
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+
+    &.dot-pending {
+      background: #f59e0b;
+    }
+    &.dot-done {
+      background: #10b981;
+    }
+    &.dot-today {
+      background: #7e101f;
+    }
+  }
+}
+
+.custom-cal-select {
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1.5px solid #e3d6c8;
+  background: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #334155;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:focus {
+    border-color: #7e101f;
+    box-shadow: 0 0 0 3px rgba(126, 16, 31, 0.1);
+  }
+}
+
+.calendar-weekdays-header {
+  background: #f9f5f0;
+  border-bottom: 1.5px solid #e9ddd0;
+
+  .weekday-cell {
+    padding: 11px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    color: #6b212e;
+
+    &.is-weekend-head {
+      color: #a16207;
+      background: rgba(212, 175, 55, 0.06);
+    }
+  }
+}
+
+.calendar-grid {
+  background: #ede4da;
+  gap: 1px;
+}
+
+.calendar-day-cell {
+  min-height: 114px;
+  padding: 9px 10px;
+  background: #ffffff;
+  justify-content: flex-start;
+  gap: 7px;
+  transition: background-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+
+  &.is-weekend:not(.other-month):not(.today) {
+    background: #fdfbf8;
+  }
+
+  &:not(.other-month):hover {
+    background: #fff9f2;
+    box-shadow: inset 0 0 0 1.5px rgba(126, 16, 31, 0.25);
+    z-index: 2;
+  }
+
+  &.other-month {
+    background: #faf7f4;
+    opacity: 0.48;
+    cursor: default;
+  }
+
+  &.today {
+    background: linear-gradient(180deg, #fffaf3 0%, #ffffff 100%);
+    box-shadow: inset 0 0 0 2px #7e101f;
+
+    .day-number.today-circle {
+      background: linear-gradient(135deg, #7e101f 0%, #5b1c24 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(126, 16, 31, 0.35);
+      border: 1.5px solid #d4af37;
+    }
+  }
+
+  &.has-visits {
+    border-left: 3.5px solid #7e101f;
+  }
+
+  .day-cell-top {
+    .day-number {
+      font-size: 13px;
+      font-weight: 700;
+      width: 28px;
+      height: 28px;
+      color: #1e293b;
+    }
+
+    .visit-count-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      background: linear-gradient(135deg, #7e101f 0%, #9b2234 100%);
+      box-shadow: 0 2px 5px rgba(126, 16, 31, 0.22);
+    }
+  }
+
+  .day-cell-body {
+    margin-top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+.day-visit-previews {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+}
+
+.day-visit-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 6px;
+  border-radius: 7px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow: hidden;
+  border: 1px solid transparent;
+  transition: transform 0.12s ease;
+
+  .chip-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .chip-time {
+    font-weight: 800;
+    font-size: 10px;
+    opacity: 0.85;
+    flex-shrink: 0;
+  }
+
+  .chip-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  &.chip-pending {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #92400e;
+
+    .chip-status-dot {
+      background: #f59e0b;
+    }
+  }
+
+  &.chip-done {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #065f46;
+
+    .chip-status-dot {
+      background: #10b981;
+    }
+  }
+
+  &.chip-cancelled {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #64748b;
+    text-decoration: line-through;
+
+    .chip-status-dot {
+      background: #94a3b8;
+    }
+  }
+}
+
+.day-visit-more {
+  font-size: 10px;
+  font-weight: 800;
+  color: #7e101f;
+  padding: 1px 6px;
+  background: #fdf2f4;
+  border-radius: 6px;
+  align-self: flex-start;
+}
+
+.mobile-only-bar {
+  display: none;
+}
+
+// 4. MODALES UNIFICADOS CON ESTÉTICA PREMIUM CUIDALIA
+.modal-backdrop-glass {
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  padding: 20px;
+
+  &.active .modal-dialog-modern {
+    animation: modalPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+.modal-dialog-modern {
+  border-radius: 22px;
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  box-shadow: 0 28px 70px rgba(15, 23, 42, 0.34), 0 8px 24px rgba(74, 12, 24, 0.18);
+  overflow: hidden;
+}
+
+// Cabecera Hero unificada para los modales principales
+.dialog-header.dialog-header-hero,
+.modal-dialog-modern.dialog-schedule-wide .dialog-header,
+.modal-dialog-messaging .dialog-header.header-brand,
+.modal-dialog-asignar-pro .modal-header-pro {
+  padding: 18px 24px;
+  background: linear-gradient(135deg, #4a0c18 0%, #7e101f 62%, #94192a 100%);
+  border-bottom: 2.5px solid #d4af37;
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 90% 15%, rgba(212, 175, 55, 0.2), transparent 55%);
+    pointer-events: none;
+  }
+
+  > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .dialog-icon-badge,
+  .header-icon-badge,
+  .header-icon-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.14) !important;
+    border: 1.5px solid rgba(212, 175, 55, 0.5);
+    color: #f6e09a !important;
+    font-size: 18px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  }
+
+  h3 {
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.25px;
+    margin: 0;
+  }
+
+  .dialog-subtitle,
+  .subtitle,
+  .header-texts p {
+    font-size: 12.5px;
+    color: rgba(255, 246, 230, 0.88);
+    margin: 3px 0 0 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    i {
+      color: #f6e09a;
+      font-size: 11px;
+    }
+  }
+
+  .dialog-close-btn,
+  .btn-dialog-close,
+  .btn-close-pro {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    font-size: 21px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.18s ease;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.26);
+      transform: rotate(90deg);
+    }
+  }
+}
+
+.capitalize-date {
+  text-transform: capitalize;
+}
+
+// 5. MODAL: PROGRAMAR VISITAS MÉDICAS (ELEVADO Y ADAPTATIVO)
+.modal-dialog-modern.dialog-schedule-wide {
+  max-width: 860px;
+  width: 94vw;
+  height: auto;
+  min-height: 0;
+  max-height: 88vh;
+  border-radius: 22px;
+
+  .dialog-body {
+    height: auto;
+    max-height: calc(88vh - 150px);
+    padding: 20px 24px;
+    background: #f9f6f2;
+    gap: 14px;
+  }
+
+  .patient-search-section {
+    margin: 0;
+    background: #ffffff;
+    border: 1.5px solid #e7dcd0;
+    border-radius: 16px;
+    padding: 16px 18px;
+    box-shadow: 0 4px 14px rgba(74, 12, 24, 0.04);
+  }
+
+  .search-title-label {
+    font-size: 13px;
+    font-weight: 800;
+    color: #2c1419;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+
+    i {
+      color: #7e101f;
+    }
+
+    .search-hint {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #78716c;
+      margin-left: auto;
+    }
+  }
+
+  .search-input-wrap {
+    .search-lead-icon {
+      position: absolute;
+      left: 15px;
+      color: #9b6b72;
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .search-text-input.has-lead-icon {
+      height: 46px;
+      padding: 10px 40px 10px 42px;
+      background: #fcfaf7;
+      border: 1.5px solid #dfd3c6;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #1e293b;
+
+      &::placeholder {
+        color: #94a3b8;
+        font-weight: 500;
+      }
+
+      &:focus {
+        background: #ffffff;
+        border-color: #7e101f;
+        box-shadow: 0 0 0 4px rgba(126, 16, 31, 0.1);
+      }
+    }
+
+    .btn-clear-search-text {
+      right: 10px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+
+      &:hover {
+        background: #fee2e2;
+        color: #dc2626;
+      }
+    }
+  }
+
+  .suggestions-flyout {
+    background: #fdfbf8;
+    border: 1.5px solid #e6d9cc;
+    border-radius: 14px;
+    max-height: 310px;
+    padding: 8px;
+    box-shadow: 0 12px 28px rgba(74, 12, 24, 0.09);
+  }
+
+  .suggestion-row {
+    border: 1px solid #eae0d6;
+    border-left: 4px solid #7e101f;
+    border-radius: 12px;
+    padding: 11px 14px;
+
+    &:hover {
+      background: #fffaf5;
+      border-color: #d4af37;
+      border-left-color: #7e101f;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(74, 12, 24, 0.08);
+    }
+
+    .suggestion-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #5b1c24 0%, #8c182a 100%);
+      font-size: 13.5px;
+      letter-spacing: 0.4px;
+    }
+
+    .suggestion-add-btn {
+      border-radius: 9px;
+      padding: 7px 14px;
+      background: linear-gradient(135deg, #7e101f 0%, #9b1d2e 100%);
+      box-shadow: 0 3px 10px rgba(126, 16, 31, 0.24);
+
+      &:hover {
+        background: linear-gradient(135deg, #5b1c24 0%, #7e101f 100%);
+        transform: translateY(-1px);
+      }
+    }
+  }
+
+  .selected-patient-card {
+    padding: 16px 18px;
+    border-radius: 16px;
+    margin-bottom: 0;
+    background: #ffffff;
+    border: 1.5px solid #e8ddd1;
+    border-left: 4.5px solid #7e101f;
+    box-shadow: 0 4px 14px rgba(74, 12, 24, 0.04);
+
+    .patient-avatar-mini {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #fdf2f4 0%, #f9e2e6 100%);
+      border: 1px solid #efc8cf;
+      color: #7e101f;
+      font-weight: 800;
+      font-size: 12.5px;
+    }
+
+    .patient-inline-tags {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 3px;
+    }
+
+    .patient-colonia-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      padding: 1px 7px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-remove-selected {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+
+      &:hover {
+        background: #fee2e2;
+        border-color: #fecaca;
+        color: #dc2626;
+      }
+    }
+  }
+
+  .patient-config-grid {
+    grid-template-columns: repeat(3, minmax(135px, 1fr)) 1.6fr;
+    gap: 12px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed #ebe0d4;
+  }
+
+  .form-control-custom {
+    height: 38px;
+    padding: 6px 11px;
+    border-radius: 9px;
+    border: 1.5px solid #dfd3c6;
+    background: #fcfaf7;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #1e293b;
+    transition: all 0.16s ease;
+
+    &:focus {
+      background: #ffffff;
+      border-color: #7e101f;
+      box-shadow: 0 0 0 3px rgba(126, 16, 31, 0.1);
+    }
+  }
+}
+
+.schedule-empty-guide {
+  text-align: center;
+  padding: 34px 24px;
+  background: #ffffff;
+  border: 1.5px dashed #decbb8;
+  border-radius: 16px;
+
+  .empty-guide-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fdf2f4 0%, #fef6e4 100%);
+    border: 1px solid #edd6c0;
+    color: #7e101f;
+    font-size: 23px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px auto;
+  }
+
+  h4 {
+    margin: 0 0 6px 0;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #2c1419;
+  }
+
+  p {
+    margin: 0 auto;
+    max-width: 440px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #64748b;
+  }
+}
+
+// 6. MODAL: DETALLE DEL DÍA SELECCIONADO
+.dialog-day-detail {
+  max-width: 600px;
+  width: 94vw;
+  border-radius: 22px;
+
+  .detail-modal-scroll {
+    background: #f9f6f2;
+    padding: 18px 22px;
+    max-height: calc(86vh - 150px);
+  }
+
+  .visit-detail-card {
+    border-radius: 15px;
+    border: 1px solid #e7dcd0;
+    padding: 14px 16px;
+    gap: 10px;
+    box-shadow: 0 3px 10px rgba(74, 12, 24, 0.04);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(74, 12, 24, 0.08);
+    }
+
+    .visit-avatar-initials {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #5b1c24 0%, #8c182a 100%);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .patient-title-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+
+      strong {
+        font-size: 13.5px;
+        font-weight: 800;
+        color: #1e293b;
+        line-height: 1.25;
+      }
+    }
+
+    .info-pill.pill-time {
+      background: #fdf2f4;
+      border-color: #f4cdd4;
+      color: #7e101f;
+      font-weight: 700;
+    }
+
+    .visit-notes-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      padding: 8px 11px;
+      background: #fcfaf7;
+      border: 1px solid #ebe0d4;
+      border-radius: 9px;
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.4;
+
+      i {
+        color: #b48a2c;
+        margin-top: 2px;
+        font-size: 11.5px;
+      }
+    }
+
+    .state-action-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      margin-right: auto;
+    }
+
+    .btn-delete-visit {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+
+      &:hover {
+        background: #dc2626;
+        border-color: #dc2626;
+        color: #ffffff;
+      }
+    }
+  }
+
+  .empty-day-state {
+    padding: 36px 20px;
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1.5px dashed #decbb8;
+
+    .empty-day-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #fdf2f4 0%, #fef6e4 100%);
+      border: 1px solid #edd6c0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px auto;
+
+      i {
+        font-size: 24px;
+        color: #7e101f;
+        margin: 0;
+      }
+    }
+
+    h4 {
+      font-size: 16px;
+      font-weight: 800;
+      color: #2c1419;
+    }
+
+    p {
+      margin: 4px auto 0 auto;
+      max-width: 340px;
+      color: #64748b;
+    }
+  }
+}
+
+// 7. FOOTER Y BOTONES UNIFICADOS EN MODALES
+.dialog-footer {
+  padding: 14px 22px;
+  background: #ffffff;
+  border-top: 1px solid #eae0d5;
+  gap: 10px;
+}
+
+.btn-dialog-cancel {
+  padding: 9px 18px;
+  border-radius: 10px;
+  border: 1.5px solid #dfd3c6;
+  background: #ffffff;
+  color: #475569;
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: all 0.16s ease;
+
+  &:hover {
+    background: #f8f5f1;
+    border-color: #cbbba8;
+    color: #1e293b;
+  }
+}
+
+.btn-dialog-primary,
+.btn-primary-action {
+  padding: 9px 20px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #7e101f 0%, #9b1d2e 100%);
+  color: #ffffff;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  font-size: 12.5px;
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgba(126, 16, 31, 0.28);
+  transition: all 0.18s ease;
+
+  &:hover:not(:disabled) {
+    background: linear-gradient(135deg, #5b101d 0%, #7e101f 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(126, 16, 31, 0.36);
+  }
+}
+
+.btn-dialog-messaging {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  color: #ffffff;
+  border: none;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.26);
+  transition: all 0.18s ease;
+
+  &:hover {
+    background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(5, 150, 105, 0.36);
+  }
+}
+
+// 8. MODAL MENSAJERÍA: MEJOR LEGIBILIDAD DE CITAS Y CARDS
+.modal-dialog-messaging {
+  border-radius: 22px;
+
+  .messaging-dialog-body {
+    background: #f9f6f2;
+    max-height: calc(88vh - 150px);
+    overflow-y: auto;
+  }
+
+  .recipient-card-clean {
+    border-radius: 13px;
+    border: 1px solid #e6dbd0;
+    padding: 12px 15px;
+
+    .recipient-msg-quote {
+      white-space: normal !important;
+      max-width: none !important;
+      border-left: 3px solid #d4af37;
+      background: #fcfaf7;
+      padding: 6px 10px;
+      border-radius: 0 8px 8px 0;
+    }
+  }
+}
+
+// 9. RESPONSIVE MÓVIL PULIDO
+@media (max-width: 900px) {
+  .calendar-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .calendar-legend-pills {
+    display: none;
+  }
+
+  .modal-dialog-modern.dialog-schedule-wide .patient-config-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .content-wrapper {
+    padding: 12px 12px 32px 12px;
+    gap: 12px;
+  }
+
+  .calendar-kpi-strip {
+    gap: 8px;
+  }
+
+  .kpi-mini-card {
+    padding: 10px 12px;
+    border-radius: 12px;
+
+    .kpi-mini-icon {
+      width: 34px;
+      height: 34px;
+      font-size: 14px;
+      border-radius: 10px;
+    }
+
+    .kpi-mini-val {
+      font-size: 17px;
+    }
+
+    .kpi-mini-lbl {
+      font-size: 10.5px;
+    }
+  }
+
+  .calendar-toolbar {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .month-title-display .month-name {
+    font-size: 16.5px;
+  }
+
+  .calendar-day-cell {
+    min-height: 70px;
+    padding: 6px 5px;
+    gap: 4px;
+
+    .day-cell-top .day-number {
+      width: 24px;
+      height: 24px;
+      font-size: 12px;
+    }
+  }
+
+  .day-visit-previews {
+    display: none;
+  }
+
+  .mobile-only-bar {
+    display: flex;
+    padding: 2px 4px;
+    font-size: 9.5px;
+  }
+
+  .modal-backdrop-glass {
+    padding: 10px;
+  }
+
+  .modal-dialog-modern.dialog-schedule-wide {
+    width: 96vw;
+    max-height: 92vh;
+
+    .dialog-body {
+      padding: 14px;
+      max-height: calc(92vh - 140px);
+    }
+
+    .patient-config-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+
+// ============================================================================
+// ✨ ADAPTABILIDAD TOTAL: MÓVIL PEQUEÑO, TABLET Y MONITORES ULTRAWIDE
+// ============================================================================
+@media (min-width: 1600px) {
+  .calendar-kpi-strip,
+  .selection-mode-bar,
+  .calendar-surface-card {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 1024px) and (min-width: 769px) {
+  .calendar-day-cell {
+    min-height: 98px;
+    padding: 7px 6px;
+  }
+
+  .calendar-toolbar {
+    padding: 13px 16px;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 540px) {
+  .page-header .header-badges-and-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+
+    .header-quick-badges {
+      grid-column: 1 / -1;
+    }
+
+    .btn-selection-toggle,
+    .btn-programar-header {
+      width: 100%;
+      justify-content: center;
+      padding: 0 10px;
+      font-size: 11.5px;
+    }
+  }
+
+  .calendar-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+
+    .nav-month-controls {
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .calendar-toolbar-right {
+      width: 100%;
+
+      .quick-selectors {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+
+        .custom-cal-select {
+          width: 100%;
+        }
+      }
+    }
+  }
+
+  .calendar-day-cell {
+    min-height: 58px;
+    padding: 5px 4px;
+
+    .day-cell-top .visit-count-tag {
+      font-size: 9.5px;
+      padding: 1px 5px;
+    }
+  }
+
+  .messaging-summary-bar {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+
+  .modal-dialog-messaging .recipient-card-clean {
+    flex-direction: column;
+    align-items: stretch;
+
+    .recipient-btn-group {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+
+      button {
+        justify-content: center;
+        padding: 7px 4px;
+        font-size: 11px;
+      }
+    }
+  }
+}
+
+@media (max-width: 380px) {
+  .month-title-display {
+    .month-name {
+      font-size: 14.5px;
+    }
+    .year-name {
+      font-size: 13px;
+    }
+    .btn-today-pill {
+      padding: 3px 8px;
+      font-size: 10px;
+    }
+  }
+
+  .btn-nav-cal {
+    width: 28px;
+    height: 28px;
+  }
+}

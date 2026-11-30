@@ -1,341 +1,373 @@
 <!-- src/app/pages/notificaciones/notificaciones.component.html -->
 
 <div class="notificaciones-page">
-  <!-- ⭐ HEADER INSTITUCIONAL -->
+
+  <!-- TOAST FLOTANTE ROYAL BURGUNDY & GOLD -->
+  <div class="toast-floating" *ngIf="toastMensaje">
+    <i class="fas fa-circle-check"></i>
+    <span>{{ toastMensaje }}</span>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 1. HERO HEADER ROYAL BURGUNDY & GOLD                      -->
+  <!-- ========================================================= -->
   <header class="page-header">
+    <div class="header-glow-gold"></div>
+    <div class="header-glow-ruby"></div>
+
     <div class="header-main-row">
       <div class="header-title-box">
         <app-page-header-nav></app-page-header-nav>
         <div class="header-icon-wrapper">
           <i class="fas fa-bell"></i>
+          <span class="bell-badge" *ngIf="contador.noLeidas > 0">{{ contador.noLeidas > 99 ? '99+' : contador.noLeidas }}</span>
         </div>
-        <div>
+        <div class="header-texts">
+          <div class="header-rank-pill">
+            <span class="pulse-dot"></span>
+            <span>BANDEJA ACTIVA · {{ contador.noLeidas | number }} PENDIENTES · {{ contador.urgentes | number }} PRIORITARIOS · {{ contador.leidas | number }} LEÍDAS</span>
+          </div>
           <h1>Centro de Notificaciones</h1>
           <p class="header-subtitle">
-            Avisos de visitas, alertas de pacientes, incidencias y novedades operativas en tiempo real
+            Alertas operativas, incidencias de campo, visitas y avisos institucionales en tiempo real
           </p>
         </div>
       </div>
 
-      <!-- Acciones de cabecera -->
-      <div class="header-badges-and-actions">
-        <div class="header-quick-badges">
-          <span class="header-pill pill-total">
-            <i class="fas fa-layer-group"></i>
-            <span>Total: <strong>{{ notificaciones.length }}</strong></span>
-          </span>
+      <div class="header-actions-bar">
+        <button type="button" class="btn-header-emerald" (click)="marcarTodasLeidas()" [disabled]="contador.noLeidas === 0" title="Marcar todas como leídas">
+          <i class="fas fa-check-double"></i>
+          <span>Marcar leídas</span>
+        </button>
 
-          <span class="header-pill pill-unread" *ngIf="contador.noLeidas > 0">
-            <i class="fas fa-envelope-open-text"></i>
-            <span>Sin leer: <strong>{{ contador.noLeidas }}</strong></span>
-          </span>
-        </div>
-
-        <button class="btn-header-refresh" (click)="cargarNotificaciones()" [disabled]="cargando"
-          title="Actualizar notificaciones">
+        <button type="button" class="btn-header-gold" (click)="cargarNotificaciones()" [disabled]="cargando" title="Actualizar bandeja">
           <i class="fas fa-rotate" [class.fa-spin]="cargando"></i>
-          <span>{{ cargando ? 'Actualizando...' : 'Actualizar' }}</span>
+          <span>{{ cargando ? 'Sincronizando...' : 'Actualizar' }}</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- ⭐ CONTENIDO PRINCIPAL -->
+  <!-- ========================================================= -->
+  <!-- 2. CONTENIDO PRINCIPAL (100% ANCHO COMPLETO)              -->
+  <!-- ========================================================= -->
   <main class="content-wrapper">
 
-    <!-- ⭐ ESTADO DE CARGA INICIAL -->
-    <div class="loading-state-card" *ngIf="cargando && notificaciones.length === 0">
-      <div class="loading-spinner">
-        <i class="fas fa-circle-notch fa-spin"></i>
-      </div>
-      <h3>Cargando notificaciones...</h3>
-      <p>Sincronizando los eventos más recientes del sistema</p>
-    </div>
+    <!-- BANDEJA VIBRANTE UNIFICADA -->
+    <section class="inbox-workspace">
 
-    <!-- ⭐ ESTADO VACÍO -->
-    <div class="empty-state-card" *ngIf="!cargando && notificacionesFiltradas.length === 0">
-      <div class="empty-icon-circle">
-        <i class="fas fa-bell-slash"></i>
-      </div>
-      <h3>No hay notificaciones</h3>
-      <p *ngIf="filtroActual === 'todas' && !busquedaTexto">No tienes avisos ni mensajes pendientes en este momento.</p>
-      <p *ngIf="filtroActual === 'noLeidas' && !busquedaTexto">¡Estás al día! No tienes notificaciones sin leer.</p>
-      <p *ngIf="busquedaTexto">No se encontraron notificaciones que coincidan con "{{ busquedaTexto }}".</p>
-      <button *ngIf="busquedaTexto || filtroActual !== 'todas'" class="btn-reset-empty"
-        (click)="busquedaTexto = ''; cambiarFiltro('todas')">
-        <i class="fas fa-rotate-left"></i> Restablecer filtros
-      </button>
-      <button *ngIf="!busquedaTexto && filtroActual === 'todas'" class="btn-reset-empty"
-        (click)="cargarNotificaciones()">
-        <i class="fas fa-rotate"></i> Actualizar bandeja
-      </button>
-    </div>
-
-    <!-- ⭐ BANDEJA CON NOTIFICACIONES -->
-    <ng-container *ngIf="!cargando && (notificacionesFiltradas.length > 0 || notificaciones.length > 0)">
-
-      <!-- ⭐ BARRA DE CONTROLES & FILTROS -->
-      <div class="controls-card">
-        <div class="controls-top-row">
-          <!-- Tabs de filtro segmentados (Todas y No Leídas) -->
-          <div class="tabs-segmented">
-            <button class="tab-item" [class.active]="filtroActual === 'todas'" (click)="cambiarFiltro('todas')">
-              <i class="fas fa-list-check"></i>
-              <span>Todas</span>
-              <span class="tab-count">{{ notificaciones.length }}</span>
-            </button>
-
-            <button class="tab-item" [class.active]="filtroActual === 'noLeidas'" (click)="cambiarFiltro('noLeidas')">
-              <i class="fas fa-envelope"></i>
-              <span>No Leídas</span>
-              <span class="tab-count info" *ngIf="contador.noLeidas > 0">{{ contador.noLeidas }}</span>
-            </button>
-          </div>
-
-          <!-- Buscador en tiempo real de notificaciones -->
-          <div class="search-notifications-box">
-            <i class="fas fa-magnifying-glass search-ico"></i>
-            <input type="text" class="search-notif-input" [(ngModel)]="busquedaTexto" (input)="aplicarFiltro()"
-              placeholder="Buscar en avisos, títulos o mensajes..." />
-            <button *ngIf="busquedaTexto" class="btn-clear-notif-search" (click)="busquedaTexto = ''; aplicarFiltro()"
-              title="Limpiar búsqueda">
-              <i class="fas fa-xmark"></i>
-            </button>
-          </div>
+      <!-- PESTAÑAS COLORIDAS + CONTROLES EN LOTE -->
+      <div class="workspace-tabs-header">
+        <div class="segmented-tabs">
+          <button type="button" class="seg-tab tab-all" [class.active]="filtroActual === 'todas' || filtroActual === 'noLeidas'" (click)="cambiarFiltro('todas')">
+            <i class="fas fa-inbox"></i>
+            <span>Todas</span>
+            <span class="seg-count">{{ contador.noLeidas }}</span>
+          </button>
+          <button type="button" class="seg-tab tab-rose" [class.active]="filtroActual === 'urgentes'" (click)="cambiarFiltro('urgentes')">
+            <i class="fas fa-bolt"></i>
+            <span>Urgentes / Altas</span>
+            <span class="seg-count">{{ contador.urgentes }}</span>
+          </button>
+          <button type="button" class="seg-tab tab-ok" [class.active]="filtroActual === 'leidas'" (click)="cambiarFiltro('leidas')">
+            <i class="fas fa-envelope-open-text"></i>
+            <span>Leídas</span>
+            <span class="seg-count">{{ contador.leidas }}</span>
+          </button>
         </div>
 
-        <!-- Toolbar de acciones grupales -->
-        <div class="actions-toolbar">
-          <div class="select-all-box">
-            <label class="custom-checkbox">
-              <input type="checkbox" (change)="toggleSeleccionarTodas($event)" [checked]="todasSeleccionadas" />
-              <span class="checkmark"></span>
-              <span class="label-text">Seleccionar todas</span>
-            </label>
-            <span class="selected-badge" *ngIf="notificacionesSeleccionadas.length > 0">
-              {{ notificacionesSeleccionadas.length }} seleccionada(s)
-            </span>
-          </div>
+        <div class="bulk-controls">
+          <label class="select-all-pill" *ngIf="notificacionesPaginadas.length > 0">
+            <input type="checkbox" (change)="toggleSeleccionarTodas($event)" [checked]="todasSeleccionadas" />
+            <span>Seleccionar pág.</span>
+          </label>
 
-          <div class="buttons-group">
-            <button class="btn-action-pill btn-eliminar-sel" (click)="eliminarSeleccionadas()"
-              [disabled]="notificacionesSeleccionadas.length === 0" title="Eliminar seleccionadas">
-              <i class="fas fa-trash-can"></i>
-              <span>Eliminar seleccionadas</span>
-            </button>
+          <button *ngIf="notificacionesSeleccionadas.length > 0" type="button" class="btn-bulk danger" (click)="eliminarSeleccionadas()">
+            <i class="fas fa-trash-can"></i>
+            <span>Eliminar ({{ notificacionesSeleccionadas.length }})</span>
+          </button>
 
-            <button class="btn-action-pill btn-marcar" (click)="marcarTodasLeidas()"
-              [disabled]="contador.noLeidas === 0" title="Marcar todas como leídas">
-              <i class="fas fa-check-double"></i>
-              <span>Marcar leídas</span>
-            </button>
-
-            <button class="btn-action-pill btn-limpiar" (click)="limpiarTodasNotificaciones()"
-              [disabled]="notificaciones.length === 0" title="Limpiar todas las notificaciones">
-              <i class="fas fa-broom"></i>
-              <span>Limpiar todo</span>
-            </button>
-          </div>
+          <button *ngIf="contador.total > 0" type="button" class="btn-bulk ghost" (click)="limpiarTodasNotificaciones()" title="Vaciar toda la bandeja">
+            <i class="fas fa-broom"></i>
+            <span>Vaciar</span>
+          </button>
         </div>
       </div>
 
-      <!-- ⭐ FEED DE NOTIFICACIONES -->
-      <div class="notifications-feed">
-        <div *ngFor="let notificacion of notificacionesPaginadas; let i = index" class="notification-card"
-          [ngClass]="'cat-' + notificacion.tipo"
-          [class.leida]="notificacion.leida" [class.no-leida]="!notificacion.leida"
-          [class.seleccionada]="isSeleccionada(notificacion.id)">
-          <!-- Checkbox de selección -->
-          <div class="card-checkbox" (click)="$event.stopPropagation()">
-            <label class="custom-checkbox-item">
-              <input type="checkbox" [checked]="isSeleccionada(notificacion.id)"
-                (change)="toggleSeleccion(notificacion.id)" />
-              <span class="checkmark"></span>
-            </label>
-          </div>
-
-          <!-- Icono temático por categoría -->
-          <div class="card-icon" [class]="'cat-' + notificacion.tipo" (click)="toggleLeida(notificacion)"
-            title="Marcar leída/no leída">
-            <i [class]="'fas ' + getTipoIcono(notificacion.tipo)"></i>
-          </div>
-
-          <!-- Cuerpo de la notificación -->
-          <div class="card-main" (click)="abrirNotificacion(notificacion)">
-            <div class="card-header-row">
-              <div class="card-title-group">
-                <span class="badge-category" [class]="'cat-' + notificacion.tipo">
-                  <i [class]="'fas ' + getTipoIcono(notificacion.tipo)"></i>
-                  {{ getTipoTexto(notificacion.tipo) }}
-                </span>
-                <span class="card-title-text">{{ notificacion.titulo }}</span>
-              </div>
-              <span class="card-time">
-                <i class="fas fa-clock"></i>
-                {{ getFechaFormateada(notificacion.createdAt) }}
-              </span>
-            </div>
-
-            <p class="card-message">{{ notificacion.mensaje }}</p>
-
-            <div class="card-footer-row">
-              <span class="badge-priority" [class]="getPrioridadClass(notificacion.prioridad)">
-                <i class="fas fa-flag"></i>
-                {{ getPrioridadTexto(notificacion.prioridad) }}
-              </span>
-
-              <span class="badge-read-status" [class.is-read]="notificacion.leida">
-                <i class="fas" [class.fa-check]="notificacion.leida" [class.fa-envelope]="!notificacion.leida"></i>
-                {{ notificacion.leida ? 'Leída' : 'Nueva' }}
-              </span>
-            </div>
-          </div>
-
-          <!-- Acciones laterales -->
-          <div class="card-actions">
-            <button class="btn-toggle-read" (click)="$event.stopPropagation(); toggleLeida(notificacion)"
-              [title]="notificacion.leida ? 'Marcar como no leída' : 'Marcar como leída'">
-              <i class="fas" [class.fa-envelope]="notificacion.leida"
-                [class.fa-envelope-open]="!notificacion.leida"></i>
-            </button>
-
-            <button class="btn-delete-single" (click)="$event.stopPropagation(); confirmarEliminar(notificacion)"
-              title="Eliminar notificación">
-              <i class="fas fa-trash-can"></i>
-            </button>
-            <span class="unread-dot" *ngIf="!notificacion.leida" title="Notificación sin leer"></span>
-          </div>
-        </div>
-      </div>
-
-      <!-- ⭐ BARRA DE PAGINACIÓN DE NOTIFICACIONES -->
-      <div class="pagination-bar-card" *ngIf="notificacionesFiltradas.length > 0">
-        <div class="pagination-info">
-          <i class="fas fa-layer-group"></i>
-          <span>Mostrando <strong>{{ rangoInicio }}</strong> - <strong>{{ rangoFin }}</strong> de <strong>{{
-              notificacionesFiltradas.length }}</strong> avisos</span>
+      <!-- BARRA DE BÚSQUEDA Y FILTROS -->
+      <div class="workspace-toolbar">
+        <div class="clean-search-box">
+          <i class="fas fa-magnifying-glass"></i>
+          <input type="text" [(ngModel)]="busquedaTexto" (input)="aplicarFiltro()"
+            placeholder="Buscar por título, paciente, zona, enfermera o contenido del aviso..." />
+          <button *ngIf="busquedaTexto" type="button" class="btn-clear" (click)="busquedaTexto = ''; aplicarFiltro()" title="Limpiar">
+            <i class="fas fa-times"></i>
+          </button>
         </div>
 
-        <div class="pagination-controls-group">
-          <!-- Selector de tamaño de página -->
-          <div class="page-size-selector">
-            <span class="size-label">Por página:</span>
-            <select class="custom-size-select" [value]="pageSize" (change)="cambiarPageSize($any($event.target).value)">
-              <option *ngFor="let s of pageSizes" [value]="s">{{ s }}</option>
+        <div class="controls-cluster">
+          <div class="select-wrapper">
+            <i class="fas fa-tag select-icon"></i>
+            <select class="clean-select" [(ngModel)]="filtroTipo" (change)="aplicarFiltro()">
+              <option value="todos">Todas las categorías</option>
+              <option *ngFor="let t of tiposDisponibles" [value]="t">{{ getTipoTexto(t) }}</option>
             </select>
           </div>
 
-          <!-- Botones de Navegación -->
-          <div class="pagination-buttons">
-            <button class="btn-page-nav" (click)="paginaAnterior()" [disabled]="paginaActual === 1"
-              title="Página anterior">
-              <i class="fas fa-chevron-left"></i>
-              <span class="btn-nav-label">Anterior</span>
-            </button>
+          <div class="select-wrapper">
+            <i class="fas fa-arrow-down-wide-short select-icon"></i>
+            <select class="clean-select" [(ngModel)]="ordenCampo" (change)="aplicarFiltro()">
+              <option value="recientes">Orden: Más recientes</option>
+              <option value="prioridad">Orden: Mayor prioridad</option>
+              <option value="antiguas">Orden: Más antiguas</option>
+            </select>
+          </div>
 
-            <div class="page-numbers-list">
-              <button *ngFor="let p of paginasArray" class="btn-page-number" [class.active]="p === paginaActual"
-                (click)="irAPagina(p)">
-                {{ p }}
-              </button>
+          <button *ngIf="tieneFiltrosActivos" type="button" class="btn-icon-ctrl reset" (click)="limpiarFiltros()" title="Restablecer filtros">
+            <i class="fas fa-rotate-left"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- LOADING -->
+      <div class="loading-state" *ngIf="cargando && notificacionesPaginadas.length === 0">
+        <div class="spinner-ring"></div>
+        <div>
+          <h4>Sincronizando bandeja de notificaciones...</h4>
+          <p>Obteniendo los eventos y reportes más recientes</p>
+        </div>
+      </div>
+
+      <!-- FEED DE NOTIFICACIONES ESTILO TARJETAS FLOTANTES -->
+      <div class="inbox-feed" *ngIf="!cargando && notificacionesPaginadas.length > 0">
+        <div *ngFor="let n of notificacionesPaginadas"
+          class="notif-item"
+          [class.unread]="!n.leida"
+          [class.selected]="isSeleccionada(n.id)"
+          [ngClass]="'prio-' + (n.prioridad || 'media')"
+          (click)="abrirNotificacion(n)">
+
+          <!-- Checkbox -->
+          <div class="ni-check" (click)="$event.stopPropagation()">
+            <input type="checkbox" [checked]="isSeleccionada(n.id)" (change)="toggleSeleccion(n.id)" />
+          </div>
+
+          <!-- Icono de Categoría en gradiente -->
+          <div class="ni-icon" [ngClass]="'cat-' + (n.tipo || 'sistema')">
+            <i [class]="'fas ' + getTipoIcono(n.tipo)"></i>
+            <span class="unread-indicator" *ngIf="!n.leida"></span>
+          </div>
+
+          <!-- Contenido Principal -->
+          <div class="ni-body">
+            <div class="ni-head-row">
+              <div class="ni-title-wrap">
+                <span class="cat-pill" [ngClass]="'cat-' + (n.tipo || 'sistema')">{{ getTipoTexto(n.tipo) }}</span>
+                <h4 class="ni-title">{{ n.titulo }}</h4>
+              </div>
+              <span class="ni-time">
+                <i class="far fa-clock"></i> {{ getFechaFormateada(n.createdAt) }}
+              </span>
             </div>
 
-            <button class="btn-page-nav" (click)="paginaSiguiente()" [disabled]="paginaActual === totalPaginas"
-              title="Página siguiente">
-              <span class="btn-nav-label">Siguiente</span>
-              <i class="fas fa-chevron-right"></i>
+            <p class="ni-message">{{ n.mensaje }}</p>
+
+            <div class="ni-meta-row">
+              <span class="prio-badge" [ngClass]="getPrioridadClass(n.prioridad)">
+                <i class="fas fa-flag"></i> {{ getPrioridadTexto(n.prioridad) }}
+              </span>
+
+              <span class="state-badge" [class.read]="n.leida">
+                <i class="fas" [class.fa-check-double]="n.leida" [class.fa-circle]="!n.leida"></i>
+                {{ n.leida ? 'Leída' : 'Sin leer' }}
+              </span>
+
+              <button *ngIf="n.url" type="button" class="btn-goto-module" (click)="irAlModulo(n, $event)">
+                <span>Atender en módulo</span>
+                <i class="fas fa-arrow-up-right-from-square"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Acciones Rápidas -->
+          <div class="ni-actions" (click)="$event.stopPropagation()">
+            <button type="button" class="btn-ni-ico read" (click)="toggleLeida(n, $event)"
+              [title]="n.leida ? 'Marcar como no leída' : 'Marcar como leída'">
+              <i class="fas" [class.fa-envelope]="n.leida" [class.fa-envelope-open]="!n.leida"></i>
             </button>
+            <button type="button" class="btn-ni-ico del" (click)="confirmarEliminar(n, $event)" title="Eliminar aviso">
+              <i class="fas fa-trash-can"></i>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- EMPTY STATE -->
+      <div class="empty-state" *ngIf="!cargando && notificacionesFiltradas.length === 0">
+        <div class="empty-icon-circle">
+          <i class="fas fa-bell-slash"></i>
+        </div>
+        <h3>{{ tieneFiltrosActivos ? 'Sin coincidencias en la bandeja' : 'Tu bandeja está al día' }}</h3>
+        <p *ngIf="tieneFiltrosActivos">No encontramos notificaciones con los filtros o término de búsqueda actuales.</p>
+        <p *ngIf="!tieneFiltrosActivos">No tienes avisos ni alertas pendientes en este momento.</p>
+        <button *ngIf="tieneFiltrosActivos" type="button" class="btn-reset" (click)="limpiarFiltros()">
+          <i class="fas fa-rotate-left"></i> Ver todas las notificaciones
+        </button>
+        <button *ngIf="!tieneFiltrosActivos" type="button" class="btn-reset" (click)="cargarNotificaciones()">
+          <i class="fas fa-rotate"></i> Actualizar bandeja
+        </button>
+      </div>
+
+      <!-- PAGINACIÓN COLORIDA -->
+      <div class="pagination-modern-bar" *ngIf="!cargando && notificacionesFiltradas.length > 0">
+        <div class="pagination-info-badge">
+          <i class="fas fa-bell"></i>
+          <span>Mostrando <strong>{{ rangoInicio }} – {{ rangoFin }}</strong> de <strong>{{ notificacionesFiltradas.length }}</strong> avisos</span>
+        </div>
+
+        <div class="pagination-nav-center" *ngIf="totalPaginas > 1">
+          <button type="button" class="btn-nav-arrow" (click)="irAPagina(1)" [disabled]="paginaActual === 1">
+            <i class="fas fa-angles-left"></i>
+          </button>
+          <button type="button" class="btn-nav-arrow" (click)="irAPagina(paginaActual - 1)" [disabled]="paginaActual === 1">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+          <div class="pagination-pills-list">
+            <button *ngFor="let p of paginasArray" type="button" class="page-num-pill" [class.active]="p === paginaActual" (click)="irAPagina(p)">
+              {{ p }}
+            </button>
+          </div>
+          <button type="button" class="btn-nav-arrow" (click)="irAPagina(paginaActual + 1)" [disabled]="paginaActual === totalPaginas">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+          <button type="button" class="btn-nav-arrow" (click)="irAPagina(totalPaginas)" [disabled]="paginaActual === totalPaginas">
+            <i class="fas fa-angles-right"></i>
+          </button>
+        </div>
+
+        <div class="pagination-rows-selector">
+          <span>Mostrar:</span>
+          <select [ngModel]="pageSize" (ngModelChange)="cambiarPageSize($event)" class="select-rows-dropdown">
+            <option *ngFor="let s of pageSizes" [value]="s">{{ s }} por pág.</option>
+          </select>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: DETALLE DE NOTIFICACIÓN ROYAL BURGUNDY & GOLD      -->
+  <!-- ========================================================= -->
+  <div class="modal-backdrop" *ngIf="modalDetalleVisible && notificacionDetalle" (click)="cerrarDetalle()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <div class="modal-head-title">
+          <div class="modal-head-icon">
+            <i [class]="'fas ' + getTipoIcono(notificacionDetalle.tipo)"></i>
+          </div>
+          <div>
+            <span class="modal-kicker">{{ getTipoTexto(notificacionDetalle.tipo) | uppercase }} · {{ getFechaFormateada(notificacionDetalle.createdAt) }}</span>
+            <h2>Detalle del Aviso</h2>
+          </div>
+        </div>
+        <button type="button" class="btn-close" (click)="cerrarDetalle()"><i class="fas fa-times"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="detail-badges">
+          <span class="cat-pill" [ngClass]="'cat-' + (notificacionDetalle.tipo || 'sistema')">{{ getTipoTexto(notificacionDetalle.tipo) }}</span>
+          <span class="prio-badge" [ngClass]="getPrioridadClass(notificacionDetalle.prioridad)">
+            <i class="fas fa-flag"></i> Prioridad {{ getPrioridadTexto(notificacionDetalle.prioridad) }}
+          </span>
+        </div>
+
+        <h3 class="detail-title">{{ notificacionDetalle.titulo }}</h3>
+        <div class="detail-msg-box">{{ notificacionDetalle.mensaje }}</div>
+        <span class="detail-exact-date" *ngIf="notificacionDetalle.createdAt">
+          <i class="far fa-calendar"></i> Recibido el {{ notificacionDetalle.createdAt | date:'dd/MM/yyyy HH:mm' }} hrs
+        </span>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn-foot del" (click)="confirmarEliminar(notificacionDetalle)">
+          <i class="fas fa-trash-can"></i> Eliminar
+        </button>
+        <button *ngIf="notificacionDetalle.url" type="button" class="btn-foot primary" (click)="irAlModulo(notificacionDetalle)">
+          <i class="fas fa-arrow-up-right-from-square"></i> Ir al módulo
+        </button>
+        <button type="button" class="btn-foot close" (click)="cerrarDetalle()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ELIMINAR INDIVIDUAL -->
+  <div class="modal-backdrop" *ngIf="modalEliminarVisible && notificacionAEliminar" (click)="cerrarModalEliminar()">
+    <div class="modal-card sm" (click)="$event.stopPropagation()">
+      <div class="modal-head danger">
+        <div class="modal-head-title">
+          <div class="modal-head-icon"><i class="fas fa-trash-can"></i></div>
+          <div>
+            <span class="modal-kicker">CONFIRMAR ACCIÓN</span>
+            <h2>Eliminar Notificación</h2>
+          </div>
+        </div>
+        <button type="button" class="btn-close" (click)="cerrarModalEliminar()"><i class="fas fa-times"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <p class="confirm-msg">¿Deseas eliminar este aviso permanentemente de tu bandeja?</p>
+        <div class="preview-card">
+          <strong>{{ notificacionAEliminar.titulo }}</strong>
+          <span>{{ notificacionAEliminar.mensaje | slice:0:110 }}{{ notificacionAEliminar.mensaje.length > 110 ? '...' : '' }}</span>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn-foot close" (click)="cerrarModalEliminar()">Cancelar</button>
+        <button type="button" class="btn-foot danger" (click)="ejecutarEliminar()">
+          <i class="fas fa-trash-can"></i> Sí, eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ELIMINAR MÚLTIPLE -->
+  <div class="modal-backdrop" *ngIf="modalEliminarMultipleVisible" (click)="cerrarModalEliminarMultiple()">
+    <div class="modal-card sm" (click)="$event.stopPropagation()">
+      <div class="modal-head danger">
+        <div class="modal-head-title">
+          <div class="modal-head-icon"><i class="fas fa-triangle-exclamation"></i></div>
+          <div>
+            <span class="modal-kicker">ELIMINACIÓN EN LOTE</span>
+            <h2>Eliminar {{ notificacionesSeleccionadas.length }} Avisos</h2>
+          </div>
+        </div>
+        <button type="button" class="btn-close" (click)="cerrarModalEliminarMultiple()"><i class="fas fa-times"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <p class="confirm-msg">Se eliminarán permanentemente los <strong>{{ notificacionesSeleccionadas.length }}</strong> avisos seleccionados:</p>
+        <div class="mini-preview-list">
+          <div class="mp-item" *ngFor="let n of notificacionesAEliminarMultiple.slice(0, 4)">
+            <i [class]="'fas ' + getTipoIcono(n.tipo)"></i>
+            <span>{{ n.titulo }}</span>
+          </div>
+          <div class="mp-more" *ngIf="notificacionesAEliminarMultiple.length > 4">
+            +{{ notificacionesAEliminarMultiple.length - 4 }} avisos adicionales
           </div>
         </div>
       </div>
 
-    </ng-container>
-
-  </main>
-</div>
-
-<!-- ⭐ MODAL: ELIMINAR INDIVIDUAL -->
-<div class="modal-backdrop-glass" [class.active]="modalEliminarVisible" (click)="cerrarModalEliminar()">
-  <div class="modal-dialog-modern" (click)="$event.stopPropagation()">
-    <div class="dialog-header header-warning">
-      <div class="dialog-title-group">
-        <div class="dialog-icon-badge">
-          <i class="fas fa-trash-can"></i>
-        </div>
-        <div>
-          <h3>Eliminar Notificación</h3>
-          <p class="dialog-subtitle">Esta acción no se puede deshacer</p>
-        </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-foot close" (click)="cerrarModalEliminarMultiple()">Cancelar</button>
+        <button type="button" class="btn-foot danger" (click)="ejecutarEliminarMultiple()">
+          <i class="fas fa-trash-can"></i> Eliminar seleccionados
+        </button>
       </div>
-      <button class="dialog-close-btn" (click)="cerrarModalEliminar()">&times;</button>
-    </div>
-
-    <div class="dialog-body" *ngIf="notificacionAEliminar">
-      <p class="confirm-text">¿Estás seguro de que deseas eliminar permanentemente este aviso?</p>
-
-      <div class="notification-preview-box">
-        <div class="preview-icon-circle" [class]="'cat-' + notificacionAEliminar.tipo">
-          <i [class]="'fas ' + getTipoIcono(notificacionAEliminar.tipo)"></i>
-        </div>
-        <div class="preview-details">
-          <strong>{{ notificacionAEliminar.titulo }}</strong>
-          <span>{{ notificacionAEliminar.mensaje | slice:0:75 }}{{ notificacionAEliminar.mensaje.length > 75 ? '...' :
-            '' }}</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="dialog-footer">
-      <button class="btn-dialog-cancel" (click)="cerrarModalEliminar()">Cancelar</button>
-      <button class="btn-dialog-delete" (click)="ejecutarEliminar()" [disabled]="notificacionEliminando">
-        <i class="fas" [class.fa-trash-can]="!notificacionEliminando" [class.fa-spinner]="notificacionEliminando"
-          [class.fa-spin]="notificacionEliminando"></i>
-        <span>{{ notificacionEliminando ? 'Eliminando...' : 'Sí, eliminar' }}</span>
-      </button>
     </div>
   </div>
-</div>
 
-<!-- ⭐ MODAL: ELIMINAR MÚLTIPLE -->
-<div class="modal-backdrop-glass" [class.active]="modalEliminarMultipleVisible" (click)="cerrarModalEliminarMultiple()">
-  <div class="modal-dialog-modern" (click)="$event.stopPropagation()">
-    <div class="dialog-header header-warning">
-      <div class="dialog-title-group">
-        <div class="dialog-icon-badge badge-warning">
-          <i class="fas fa-triangle-exclamation"></i>
-        </div>
-        <div>
-          <h3>Eliminar {{ notificacionesSeleccionadas.length }} Notificaciones</h3>
-          <p class="dialog-subtitle">Se eliminarán permanentemente las notificaciones seleccionadas</p>
-        </div>
-      </div>
-      <button class="dialog-close-btn" (click)="cerrarModalEliminarMultiple()">&times;</button>
-    </div>
-
-    <div class="dialog-body">
-      <p class="confirm-text">
-        ¿Estás seguro de que deseas remover las <strong>{{ notificacionesSeleccionadas.length }}</strong>
-        notificaciones seleccionadas de tu bandeja?
-      </p>
-
-      <div class="multiple-preview-list">
-        <div class="preview-mini-item" *ngFor="let n of notificacionesAEliminarMultiple.slice(0, 4)">
-          <i [class]="'fas ' + getTipoIcono(n.tipo)"></i>
-          <span>{{ n.titulo }}</span>
-        </div>
-        <div class="preview-more-tag" *ngIf="notificacionesAEliminarMultiple.length > 4">
-          +{{ notificacionesAEliminarMultiple.length - 4 }} avisos adicionales
-        </div>
-      </div>
-    </div>
-
-    <div class="dialog-footer">
-      <button class="btn-dialog-cancel" (click)="cerrarModalEliminarMultiple()">Cancelar</button>
-      <button class="btn-dialog-delete" (click)="ejecutarEliminarMultiple()" [disabled]="notificacionEliminando">
-        <i class="fas" [class.fa-trash-can]="!notificacionEliminando" [class.fa-spinner]="notificacionEliminando"
-          [class.fa-spin]="notificacionEliminando"></i>
-        <span>{{ notificacionEliminando ? 'Eliminando...' : 'Eliminar seleccionadas' }}</span>
-      </button>
-    </div>
-  </div>
 </div>

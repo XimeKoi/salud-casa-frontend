@@ -58,6 +58,42 @@ export class LayoutComponent implements OnInit, OnDestroy {
   pacientesCercanosCount: number = 0;
   ultimaUbicacionUsuario: { lat: number; lng: number } | null = null;
 
+  get isDistrital(): boolean {
+    try {
+      const rol = (localStorage.getItem('rol') || localStorage.getItem('user_role') || sessionStorage.getItem('rol') || '').toLowerCase();
+      if (rol === 'distrital') return true;
+      const userStr = localStorage.getItem('userData') || localStorage.getItem('currentUser');
+      if (userStr) {
+        const u = JSON.parse(userStr);
+        return (u.role || u.rol || '').toLowerCase() === 'distrital';
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  private sincronizarTemaDistrital(): void {
+    if (typeof document !== 'undefined') {
+      document.body.classList.toggle('theme-distrital', this.isDistrital);
+    }
+  }
+
+  get isEnlace(): boolean {
+    try {
+      if (this.router?.url && (this.router.url.includes('/enlace') || this.router.url.includes('/distrital'))) {
+        return true;
+      }
+      const rol = (localStorage.getItem('rol') || localStorage.getItem('user_role') || sessionStorage.getItem('rol') || sessionStorage.getItem('user_role') || '').toLowerCase();
+      if (rol === 'enlace' || rol === 'distrital') return true;
+      const userStr = localStorage.getItem('userData') || localStorage.getItem('currentUser') || sessionStorage.getItem('userData') || sessionStorage.getItem('currentUser');
+      if (userStr) {
+        const u = JSON.parse(userStr);
+        const r = (u.role || u.rol || '').toLowerCase();
+        if (r === 'enlace' || r === 'distrital') return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
   toggleSidebarMobile() {
     this.sidebarMobileOpen = !this.sidebarMobileOpen;
     this.cdr.detectChanges();
@@ -153,17 +189,19 @@ export class LayoutComponent implements OnInit, OnDestroy {
       })
     );
 
-    // 3. Control de visibilidad del sidebar en rutas
+    // 3. Control de visibilidad del sidebar en rutas y sincronización de tema Distrital
     this.subscriptions.push(
       this.router.events.pipe(
         filter(event => event instanceof NavigationEnd)
       ).subscribe(() => {
         this.actualizarVisibilidadSidebar();
+        this.sincronizarTemaDistrital();
         this.cdr.detectChanges();
       })
     );
 
     this.actualizarVisibilidadSidebar();
+    this.sincronizarTemaDistrital();
 
     // 4. Cargar y agrupar personas por colonias
     this.cargarYAgruparColonias();
@@ -550,5 +588,8 @@ export class LayoutComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.subscriptions.forEach(sub => sub.unsubscribe());
+    if (typeof document !== 'undefined') {
+      document.body.classList.remove('theme-distrital');
+    }
   }
 }

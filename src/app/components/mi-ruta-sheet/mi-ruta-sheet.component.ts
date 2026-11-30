@@ -22,10 +22,8 @@ export class MiRutaSheetComponent implements OnInit, OnDestroy {
   historialJornadas: JornadaHistorial[] = [];
   fechaHoyTexto: string = '';
 
-  // Pestañas del modal: 'ruta' | 'buscar' | 'historial'
   tabActiva: 'ruta' | 'buscar' | 'historial' = 'ruta';
 
-  // Buscador integrado para agregar pacientes
   busquedaQuery: string = '';
   todosPacientes: any[] = [];
   pacientesEncontrados: any[] = [];

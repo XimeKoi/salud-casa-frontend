@@ -6,13 +6,7 @@ import * as L from 'leaflet';
 if (typeof window !== 'undefined') {
   const win = window as any;
   if (!win.L) {
-    win.L = { ...L };
-  } else {
-    try {
-      Object.assign(win.L, L);
-    } catch (e) {
-      console.warn('⚠️ No se pudo asignar L a win.L:', e);
-    }
+    win.L = L;
   }
 }
 

@@ -1,180 +1,218 @@
 <!-- src/app/pages/perfil/perfil.component.html -->
 
 <div class="perfil-page">
-  <!-- ⭐ HEADER INSTITUCIONAL -->
+
+  <!-- TOAST FLOTANTE ROYAL BURGUNDY & GOLD -->
+  <div class="copy-toast" *ngIf="copiadoCampo">
+    <i class="fas fa-circle-check"></i>
+    <span>{{ copiadoCampo }} copiado al portapapeles</span>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 1. HERO HEADER ROYAL BURGUNDY & GOLD                      -->
+  <!-- ========================================================= -->
   <header class="page-header">
+    <div class="header-glow-gold"></div>
+    <div class="header-glow-ruby"></div>
+
     <div class="header-main-row">
       <div class="header-title-box">
         <app-page-header-nav></app-page-header-nav>
         <div class="header-icon-wrapper">
           <i class="fas fa-id-badge"></i>
         </div>
-        <div>
-          <h1>Mi Perfil Profesional</h1>
+        <div class="header-texts">
+          <div class="header-rank-pill">
+            <span class="pulse-dot"></span>
+            <span>DISTRITO 03 LEÓN · CREDENCIAL INSTITUCIONAL VIGENTE {{ anioVigente }}</span>
+          </div>
+          <h1>{{ esDistrital ? 'Mi Perfil Distrital' : (esEnlace ? 'Mi Perfil de Enlace' : 'Mi Perfil Profesional') }}</h1>
           <p class="header-subtitle">
-            Credenciales médicas oficiales, adscripción territorial y datos del personal en campo
+            Credenciales oficiales, adscripción territorial e información del personal operativo
           </p>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- Notificación flotante de copiado -->
-  <div class="copy-toast" *ngIf="copiadoCampo">
-    <i class="fas fa-circle-check"></i>
-    <span>{{ copiadoCampo }} copiado al portapapeles</span>
-  </div>
-
-  <!-- ⭐ CONTENEDOR PRINCIPAL FULL-WIDTH -->
+  <!-- ========================================================= -->
+  <!-- 2. CONTENIDO PRINCIPAL (SOLO INFORMACIÓN, MISMO DISEÑO)   -->
+  <!-- ========================================================= -->
   <main class="content-wrapper">
 
     <!-- Indicador de Carga -->
     <div *ngIf="cargando" class="loading-state-card">
-      <div class="loading-spinner">
-        <i class="fas fa-circle-notch fa-spin"></i>
+      <div class="loading-spinner"></div>
+      <div>
+        <h3>Cargando información del perfil...</h3>
+        <p>Consultando credenciales oficiales en el sistema</p>
       </div>
-      <h3>Cargando información del perfil...</h3>
-      <p>Consultando credenciales en el padrón de salud</p>
     </div>
 
     <!-- Contenido Listo -->
     <div class="profile-layout-container" *ngIf="!cargando">
 
-      <!-- ⭐ HERO DE IDENTIDAD PROFESIONAL EXPANSIVO -->
-      <div class="profile-hero-card">
-        <div class="hero-decorative-accent"></div>
+      <!-- A. TARJETA CREDENCIAL DE IDENTIDAD ROYAL BURGUNDY & GOLD -->
+      <section class="profile-hero-card">
+        <div class="hero-banner-top">
+          <div class="hero-orb-gold"></div>
+          <div class="hero-orb-ruby"></div>
 
-        <div class="hero-content-flex">
-          <div class="hero-avatar-wrap">
-            <div class="avatar-ring">
-              <div class="avatar-circle">
-                <i class="fas" [class.fa-user-nurse]="!esMujer" [class.fa-user-doctor]="esMujer"></i>
+          <div class="hero-content-flex">
+            <div class="hero-avatar-wrap">
+              <div class="avatar-ring">
+                <div class="avatar-circle">
+                  <span>{{ inicialesUsuario }}</span>
+                </div>
+                <span class="status-active-dot" title="Activo en servicio"></span>
               </div>
-              <span class="status-active-dot" title="Personal activo en brigada"></span>
-            </div>
-          </div>
-
-          <div class="hero-info">
-            <div class="hero-badge-role">
-              <i class="fas" [class.fa-user-shield]="datosUsuario?.role === 'enlace' || datosUsuario?.role === 'distrital'" [class.fa-stethoscope]="datosUsuario?.role !== 'enlace' && datosUsuario?.role !== 'distrital'"></i>
-              <span>{{ (datosUsuario?.role === 'enlace' || datosUsuario?.role === 'distrital') ? 'ENLACE OPERATIVO Y SUPERVISIÓN' : (datosUsuario?.nivelAcademico || 'ENFERMERÍA COMUNITARIA') }}</span>
             </div>
 
-            <h2 class="hero-name">{{ nombreCompleto }}</h2>
+            <div class="hero-info">
+              <div class="hero-badge-role">
+                <i class="fas" [class.fa-building-shield]="esDistrital" [class.fa-user-shield]="esEnlace && !esDistrital" [class.fa-stethoscope]="!esEnlace"></i>
+                <span>{{ esDistrital ? 'JEFATURA DISTRITAL' : (esEnlace ? 'ENLACE OPERATIVO Y SUPERVISIÓN' : (datosUsuario?.nivelAcademico || 'ENFERMERÍA COMUNITARIA')) }}</span>
+              </div>
 
-            <div class="hero-meta-row">
-              <span class="hero-meta-item">
-                <i class="fas fa-location-dot"></i>
-                {{ datosUsuario?.municipio || 'León' }}, {{ datosUsuario?.entidad || 'Guanajuato' }}
-              </span>
-              <span class="hero-meta-separator">•</span>
-              <span class="hero-meta-item status-live-badge">
-                <span class="beacon-mini"></span>
-                Personal Operativo Activo
-              </span>
-            </div>
-          </div>
+              <h2 class="hero-name">{{ nombreCompleto }}</h2>
 
-          <!-- Credencial Institucional Sello -->
-          <div class="hero-credential-seal">
-            <div class="seal-icon">
-              <i class="fas fa-shield-halved"></i>
+              <div class="hero-meta-row">
+                <span class="hero-meta-chip">
+                  <i class="fas fa-location-dot"></i>
+                  {{ datosUsuario?.municipio || 'LEÓN' }}, {{ datosUsuario?.entidad || 'GUANAJUATO' }}
+                </span>
+                <span class="hero-meta-chip live">
+                  <span class="beacon-mini"></span>
+                  Personal Operativo Activo
+                </span>
+                <span class="hero-meta-chip" *ngIf="datosUsuario?.telefono">
+                  <i class="fas fa-phone"></i>
+                  {{ datosUsuario?.telefono }}
+                </span>
+              </div>
             </div>
-            <div class="seal-text">
-              <span class="seal-title">Personal Registrado</span>
-              <span class="seal-id">ID #{{ datosUsuario?.idInterno || datosUsuario?.id || '001' }}</span>
+
+            <div class="hero-credential-seal">
+              <div class="seal-top">
+                <div class="seal-icon">
+                  <i class="fas fa-shield-halved"></i>
+                </div>
+                <div class="seal-text">
+                  <span class="seal-title">PERSONAL REGISTRADO</span>
+                  <span class="seal-id">ID #{{ datosUsuario?.idInterno || datosUsuario?.id || '001' }}</span>
+                </div>
+              </div>
+              <span class="seal-tag"><i class="fas fa-circle-check"></i> VIGENTE {{ anioVigente }}</span>
             </div>
-            <div class="seal-tag">VIGENTE 2025</div>
           </div>
         </div>
 
-        <!-- Barra de métricas rápidas del brigadista -->
+        <!-- Resumen sobrio de 4 datos clave en armonía vino y dorado -->
         <div class="hero-metrics-strip">
-          <div class="metric-block">
-            <span class="metric-label">ZONA ASIGNADA</span>
-            <span class="metric-val text-primary">{{ datosUsuario?.zona || 'Zona Norte' }}</span>
+          <div class="metric-item">
+            <div class="m-ico wine"><i class="fas fa-map-pin"></i></div>
+            <div class="m-txt">
+              <span class="metric-label">Zona Asignada</span>
+              <span class="metric-val accent">{{ datosUsuario?.zona || 'Distrito 03 León' }}</span>
+            </div>
           </div>
-          <div class="metric-divider"></div>
-          <div class="metric-block">
-            <span class="metric-label">ZONA DE TRABAJO</span>
-            <span class="metric-val font-mono">{{ datosUsuario?.zs || '277' }}</span>
+          <div class="metric-item">
+            <div class="m-ico gold"><i class="fas fa-layer-group"></i></div>
+            <div class="m-txt">
+              <span class="metric-label">Zona de Trabajo (ZS)</span>
+              <span class="metric-val font-mono">{{ datosUsuario?.zs || '—' }}</span>
+            </div>
           </div>
-          <div class="metric-divider"></div>
-          <div class="metric-block">
-            <span class="metric-label">CÉDULA PROFESIONAL</span>
-            <span class="metric-val font-mono">{{ datosUsuario?.noCedula || 'REGISTRADA' }}</span>
+          <div class="metric-item">
+            <div class="m-ico wine"><i class="fas fa-file-shield"></i></div>
+            <div class="m-txt">
+              <span class="metric-label">Cédula Profesional</span>
+              <span class="metric-val font-mono">{{ datosUsuario?.noCedula || 'Registrada' }}</span>
+            </div>
           </div>
-          <div class="metric-divider"></div>
-          <div class="metric-block">
-            <span class="metric-label">ESTATUS OPERATIVO</span>
-            <span class="metric-val text-success">
-              <i class="fas fa-circle-check"></i> Activo en Servicio
-            </span>
+          <div class="metric-item">
+            <div class="m-ico ok"><i class="fas fa-circle-check"></i></div>
+            <div class="m-txt">
+              <span class="metric-label">Estatus Operativo</span>
+              <span class="metric-val ok">Activo en Servicio</span>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- ⭐ CUADRÍCULA DE TARJETAS CLASIFICADAS -->
-      <div class="profile-cards-grid">
+      <!-- B. 2 TARJETAS DE INFORMACIÓN OFICIAL CON CABECERA ROYAL BURGUNDY & GOLD -->
+      <section class="profile-cards-grid">
 
-        <!-- TARJETA 1: IDENTIFICACIÓN Y CREDENCIALES OFICIALES -->
-        <div class="info-group-card card-credentials">
+        <!-- TARJETA 1: CREDENCIALES OFICIALES -->
+        <div class="info-group-card">
           <div class="card-group-header">
-            <div class="group-icon-circle gold">
+            <div class="group-icon-circle">
               <i class="fas fa-certificate"></i>
             </div>
             <div>
               <h3>Credenciales Oficiales</h3>
-              <p>Datos de registro institucional y cédula profesional</p>
+              <p>Registro institucional y acreditación profesional</p>
             </div>
           </div>
 
           <div class="details-list">
             <div class="detail-row">
               <div class="detail-label">
-                <i class="fas fa-fingerprint"></i>
+                <span class="dl-ico"><i class="fas fa-fingerprint"></i></span>
                 <span>ID de Empleado</span>
               </div>
               <div class="detail-val-group">
                 <span class="detail-val font-mono">{{ datosUsuario?.idInterno || datosUsuario?.id || '—' }}</span>
-                <button class="btn-copy-chip"
+                <button type="button" class="btn-copy-chip"
                   (click)="copiarTexto(datosUsuario?.idInterno || datosUsuario?.id, 'ID de Empleado')"
                   title="Copiar ID">
-                  <i class="fas fa-copy"></i>
+                  <i class="far fa-copy"></i>
                 </button>
               </div>
             </div>
 
             <div class="detail-row">
               <div class="detail-label">
-                <i class="fas fa-id-card"></i>
+                <span class="dl-ico"><i class="fas fa-id-card"></i></span>
                 <span>CURP</span>
               </div>
               <div class="detail-val-group">
                 <span class="detail-val font-mono">{{ datosUsuario?.curp || '—' }}</span>
-                <button class="btn-copy-chip" (click)="copiarTexto(datosUsuario?.curp, 'CURP')" title="Copiar CURP">
-                  <i class="fas fa-copy"></i>
+                <button type="button" class="btn-copy-chip" (click)="copiarTexto(datosUsuario?.curp, 'CURP')" title="Copiar CURP">
+                  <i class="far fa-copy"></i>
                 </button>
               </div>
             </div>
 
             <div class="detail-row">
               <div class="detail-label">
-                <i class="fas fa-file-shield"></i>
+                <span class="dl-ico"><i class="fas fa-file-shield"></i></span>
                 <span>Cédula Profesional</span>
               </div>
               <div class="detail-val-group">
                 <span class="detail-val font-mono">{{ datosUsuario?.noCedula || '—' }}</span>
-                <button class="btn-copy-chip" (click)="copiarTexto(datosUsuario?.noCedula, 'Cédula')"
-                  title="Copiar Cédula">
-                  <i class="fas fa-copy"></i>
+                <button type="button" class="btn-copy-chip" (click)="copiarTexto(datosUsuario?.noCedula, 'Cédula')" title="Copiar Cédula">
+                  <i class="far fa-copy"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="detail-row" *ngIf="datosUsuario?.telefono">
+              <div class="detail-label">
+                <span class="dl-ico"><i class="fas fa-phone"></i></span>
+                <span>Teléfono</span>
+              </div>
+              <div class="detail-val-group">
+                <span class="detail-val font-mono">{{ datosUsuario?.telefono }}</span>
+                <button type="button" class="btn-copy-chip" (click)="copiarTexto(datosUsuario?.telefono, 'Teléfono')" title="Copiar Teléfono">
+                  <i class="far fa-copy"></i>
                 </button>
               </div>
             </div>
 
             <div class="detail-row featured-row">
               <div class="detail-label">
-                <i class="fas fa-graduation-cap"></i>
+                <span class="dl-ico gold"><i class="fas fa-graduation-cap"></i></span>
                 <span>Nivel Académico</span>
               </div>
               <div class="detail-val highlight-gold">
@@ -184,22 +222,22 @@
           </div>
         </div>
 
-        <!-- TARJETA 2: ÁREA OPERATIVA Y COBERTURA TERRITORIAL -->
-        <div class="info-group-card card-territory">
+        <!-- TARJETA 2: DEMARCACIÓN TERRITORIAL -->
+        <div class="info-group-card">
           <div class="card-group-header">
-            <div class="group-icon-circle primary">
+            <div class="group-icon-circle">
               <i class="fas fa-map-location-dot"></i>
             </div>
             <div>
               <h3>Demarcación Territorial</h3>
-              <p>Cuadrante y zona de trabajo asignada para visitas</p>
+              <p>Distrito, municipio y zona de cobertura</p>
             </div>
           </div>
 
           <div class="details-list">
             <div class="detail-row">
               <div class="detail-label">
-                <i class="fas fa-landmark"></i>
+                <span class="dl-ico"><i class="fas fa-landmark"></i></span>
                 <span>Entidad Federativa</span>
               </div>
               <div class="detail-val">
@@ -209,7 +247,7 @@
 
             <div class="detail-row">
               <div class="detail-label">
-                <i class="fas fa-city"></i>
+                <span class="dl-ico"><i class="fas fa-city"></i></span>
                 <span>Municipio</span>
               </div>
               <div class="detail-val">
@@ -219,7 +257,7 @@
 
             <div class="detail-row">
               <div class="detail-label">
-                <i class="fas fa-compass"></i>
+                <span class="dl-ico"><i class="fas fa-compass"></i></span>
                 <span>Región</span>
               </div>
               <div class="detail-val">
@@ -229,27 +267,27 @@
 
             <div class="detail-row featured-row">
               <div class="detail-label">
-                <i class="fas fa-hospital-user"></i>
+                <span class="dl-ico gold"><i class="fas fa-hospital-user"></i></span>
                 <span>Zona de Atención</span>
               </div>
               <div class="detail-val">
-                <span class="zone-pill">{{ datosUsuario?.zona || 'Zona Norte' }}</span>
+                <span class="zone-pill">{{ datosUsuario?.zona || 'Distrito 03 León' }}</span>
               </div>
             </div>
 
             <div class="detail-row">
               <div class="detail-label">
-                <i class="fas fa-layer-group"></i>
-                <span>Zona de Trabajo</span>
+                <span class="dl-ico"><i class="fas fa-layer-group"></i></span>
+                <span>Zona de Trabajo (ZS)</span>
               </div>
-              <div class="detail-val font-mono">
-                {{ datosUsuario?.zs || '277' }}
+              <div class="detail-val">
+                <span class="zs-pill font-mono">ZS {{ datosUsuario?.zs || '—' }}</span>
               </div>
             </div>
           </div>
         </div>
 
-      </div>
+      </section>
 
     </div>
 

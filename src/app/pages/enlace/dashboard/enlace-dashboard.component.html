@@ -2,314 +2,636 @@
 
 <div class="enlace-page">
 
-  <!-- ⭐ HEADER INSTITUCIONAL (ESTILO ENFERMERA) -->
+  <!-- ========================================================= -->
+  <!-- 1. HERO HEADER EJECUTIVO CON ANILLO DE COBERTURA EN VIVO  -->
+  <!-- ========================================================= -->
   <header class="page-header">
+    <div class="header-bg-glow"></div>
     <div class="header-main-row">
+      
       <div class="header-title-box">
         <app-page-header-nav></app-page-header-nav>
         <div class="header-icon-wrapper">
-          <i class="fas fa-chart-line"></i>
+          <i class="fas" [class.fa-building-shield]="enVistaDistrital" [class.fa-user-shield]="!enVistaDistrital"></i>
         </div>
-        <div>
-          <h1>Panel de Control y Supervisión</h1>
+        <div class="header-texts">
+          <div class="enlace-rank-tag" *ngIf="enVistaDistrital">
+            <span class="live-pulse-dot"></span>
+            <span>JEFATURA DISTRITAL</span>
+          </div>
+          <h1>{{ enVistaDistrital ? 'Tablero Distrital' : 'Supervisión Operativa de Enfermeras' }}</h1>
           <p class="header-subtitle">
-            Administración territorial del personal de enfermería en campo • {{ usuarioEnlace?.distrito || 'DISTRITO 03 • LEÓN' }}
+            {{ enVistaDistrital
+              ? 'Mando superior sobre Supervisión Enlace, brigadas de enfermería, cobertura y metas del Distrito 03'
+              : 'Monitoreo territorial en tiempo real, control de cobertura y auditoría de campo' }}
           </p>
         </div>
       </div>
 
-      <div class="header-badges-and-actions">
-        <div class="header-quick-badges">
-          <span class="header-pill pill-supervisor">
-            <i class="fas fa-user-shield"></i>
-            <span>{{ usuarioEnlace?.nombre }} {{ usuarioEnlace?.apellidoPaterno }} (Tel: {{ usuarioEnlace?.telefono || '477 276 3103' }})</span>
-          </span>
-          <span class="header-pill pill-distrito">
-            <i class="fas fa-map-location-dot"></i>
-            <span>{{ usuarioEnlace?.distrito || 'DISTRITO 03' }}</span>
-          </span>
+      <!-- Widget Derecho: Anillo Global + Acciones Rápidas -->
+      <div class="header-right-cluster">
+        
+        <!-- Mini Medidor Circular en el Header -->
+        <div class="header-progress-pill" title="Porcentaje de cobertura global del Distrito">
+          <svg viewBox="0 0 36 36" class="circular-chart-sm">
+            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+            <path class="circle-fill"
+              [attr.stroke-dasharray]="(resumen?.porcentajeGlobal || 0) + ', 100'"
+              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+          </svg>
+          <div class="hpp-text">
+            <span class="hpp-pct">{{ resumen?.porcentajeGlobal || 0 }}%</span>
+            <span class="hpp-lbl">Avance Distrital</span>
+          </div>
         </div>
 
-        <button class="btn-header-refresh" (click)="cargarDatos()" [disabled]="loading" title="Actualizar datos">
-          <i class="fas fa-rotate" [class.fa-spin]="loading"></i>
-          <span>{{ loading ? 'Actualizando...' : 'Actualizar' }}</span>
-        </button>
+        <div class="header-actions-bar">
+          <button type="button" class="btn-header-glass" [routerLink]="[rutaBase + '/evidencias']" title="Auditar carpetas y evidencias digitales">
+            <i class="fas fa-folder-open"></i>
+            <span>Evidencias</span>
+          </button>
+
+          <button type="button" class="btn-header-emerald" (click)="exportarCSV()" title="Descargar reporte ejecutivo en Excel (CSV)">
+            <i class="fas fa-file-excel"></i>
+            <span>Exportar Excel</span>
+          </button>
+
+          <button type="button" class="btn-header-gold" (click)="cargarDatos(true)" [disabled]="loading" title="Sincronizar datos en tiempo real">
+            <i class="fas fa-rotate" [class.fa-spin]="loading"></i>
+            <span>{{ loading ? 'Sincronizando...' : 'Actualizar' }}</span>
+          </button>
+        </div>
       </div>
+
     </div>
   </header>
 
-  <!-- CONTENIDO PRINCIPAL -->
+  <!-- ========================================================= -->
+  <!-- 2. CONTENIDO PRINCIPAL                                    -->
+  <!-- ========================================================= -->
   <main class="content-wrapper">
 
-    <!-- KPI SUMMARY CARDS -->
-    <section class="kpi-grid">
-      <!-- 1. TOTAL ENFERMERAS -->
-      <div class="kpi-card card-nurses" (click)="navegarA('/enlace/enfermeras')">
-        <div class="kpi-icon-wrap">
-          <i class="fas fa-user-nurse"></i>
-        </div>
-        <div class="kpi-details">
-          <span class="kpi-label">Personal de Enfermería</span>
-          <span class="kpi-value">{{ resumen?.totalEnfermeras || 10 }}</span>
-          <span class="kpi-foot text-emerald">
-            <i class="fas fa-circle-check"></i> 100% con zonas asignadas
-          </span>
-        </div>
-      </div>
-
-      <!-- 2. PADRÓN GLOBAL -->
-      <div class="kpi-card card-patients" (click)="navegarA('/enlace/pacientes')">
-        <div class="kpi-icon-wrap">
-          <i class="fas fa-hospital-user"></i>
-        </div>
-        <div class="kpi-details">
-          <span class="kpi-label">Padrón Supervisado</span>
-          <span class="kpi-value">{{ resumen?.totalPacientes | number }}</span>
-          <span class="kpi-foot">
-            <span class="badge-sub-pam">PAM: {{ resumen?.pamTotal | number }}</span>
-            <span class="badge-sub-pcd">PCD: {{ resumen?.pcdTotal | number }}</span>
-          </span>
-        </div>
-      </div>
-
-      <!-- 3. VISITAS COMPLETADAS -->
-      <div class="kpi-card card-visits" (click)="navegarA('/enlace/rendimiento')">
-        <div class="kpi-icon-wrap">
-          <i class="fas fa-clipboard-check"></i>
-        </div>
-        <div class="kpi-details">
-          <span class="kpi-label">Visitas Realizadas</span>
-          <div class="kpi-val-group">
-            <span class="kpi-value">{{ resumen?.totalVisitados | number }}</span>
-            <span class="kpi-pct-badge">{{ resumen?.porcentajeGlobal }}%</span>
+    <!-- TARJETA DE MANDO SUPERIOR SOBRE ENLACE (EXCLUSIVA PARA JEFE DISTRITAL) -->
+    <section class="distrital-enlace-strip" *ngIf="enVistaDistrital">
+      <div class="des-left">
+        <div class="des-avatar">AM</div>
+        <div class="des-info">
+          <div class="des-kicker-row">
+            <span class="des-kicker"><i class="fas fa-user-shield"></i> ENLACE OPERATIVO A TU CARGO</span>
+            <span class="des-live-pill"><span class="des-dot"></span> Activa en supervisión</span>
           </div>
-          <div class="kpi-progress-bar">
-            <div class="kpi-progress-fill" [style.width.%]="resumen?.porcentajeGlobal"></div>
-          </div>
-          <span class="kpi-foot text-muted">
-            {{ resumen?.totalPendientes | number }} pendientes en el distrito
-          </span>
+          <h3>ALMA BEATRIZ MONTIEL MORENO</h3>
+          <p>
+            <span><i class="fas fa-map-pin"></i> Distrito 03 León</span>
+            <span><i class="fas fa-users"></i> {{ enfermeras.length }} brigadas coordinadas</span>
+            <span><i class="fas fa-phone"></i> 477 276 3103</span>
+          </p>
         </div>
       </div>
 
-      <!-- 4. VISITAS HOY -->
-      <div class="kpi-card card-today">
-        <div class="kpi-icon-wrap">
-          <i class="fas fa-calendar-day"></i>
-        </div>
-        <div class="kpi-details">
-          <span class="kpi-label">Productividad de Hoy</span>
-          <div class="kpi-val-group">
-            <span class="kpi-value">{{ resumen?.visitasHoyTotal }}</span>
-            <span class="kpi-meta-sub">visitas hoy</span>
-          </div>
-          <span class="kpi-foot text-amber">
-            <i class="fas fa-circle-check"></i> Reportadas en tiempo real por el equipo
-          </span>
-        </div>
-      </div>
-
-      <!-- 5. INCIDENCIAS REPORTADAS -->
-      <div class="kpi-card card-incidents" (click)="navegarA('/enlace/incidencias')">
-        <div class="kpi-icon-wrap">
-          <i class="fas fa-shield-cat"></i>
-        </div>
-        <div class="kpi-details">
-          <span class="kpi-label">Incidencias Reportadas</span>
-          <span class="kpi-value">{{ resumen?.totalIncidencias || 163 }}</span>
-          <span class="kpi-foot text-rose">
-            <i class="fas fa-camera"></i> Con evidencia fotográfica
-          </span>
-        </div>
+      <div class="des-actions">
+        <button type="button" class="des-btn-primary" (click)="navegarA('/enlace/dashboard')">
+          <i class="fas fa-eye"></i>
+          <span>Supervisar Panel Enlace</span>
+        </button>
+        <button type="button" class="des-btn-secondary" (click)="navegarA('/distrital/incidencias')">
+          <i class="fas fa-triangle-exclamation"></i>
+          <span>Incidencias</span>
+        </button>
+        <button type="button" class="des-btn-secondary" (click)="navegarA('/distrital/evidencias')">
+          <i class="fas fa-folder-open"></i>
+          <span>Evidencias</span>
+        </button>
       </div>
     </section>
 
+    <!-- A. 4 TARJETAS PREMIUM DE PULSO OPERATIVO -->
+    <section class="pulse-kpi-row">
 
-    <!-- TABLA Y RANKING DE ENFERMERAS SUPERVISADAS -->
-    <section class="section-container">
-      <div class="section-header-row">
-        <div>
-          <h2 class="section-title">
-            <i class="fas fa-ranking-star"></i>
-            Desempeño y Estado del Personal de Enfermería
-          </h2>
-          <span class="section-subtitle">
-            Monitoreo en tiempo real de avance de visitas por enfermera
-          </span>
+      <!-- KPI 1: Personal en Campo -->
+      <div class="pulse-card theme-burgundy" (click)="cambiarFiltroDesempeno('todos')" [class.card-selected]="filtroDesempeno === 'todos'">
+        <div class="card-ambient-orb"></div>
+        <div class="pulse-card-top">
+          <div class="pulse-title-group">
+            <span class="pulse-label">Fuerza Operativa</span>
+            <div class="pulse-value">{{ enfermeras.length }} <small>Enfermeras</small></div>
+          </div>
+          <div class="pulse-icon-3d burgundy">
+            <i class="fas fa-user-nurse"></i>
+          </div>
         </div>
-        <button class="btn-view-all" (click)="navegarA('/enlace/enfermeras')">
-          <span>Ver todas las enfermeras</span>
-          <i class="fas fa-arrow-right"></i>
-        </button>
+        <div class="pulse-badges-row">
+          <span class="mini-chip ok"><i class="fas fa-check-circle"></i> {{ contarPorDesempeno('cumplido') }} al corriente</span>
+          <span class="mini-chip mid"><i class="fas fa-clock"></i> {{ contarPorDesempeno('progreso') }} en curso</span>
+        </div>
       </div>
 
-      <div class="nurses-table-wrap">
-        <table class="nurses-table">
+      <!-- KPI 2: Cobertura del Padrón -->
+      <div class="pulse-card theme-gold">
+        <div class="card-ambient-orb"></div>
+        <div class="pulse-card-top">
+          <div class="pulse-title-group">
+            <span class="pulse-label">Padrón Visitado</span>
+            <div class="pulse-value">
+              {{ (resumen?.totalVisitados || 0) | number }}
+              <small>/ {{ (resumen?.totalPacientes || 0) | number }}</small>
+            </div>
+          </div>
+          <div class="pulse-pct-medal">
+            {{ resumen?.porcentajeGlobal || 0 }}%
+          </div>
+        </div>
+        <div class="shimmer-progress-track">
+          <div class="shimmer-progress-fill" [style.width.%]="resumen?.porcentajeGlobal || 0"></div>
+        </div>
+        <div class="pulse-foot">
+          <i class="fas fa-hourglass-half"></i>
+          <span>Restan <strong>{{ (resumen?.totalPendientes || 0) | number }}</strong> pacientes por visitar</span>
+        </div>
+      </div>
+
+      <!-- KPI 3: Actividad de Hoy -->
+      <div class="pulse-card theme-emerald">
+        <div class="card-ambient-orb"></div>
+        <div class="pulse-card-top">
+          <div class="pulse-title-group">
+            <span class="pulse-label">Productividad Hoy</span>
+            <div class="pulse-value">{{ visitasHoyTotalCalculado }} <small>Visitas</small></div>
+          </div>
+          <div class="pulse-icon-3d emerald">
+            <i class="fas fa-bolt"></i>
+          </div>
+        </div>
+        <div class="pulse-foot">
+          <span class="live-dot-emerald"></span>
+          <span>Meta diaria del equipo: <strong>{{ metaHoyTotalCalculada }} visitas</strong> ({{ porcentajeMetaHoy }}%)</span>
+        </div>
+      </div>
+
+      <!-- KPI 4: Atención Prioritaria (Rezagos) -->
+      <div class="pulse-card theme-rose card-clickable" (click)="cambiarFiltroDesempeno('rezagos')" [class.card-selected]="filtroDesempeno === 'rezagos'" title="Clic para filtrar enfermeras con rezago">
+        <div class="card-ambient-orb"></div>
+        <div class="pulse-card-top">
+          <div class="pulse-title-group">
+            <span class="pulse-label">Atención Prioritaria</span>
+            <div class="pulse-value text-rose">{{ contarPorDesempeno('rezagos') }} <small>En Rezago</small></div>
+          </div>
+          <div class="pulse-icon-3d rose">
+            <i class="fas fa-bell"></i>
+          </div>
+        </div>
+        <div class="pulse-foot action-cta">
+          <span>Avance menor al 40%</span>
+          <span class="cta-pill">Supervisar ahora <i class="fas fa-arrow-right"></i></span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- B. CENTRO DE VIGILANCIA DE ENFERMERAS -->
+    <section class="vigilance-panel">
+
+      <!-- BARRA DE CONTROL UNIFICADA Y ELEGANTE -->
+      <div class="vigilance-toolbar">
+
+        <!-- Pestañas Segmentadas con Semáforo -->
+        <div class="segmented-tabs">
+          <button type="button" class="seg-tab" [class.active]="filtroDesempeno === 'todos'" (click)="cambiarFiltroDesempeno('todos')">
+            <i class="fas fa-users"></i>
+            <span>Todas</span>
+            <span class="seg-count">{{ enfermeras.length }}</span>
+          </button>
+
+          <button type="button" class="seg-tab tab-warn" [class.active]="filtroDesempeno === 'rezagos'" (click)="cambiarFiltroDesempeno('rezagos')">
+            <span class="status-dot low"></span>
+            <span>En Rezago</span>
+            <span class="seg-count">{{ contarPorDesempeno('rezagos') }}</span>
+          </button>
+
+          <button type="button" class="seg-tab tab-mid" [class.active]="filtroDesempeno === 'progreso'" (click)="cambiarFiltroDesempeno('progreso')">
+            <span class="status-dot mid"></span>
+            <span>En Curso</span>
+            <span class="seg-count">{{ contarPorDesempeno('progreso') }}</span>
+          </button>
+
+          <button type="button" class="seg-tab tab-ok" [class.active]="filtroDesempeno === 'cumplido'" (click)="cambiarFiltroDesempeno('cumplido')">
+            <span class="status-dot ok"></span>
+            <span>Al Corriente</span>
+            <span class="seg-count">{{ contarPorDesempeno('cumplido') }}</span>
+          </button>
+        </div>
+
+        <!-- Buscador + Selectores + Vista -->
+        <div class="toolbar-controls">
+          <div class="clean-search-box">
+            <i class="fas fa-search"></i>
+            <input
+              type="text"
+              [(ngModel)]="filtroEnfermeras"
+              (ngModelChange)="onFiltroEnfermerasChange()"
+              placeholder="Buscar enfermera, zona o teléfono..."
+            />
+            <button *ngIf="filtroEnfermeras" type="button" class="btn-clear" (click)="filtroEnfermeras = ''; onFiltroEnfermerasChange()" title="Limpiar">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+
+          <div class="select-wrapper">
+            <i class="fas fa-layer-group select-icon"></i>
+            <select class="clean-select with-icon" [ngModel]="filtroZS" (ngModelChange)="cambiarFiltroZS($event)" title="Filtrar por Zona de Supervisión">
+              <option value="todas">Todas las ZS ({{ enfermeras.length }})</option>
+              <option *ngFor="let zs of listaZSDisponibles" [value]="zs">
+                Zona ZS {{ zs }} ({{ contarPorZS(zs) }})
+              </option>
+            </select>
+          </div>
+
+          <div class="select-wrapper">
+            <i class="fas fa-arrow-down-up-across-line select-icon"></i>
+            <select class="clean-select with-icon" [ngModel]="ordenEnfermeras" (ngModelChange)="cambiarOrdenEnfermeras($event)" title="Ordenar enfermeras">
+              <option value="defecto">Orden: Predeterminado</option>
+              <option value="menor_avance">Prioridad: Rezagos primero (&uarr;)</option>
+              <option value="mayor_avance">Avance: Mayor a menor (&darr;)</option>
+              <option value="alfabetico">Nombre: A - Z</option>
+            </select>
+          </div>
+
+          <div class="view-switch">
+            <button type="button" [class.active]="vistaModo === 'lista'" (click)="vistaModo = 'lista'" title="Vista de Lista Ejecutiva">
+              <i class="fas fa-list-ul"></i>
+              <span>Lista</span>
+            </button>
+            <button type="button" [class.active]="vistaModo === 'tarjetas'" (click)="vistaModo = 'tarjetas'" title="Vista de Tarjetas Visuales">
+              <i class="fas fa-grip"></i>
+              <span>Tarjetas</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- VISTA 1: LISTA EJECUTIVA MODERNA (FILAS TIPO TARJETA)     -->
+      <!-- ========================================================= -->
+      <div class="vigilance-table-container" *ngIf="vistaModo === 'lista'">
+        <table class="vigilance-table">
           <thead>
             <tr>
-              <th>Enfermera / Personal</th>
-              <th>Zona Asignada</th>
-              <th>ZS</th>
-              <th class="text-center">Pacientes</th>
-              <th class="text-center">Visitados</th>
-              <th class="text-center">Pendientes</th>
-              <th>Avance Global</th>
-              <th class="text-center">Visitas Hoy</th>
+              <th>Profesional de Enfermería</th>
+              <th>Territorio Asignado</th>
+              <th>Progreso y Cobertura de Padrón</th>
+              <th class="text-center">Actividad Hoy</th>
+              <th class="text-center">Semáforo</th>
+              <th class="text-right">Acciones de Supervisión</th>
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let enf of enfermeras">
-              <td class="nurse-profile-cell">
-                <div class="nurse-avatar-circle">
-                  {{ getIniciales(enf.nombre_completo) }}
-                </div>
-                <div class="nurse-name-box">
-                  <span class="nurse-full-name">{{ enf.nombre_completo }}</span>
-                  <span class="nurse-meta-id">
-                    <i class="fas fa-id-badge"></i> {{ enf.id_interno || ('ENF-' + enf.id) }} •
-                    <a [href]="'tel:' + enf.telefono" class="nurse-phone-link">
-                      <i class="fas fa-phone"></i> {{ enf.telefono }}
-                    </a>
-                  </span>
-                </div>
-              </td>
+            <tr *ngFor="let enf of enfermerasPaginadas; let idx = index"
+                class="nurse-row"
+                [ngClass]="'border-status-' + getEstadoClase(enf.progresoPct)"
+                [class.row-selected]="enfermeraInspeccionada?.id === enf.id"
+                (click)="abrirInspeccion(enf)">
+              
+              <!-- 1. Enfermera y Contacto -->
               <td>
-                <span class="badge-zone">
-                  <i class="fas fa-map-pin"></i> {{ enf.zona }}
-                </span>
-              </td>
-              <td>
-                <span class="badge-zs">ZS {{ enf.zs }}</span>
-              </td>
-              <td class="text-center font-bold">{{ enf.totalPacientes | number }}</td>
-              <td class="text-center text-emerald font-bold">{{ enf.visitados | number }}</td>
-              <td class="text-center text-amber">{{ enf.pendientes | number }}</td>
-              <td>
-                <div class="table-progress-wrap">
-                  <div class="progress-bar-sm">
-                    <div class="fill" [style.width.%]="enf.progresoPct"></div>
+                <div class="nurse-identity">
+                  <div class="avatar-wrap">
+                    <div class="avatar-circle" [ngClass]="getEstadoClase(enf.progresoPct)">
+                      {{ getIniciales(enf.nombre_completo) }}
+                    </div>
+                    <span class="avatar-status-dot" [ngClass]="getEstadoClase(enf.progresoPct)"></span>
                   </div>
-                  <span class="pct-text">{{ enf.progresoPct }}%</span>
+                  <div class="identity-text">
+                    <span class="nurse-name">{{ enf.nombre_completo }}</span>
+                    <div class="nurse-sub-meta">
+                      <span class="id-badge-mini"><i class="fas fa-id-badge"></i> {{ enf.id_interno || ('ENF-' + enf.id) }}</span>
+                      <a *ngIf="enf.telefono" [href]="'tel:' + enf.telefono" class="phone-inline" (click)="$event.stopPropagation()">
+                        <i class="fas fa-phone-volume"></i> {{ enf.telefono }}
+                      </a>
+                    </div>
+                  </div>
                 </div>
               </td>
+
+              <!-- 2. Territorio / Zona -->
+              <td>
+                <div class="territory-cell">
+                  <span class="zone-pill">
+                    <i class="fas fa-location-dot"></i> {{ enf.zona }}
+                  </span>
+                  <span class="zs-gold-tag">ZS {{ enf.zs }}</span>
+                </div>
+              </td>
+
+              <!-- 3. Barra de Progreso + Chips Visitados / Pendientes -->
+              <td>
+                <div class="progress-cell">
+                  <div class="progress-top-numbers">
+                    <div class="metric-mini-pills">
+                      <span class="m-pill visited"><i class="fas fa-check"></i> {{ enf.visitados | number }} visitados</span>
+                      <span class="m-pill pending"><i class="fas fa-clock"></i> {{ enf.pendientes | number }} pend.</span>
+                    </div>
+                    <span class="pct-label" [ngClass]="getEstadoClase(enf.progresoPct)">{{ enf.progresoPct }}%</span>
+                  </div>
+                  <div class="clean-progress-track">
+                    <div class="clean-progress-fill" [style.width.%]="enf.progresoPct" [ngClass]="getEstadoClase(enf.progresoPct)"></div>
+                  </div>
+                  <span class="total-note">Padrón total asignado: <strong>{{ enf.totalPacientes | number }} pacientes</strong></span>
+                </div>
+              </td>
+
+              <!-- 4. Actividad Hoy -->
               <td class="text-center">
-                <span class="badge-today-visits">
-                  <i class="fas fa-circle-check text-emerald"></i> {{ enf.visitasHoy }} visitas
+                <div class="today-badge" [class.has-visits]="(enf.visitasHoy || 0) > 0">
+                  <i class="fas" [class.fa-bolt]="(enf.visitasHoy || 0) > 0" [class.fa-minus]="!(enf.visitasHoy || 0)"></i>
+                  <span>{{ enf.visitasHoy || 0 }} hoy</span>
+                </div>
+              </td>
+
+              <!-- 5. Semáforo de Estado -->
+              <td class="text-center">
+                <span class="status-pill" [ngClass]="getEstadoClase(enf.progresoPct)">
+                  <span class="pill-dot"></span>
+                  {{ getEstadoLabel(enf.progresoPct) }}
                 </span>
+              </td>
+
+              <!-- 6. Acciones Directas -->
+              <td class="text-right" (click)="$event.stopPropagation()">
+                <div class="row-actions">
+                  <button type="button" class="btn-row-map" (click)="verEnfermeraEnMapa(enf)" title="Auditar su zona y pacientes en el Mapa">
+                    <i class="fas fa-map-location-dot"></i>
+                    <span>Auditar Mapa</span>
+                  </button>
+
+                  <button type="button" class="btn-row-icon wa" (click)="abrirWhatsApp(enf.telefono, enf.nombre_completo)" title="Enviar WhatsApp a {{ enf.nombre_completo }}">
+                    <i class="fab fa-whatsapp"></i>
+                  </button>
+
+                  <a *ngIf="enf.telefono" [href]="'tel:' + enf.telefono" class="btn-row-icon call" title="Llamar al {{ enf.telefono }}">
+                    <i class="fas fa-phone"></i>
+                  </a>
+
+                  <button type="button" class="btn-row-icon inspect" (click)="abrirInspeccion(enf)" title="Abrir ficha completa de supervisión">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                </div>
+              </td>
+
+            </tr>
+
+            <!-- Estado vacío -->
+            <tr *ngIf="enfermerasPaginadas.length === 0">
+              <td colspan="6" class="empty-table-cell">
+                <div class="empty-state-content">
+                  <div class="empty-icon-circle">
+                    <i class="fas fa-user-nurse"></i>
+                  </div>
+                  <h4>No se encontraron enfermeras con este criterio</h4>
+                  <p>Prueba limpiando el filtro de búsqueda o seleccionando otra Zona de Supervisión.</p>
+                  <button type="button" class="btn-reset-filters" (click)="limpiarFiltros()">
+                    <i class="fas fa-rotate-left"></i> Mostrar todas las enfermeras
+                  </button>
+                </div>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
-    </section>
 
-    <!-- ⭐ DISTRIBUCIÓN OPERATIVA DEL DISTRITO (REDISEÑADA Y COLORIDA) -->
-    <section class="section-container card-distribution-full">
-      <div class="distribution-header-bar">
-        <div class="dist-title-wrap">
-          <div class="dist-icon-box">
-            <i class="fas fa-chart-pie"></i>
+      <!-- ========================================================= -->
+      <!-- VISTA 2: TARJETAS VISUALES CON ANILLO SVG DE PROGRESO     -->
+      <!-- ========================================================= -->
+      <div class="clean-cards-grid" *ngIf="vistaModo === 'tarjetas'">
+        <div class="clean-nurse-card"
+             *ngFor="let enf of enfermerasPaginadas"
+             [ngClass]="'card-status-' + getEstadoClase(enf.progresoPct)"
+             (click)="abrirInspeccion(enf)">
+          
+          <!-- Franja superior de color semántico -->
+          <div class="cnc-status-bar" [ngClass]="getEstadoClase(enf.progresoPct)"></div>
+
+          <div class="cnc-top">
+            <div class="avatar-wrap">
+              <div class="avatar-circle" [ngClass]="getEstadoClase(enf.progresoPct)">
+                {{ getIniciales(enf.nombre_completo) }}
+              </div>
+              <span class="avatar-status-dot" [ngClass]="getEstadoClase(enf.progresoPct)"></span>
+            </div>
+
+            <div class="cnc-title">
+              <span class="nurse-name" [title]="enf.nombre_completo">{{ enf.nombre_completo }}</span>
+              <div class="cnc-badges">
+                <span class="zone-pill-sm"><i class="fas fa-location-dot"></i> {{ enf.zona }}</span>
+                <span class="zs-pill-sm">ZS {{ enf.zs }}</span>
+              </div>
+            </div>
+
+            <!-- Anillo Circular SVG de Avance -->
+            <div class="cnc-ring-box">
+              <svg viewBox="0 0 36 36" class="circular-chart-card" [ngClass]="getEstadoClase(enf.progresoPct)">
+                <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                <path class="circle-fill"
+                  [attr.stroke-dasharray]="(enf.progresoPct || 0) + ', 100'"
+                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              </svg>
+              <span class="ring-pct-text" [ngClass]="getEstadoClase(enf.progresoPct)">{{ enf.progresoPct }}%</span>
+            </div>
           </div>
-          <div>
-            <h2 class="section-title">Distribución Operativa del Distrito</h2>
-            <span class="section-subtitle">
-              Desglose demográfico y estatus de campo del padrón de beneficiarios supervisados
-            </span>
+
+          <!-- 3 Bloques de Métricas Limpios -->
+          <div class="cnc-stats-trio">
+            <div class="trio-box">
+              <span class="t-val">{{ enf.totalPacientes | number }}</span>
+              <span class="t-lbl">Padrón</span>
+            </div>
+            <div class="trio-box visited">
+              <span class="t-val">{{ enf.visitados | number }}</span>
+              <span class="t-lbl">Visitados</span>
+            </div>
+            <div class="trio-box pending">
+              <span class="t-val">{{ enf.pendientes | number }}</span>
+              <span class="t-lbl">Pendientes</span>
+            </div>
           </div>
-        </div>
-        <div class="dist-global-counter">
-          <span class="d-total-lbl">Padrón Total Auditado:</span>
-          <span class="d-total-val">{{ (resumen?.totalPacientes || 5671) | number }} beneficiarios</span>
+
+          <!-- Acciones de la Tarjeta -->
+          <div class="cnc-footer" (click)="$event.stopPropagation()">
+            <button type="button" class="btn-row-map flex-1" (click)="verEnfermeraEnMapa(enf)">
+              <i class="fas fa-map-location-dot"></i>
+              <span>Auditar en Mapa</span>
+            </button>
+            <button type="button" class="btn-row-icon wa" (click)="abrirWhatsApp(enf.telefono, enf.nombre_completo)" title="WhatsApp">
+              <i class="fab fa-whatsapp"></i>
+            </button>
+            <a *ngIf="enf.telefono" [href]="'tel:' + enf.telefono" class="btn-row-icon call" title="Llamar">
+              <i class="fas fa-phone"></i>
+            </a>
+            <button type="button" class="btn-row-icon inspect" (click)="abrirInspeccion(enf)" title="Ver radiografía">
+              <i class="fas fa-eye"></i>
+            </button>
+          </div>
         </div>
       </div>
 
-      <div class="operational-dist-cards-grid">
-        <!-- 1. PAM -->
-        <div class="op-stat-card card-pam">
-          <div class="op-card-top">
-            <div class="op-icon-badge pam-badge">
-              <i class="fas fa-person-cane"></i>
-            </div>
-            <span class="op-chip chip-pam">88% del padrón</span>
-          </div>
-          <div class="op-metric-main">
-            <span class="op-num">{{ (resumen?.pamTotal || 4990) | number }}</span>
-            <span class="op-name">Adultos Mayores (PAM)</span>
-          </div>
-          <div class="op-prog-track">
-            <div class="op-prog-fill fill-pam" style="width: 88%;"></div>
-          </div>
-          <div class="op-foot">
-            <i class="fas fa-circle-check"></i>
-            <span>Población con esquema prioritario de visita</span>
-          </div>
-        </div>
-
-        <!-- 2. PCD -->
-        <div class="op-stat-card card-pcd">
-          <div class="op-card-top">
-            <div class="op-icon-badge pcd-badge">
-              <i class="fas fa-wheelchair"></i>
-            </div>
-            <span class="op-chip chip-pcd">12% del padrón</span>
-          </div>
-          <div class="op-metric-main">
-            <span class="op-num">{{ (resumen?.pcdTotal || 681) | number }}</span>
-            <span class="op-name">Personas con Discapacidad (PCD)</span>
-          </div>
-          <div class="op-prog-track">
-            <div class="op-prog-fill fill-pcd" style="width: 12%;"></div>
-          </div>
-          <div class="op-foot">
-            <i class="fas fa-heart-pulse"></i>
-            <span>Atención domiciliaria integral</span>
-          </div>
-        </div>
-
-        <!-- 3. CAMBIOS DE DOMICILIO -->
-        <div class="op-stat-card card-cambio">
-          <div class="op-card-top">
-            <div class="op-icon-badge cambio-badge">
-              <i class="fas fa-house-user"></i>
-            </div>
-            <span class="op-chip chip-cambio">307 casos</span>
-          </div>
-          <div class="op-metric-main">
-            <span class="op-num">{{ resumen?.totalCambiosDomicilio || 307 }}</span>
-            <span class="op-name">Cambios de Domicilio</span>
-          </div>
-          <div class="op-prog-track">
-            <div class="op-prog-fill fill-cambio" style="width: 32%;"></div>
-          </div>
-          <div class="op-foot">
-            <i class="fas fa-map-location-dot"></i>
-            <span>En proceso de reasignación geográfica</span>
-          </div>
-        </div>
-
-        <!-- 4. RECHAZOS -->
-        <div class="op-stat-card card-rechazo">
-          <div class="op-card-top">
-            <div class="op-icon-badge rechazo-badge">
-              <i class="fas fa-file-circle-xmark"></i>
-            </div>
-            <span class="op-chip chip-rechazo">142 casos</span>
-          </div>
-          <div class="op-metric-main">
-            <span class="op-num">{{ resumen?.totalRechazos || 142 }}</span>
-            <span class="op-name">Rechazos del Programa</span>
-          </div>
-          <div class="op-prog-track">
-            <div class="op-prog-fill fill-rechazo" style="width: 16%;"></div>
-          </div>
-          <div class="op-foot">
-            <i class="fas fa-signature"></i>
-            <span>Con constancia firmada en campo</span>
-          </div>
+      <!-- PAGINACIÓN EJECUTIVA -->
+      <div class="vigilance-pagination" *ngIf="enfermerasFiltradas.length > pageSizeEnfermeras">
+        <span class="pg-info">
+          Mostrando <strong>{{ (paginaEnfermeras - 1) * pageSizeEnfermeras + 1 }} – {{ Math.min(paginaEnfermeras * pageSizeEnfermeras, enfermerasFiltradas.length) }}</strong> de <strong>{{ enfermerasFiltradas.length }}</strong> enfermeras supervisadas
+        </span>
+        <div class="pg-controls">
+          <button type="button" class="btn-pg" (click)="cambiarPaginaEnfermeras(paginaEnfermeras - 1)" [disabled]="paginaEnfermeras === 1">
+            <i class="fas fa-chevron-left"></i> Anterior
+          </button>
+          <span class="pg-page">Página {{ paginaEnfermeras }} de {{ totalPaginasEnfermeras }}</span>
+          <button type="button" class="btn-pg" (click)="cambiarPaginaEnfermeras(paginaEnfermeras + 1)" [disabled]="paginaEnfermeras === totalPaginasEnfermeras">
+            Siguiente <i class="fas fa-chevron-right"></i>
+          </button>
         </div>
       </div>
+
     </section>
 
   </main>
-</div>
 
+  <!-- ========================================================= -->
+  <!-- 3. DRAWER LATERAL PREMIUM: RADIOGRAFÍA DE LA ENFERMERA    -->
+  <!-- ========================================================= -->
+  <div class="drawer-backdrop" *ngIf="enfermeraInspeccionada" (click)="cerrarInspeccion()">
+    <aside class="supervision-drawer" (click)="$event.stopPropagation()">
+      
+      <!-- Cabecera del Drawer -->
+      <div class="drawer-header">
+        <div class="drawer-nurse-profile">
+          <div class="drawer-avatar">
+            {{ getIniciales(enfermeraInspeccionada.nombre_completo) }}
+          </div>
+          <div>
+            <span class="drawer-tag"><i class="fas fa-shield-halved"></i> RADIOGRAFÍA DE SUPERVISIÓN</span>
+            <h3>{{ enfermeraInspeccionada.nombre_completo }}</h3>
+            <p><i class="fas fa-location-dot"></i> Zona {{ enfermeraInspeccionada.zona }} • <strong>ZS {{ enfermeraInspeccionada.zs }}</strong></p>
+          </div>
+        </div>
+        <button type="button" class="btn-close-drawer" (click)="cerrarInspeccion()" title="Cerrar">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <!-- Cuerpo del Drawer -->
+      <div class="drawer-body">
+
+        <!-- Botones de Contacto Inmediato -->
+        <div class="drawer-contact-bar">
+          <button type="button" class="btn-contact-wa" (click)="abrirWhatsApp(enfermeraInspeccionada.telefono, enfermeraInspeccionada.nombre_completo)">
+            <i class="fab fa-whatsapp"></i>
+            <span>Contactar WhatsApp</span>
+          </button>
+          <a [href]="'tel:' + enfermeraInspeccionada.telefono" class="btn-contact-call">
+            <i class="fas fa-phone-volume"></i>
+            <span>{{ enfermeraInspeccionada.telefono || 'Sin teléfono' }}</span>
+          </a>
+        </div>
+
+        <!-- Tarjeta de Progreso con Anillo Grande -->
+        <div class="drawer-hero-progress">
+          <div class="dhp-ring">
+            <svg viewBox="0 0 36 36" class="circular-chart-lg" [ngClass]="getEstadoClase(enfermeraInspeccionada.progresoPct)">
+              <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              <path class="circle-fill"
+                [attr.stroke-dasharray]="(enfermeraInspeccionada.progresoPct || 0) + ', 100'"
+                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+            </svg>
+            <div class="dhp-ring-center">
+              <span class="dhp-pct">{{ enfermeraInspeccionada.progresoPct }}%</span>
+            </div>
+          </div>
+          <div class="dhp-details">
+            <span class="status-pill" [ngClass]="getEstadoClase(enfermeraInspeccionada.progresoPct)">
+              <span class="pill-dot"></span>
+              {{ getEstadoLabel(enfermeraInspeccionada.progresoPct) }}
+            </span>
+            <h4>Avance de Cobertura Territorial</h4>
+            <p>Ha visitado a <strong>{{ enfermeraInspeccionada.visitados | number }}</strong> de sus <strong>{{ enfermeraInspeccionada.totalPacientes | number }}</strong> pacientes asignados.</p>
+          </div>
+        </div>
+
+        <!-- 4 Azulejos de Métricas -->
+        <div class="drawer-metrics-grid">
+          <div class="dm-item">
+            <span class="dm-val">{{ enfermeraInspeccionada.totalPacientes | number }}</span>
+            <span class="dm-lbl">Padrón Total</span>
+          </div>
+          <div class="dm-item ok">
+            <span class="dm-val">{{ enfermeraInspeccionada.visitados | number }}</span>
+            <span class="dm-lbl">Visitados</span>
+          </div>
+          <div class="dm-item warn">
+            <span class="dm-val">{{ enfermeraInspeccionada.pendientes | number }}</span>
+            <span class="dm-lbl">Pendientes</span>
+          </div>
+          <div class="dm-item blue">
+            <span class="dm-val">{{ enfermeraInspeccionada.visitasHoy || 0 }}</span>
+            <span class="dm-lbl">Visitas Hoy</span>
+          </div>
+        </div>
+
+        <!-- Reportes de Campo -->
+        <div class="drawer-section-card">
+          <div class="dsc-head">
+            <span><i class="fas fa-clipboard-list"></i> Bitácora de Campo de la Enfermera</span>
+          </div>
+          <div class="drawer-field-list">
+            <div class="df-row">
+              <span><i class="fas fa-house-user"></i> Cambios de domicilio detectados</span>
+              <strong>{{ enfermeraInspeccionada.cambiosDomicilio || 0 }}</strong>
+            </div>
+            <div class="df-row">
+              <span><i class="fas fa-file-circle-xmark"></i> Rechazos del programa</span>
+              <strong>{{ enfermeraInspeccionada.rechazos || 0 }}</strong>
+            </div>
+            <div class="df-row">
+              <span><i class="fas fa-triangle-exclamation"></i> Incidencias reportadas</span>
+              <strong>{{ enfermeraInspeccionada.incidencias || 0 }}</strong>
+            </div>
+            <div class="df-row">
+              <span><i class="fas fa-id-card"></i> Clave / ID Operativo</span>
+              <strong>{{ enfermeraInspeccionada.id_interno || ('ENF-' + enfermeraInspeccionada.id) }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botones de Acción de Supervisión -->
+        <div class="drawer-actions-stack">
+          <button type="button" class="btn-drawer-action primary" (click)="verEnfermeraEnMapa(enfermeraInspeccionada)">
+            <div class="bda-icon"><i class="fas fa-map-location-dot"></i></div>
+            <div class="bda-text">
+              <strong>Auditar Zona y Pacientes en el Mapa</strong>
+              <span>Abrir el mapa interactivo con los {{ enfermeraInspeccionada.totalPacientes }} pacientes de {{ enfermeraInspeccionada.nombre_completo }}</span>
+            </div>
+            <i class="fas fa-arrow-right ms-auto"></i>
+          </button>
+
+          <button type="button" class="btn-drawer-action" (click)="verPacientesDeEnfermera(enfermeraInspeccionada.id)">
+            <div class="bda-icon"><i class="fas fa-hospital-user"></i></div>
+            <div class="bda-text">
+              <strong>Ver Padrón Nominal de Pacientes</strong>
+              <span>Consultar listado completo, direcciones, teléfonos y estatus</span>
+            </div>
+            <i class="fas fa-chevron-right ms-auto"></i>
+          </button>
+
+          <button type="button" class="btn-drawer-action" [routerLink]="['/enlace/evidencias']">
+            <div class="bda-icon"><i class="fas fa-folder-open"></i></div>
+            <div class="bda-text">
+              <strong>Auditar Carpetas de Evidencias</strong>
+              <span>Revisar fotografías de campo, visitas en tablet y cursos</span>
+            </div>
+            <i class="fas fa-chevron-right ms-auto"></i>
+          </button>
+        </div>
+
+      </div>
+    </aside>
+  </div>
+
+</div>

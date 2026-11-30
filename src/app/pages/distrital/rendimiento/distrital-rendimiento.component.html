@@ -1,0 +1,209 @@
+<!-- src/app/pages/distrital/rendimiento/distrital-rendimiento.component.html -->
+
+<div class="distrital-page">
+  <header class="page-header">
+    <div class="header-main-row">
+      <div class="header-title-box">
+        <app-page-header-nav></app-page-header-nav>
+        <div class="header-icon-wrapper">
+          <i class="fas fa-chart-pie"></i>
+        </div>
+        <div>
+          <div class="distrital-rank-tag">
+            <i class="fas fa-shield-halved"></i> ANALÍTICA OPERATIVA Y PRODUCTIVIDAD
+          </div>
+          <h1>Rendimiento y Cumplimiento de Metas</h1>
+          <p class="header-subtitle">
+            Evaluación comparativa de avance territorial, efectividad clínica y balance de carga de trabajo • Distrito 03
+          </p>
+        </div>
+      </div>
+
+      <div class="header-badges-and-actions">
+        <div class="header-quick-badges">
+          <span class="header-pill pill-rate">
+            <i class="fas fa-circle-check"></i>
+            <span>Efectividad Global: <strong>{{ tasaEfectividad }}%</strong></span>
+          </span>
+          <span class="header-pill pill-goal">
+            <i class="fas fa-bullseye"></i>
+            <span>Meta Diaria: <strong>345</strong> visitas</span>
+          </span>
+        </div>
+
+        <div class="header-action-buttons">
+          <button class="btn-header-export" (click)="exportarAnalitica()">
+            <i class="fas fa-file-excel"></i>
+            <span>Exportar Analítica</span>
+          </button>
+          <button class="btn-header-refresh" (click)="cargarDatos()" [disabled]="loading">
+            <i class="fas fa-rotate" [class.fa-spin]="loading"></i>
+            <span>{{ loading ? 'Cargando...' : 'Actualizar' }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS NAV -->
+    <nav class="distrital-tabs-nav">
+      <button class="distrital-tab-btn" (click)="navegarA('/distrital/dashboard')">
+        <i class="fas fa-chart-line"></i>
+        <span>Tablero Ejecutivo</span>
+      </button>
+      <button class="distrital-tab-btn" (click)="navegarA('/distrital/enfermeras')">
+        <i class="fas fa-user-nurse"></i>
+        <span>Supervisión ZS & Enfermeras</span>
+      </button>
+      <button class="distrital-tab-btn" (click)="navegarA('/distrital/pacientes')">
+        <i class="fas fa-hospital-user"></i>
+        <span>Padrón Distrital Maestro</span>
+      </button>
+      <button class="distrital-tab-btn active" (click)="navegarA('/distrital/rendimiento')">
+        <i class="fas fa-chart-pie"></i>
+        <span>Analítica & Metas</span>
+      </button>
+      <button class="distrital-tab-btn" (click)="navegarA('/distrital/incidencias')">
+        <i class="fas fa-triangle-exclamation"></i>
+        <span>Centro de Incidencias</span>
+      </button>
+      <button class="distrital-tab-btn" (click)="navegarA('/distrital/evidencias')">
+        <i class="fas fa-folder-open"></i>
+        <span>Evidencias Digitales</span>
+      </button>
+      <button class="distrital-tab-btn btn-map-tab" (click)="navegarA('/dashboard')">
+        <i class="fas fa-map-location-dot"></i>
+        <span>Mapa Operativo</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="content-wrapper">
+
+    <!-- RESUMEN EJECUTIVO DE METAS -->
+    <div class="analytics-metrics-grid">
+      <div class="metric-analytic-card card-target">
+        <div class="card-icon"><i class="fas fa-bullseye"></i></div>
+        <div class="card-info">
+          <span class="m-lbl">Meta Global de Visitas Hoy</span>
+          <span class="m-val">{{ resumen?.visitasHoyTotal || 280 }} <small>/ 345</small></span>
+          <div class="m-bar"><div class="m-fill" [style.width.%]="((resumen?.visitasHoyTotal || 280) / 345) * 100"></div></div>
+          <span class="m-sub">{{ Math.round(((resumen?.visitasHoyTotal || 280) / 345) * 100) }}% del objetivo diario cubierto</span>
+        </div>
+      </div>
+
+      <div class="metric-analytic-card card-eff">
+        <div class="card-icon"><i class="fas fa-shield-heart"></i></div>
+        <div class="card-info">
+          <span class="m-lbl">Tasa de Efectividad en Campo</span>
+          <span class="m-val">{{ tasaEfectividad }}%</span>
+          <span class="m-sub text-emerald">Visitas con atención domiciliaria exitosa</span>
+        </div>
+      </div>
+
+      <div class="metric-analytic-card card-rejections">
+        <div class="card-icon"><i class="fas fa-user-xmark"></i></div>
+        <div class="card-info">
+          <span class="m-lbl">Rechazos y No Localizados</span>
+          <span class="m-val text-red">{{ resumen?.totalRechazos || 220 }} <small>({{ Math.round(((resumen?.totalRechazos || 220) / (resumen?.totalPacientes || 13500)) * 100) }}%)</small></span>
+          <span class="m-sub">Total de incidencias por rechazo voluntario</span>
+        </div>
+      </div>
+
+      <div class="metric-analytic-card card-moves">
+        <div class="card-icon"><i class="fas fa-house-chimney-crack"></i></div>
+        <div class="card-info">
+          <span class="m-lbl">Cambios de Domicilio Detectados</span>
+          <span class="m-val text-gold">{{ resumen?.totalCambiosDomicilio || 480 }}</span>
+          <span class="m-sub">Reubicaciones territoriales pendientes</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPARATIVA RANKINGS: TOP VS PRIORITARIAS -->
+    <div class="rankings-split-grid">
+      <!-- TOP 5 RENDIMIENTO -->
+      <div class="ranking-panel-card top-card">
+        <div class="panel-header">
+          <div class="panel-title-box">
+            <i class="fas fa-medal text-emerald"></i>
+            <h4>Top 5 • Mayor Cobertura Acumulada</h4>
+          </div>
+          <span class="badge-panel-count">Rendimiento Destacado</span>
+        </div>
+
+        <div class="ranking-list">
+          <div class="ranking-item" *ngFor="let enf of rankingTop; let idx = index">
+            <span class="rank-pos">{{ idx + 1 }}</span>
+            <div class="rank-info">
+              <span class="rank-name">{{ enf.nombre_completo }}</span>
+              <span class="rank-zone">{{ enf.zona }} (ZS {{ enf.zs }})</span>
+            </div>
+            <div class="rank-stat">
+              <span class="rank-pct text-emerald">{{ enf.progresoPct }}%</span>
+              <span class="rank-counts">{{ enf.visitados }} / {{ enf.totalPacientes }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOP 5 PRIORITARIAS -->
+      <div class="ranking-panel-card attention-card">
+        <div class="panel-header">
+          <div class="panel-title-box">
+            <i class="fas fa-triangle-exclamation text-red"></i>
+            <h4>Áreas de Atención Prioritaria • Menor Avance</h4>
+          </div>
+          <span class="badge-panel-count badge-attention">Requieren Refuerzo</span>
+        </div>
+
+        <div class="ranking-list">
+          <div class="ranking-item" *ngFor="let enf of rankingAtencion; let idx = index">
+            <span class="rank-pos rank-pos-alert">{{ idx + 1 }}</span>
+            <div class="rank-info">
+              <span class="rank-name">{{ enf.nombre_completo }}</span>
+              <span class="rank-zone">{{ enf.zona }} (ZS {{ enf.zs }})</span>
+            </div>
+            <div class="rank-stat">
+              <span class="rank-pct text-red">{{ enf.progresoPct }}%</span>
+              <span class="rank-counts">{{ enf.visitados }} / {{ enf.totalPacientes }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DESGLOSE COMPARATIVO POR ZONAS DE SUPERVISIÓN (ZS) -->
+    <div class="zs-comparison-card">
+      <div class="panel-header">
+        <div class="panel-title-box">
+          <i class="fas fa-sitemap text-gold"></i>
+          <h4>Balance y Rendimiento por Zonas de Supervisión (ZS)</h4>
+        </div>
+        <span class="badge-panel-count">{{ zonasSupervision.length }} ZS Analizadas</span>
+      </div>
+
+      <div class="zs-bars-table">
+        <div class="zs-bar-row" *ngFor="let z of zonasSupervision">
+          <div class="zs-bar-label">
+            <strong>ZS {{ z.zs }}</strong>
+            <span>{{ z.nombre }} • {{ z.totalEnfermeras }} enfermeras</span>
+          </div>
+
+          <div class="zs-bar-track-wrap">
+            <div class="zs-bar-track">
+              <div class="zs-bar-fill" [style.width.%]="z.progresoPct" [ngClass]="'bg-' + z.semaforo"></div>
+            </div>
+            <span class="zs-bar-pct">{{ z.progresoPct }}%</span>
+          </div>
+
+          <div class="zs-bar-stats">
+            <span><strong>{{ z.visitados }}</strong> visitados</span>
+            <span><strong>{{ z.pendientes }}</strong> pendientes</span>
+            <span class="text-emerald"><strong>{{ z.visitasHoyTotal }}</strong> hoy</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>

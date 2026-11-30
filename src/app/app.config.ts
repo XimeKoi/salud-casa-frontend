@@ -14,7 +14,7 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(),
     provideStore({ app: appReducer }),
     provideServiceWorker('ngsw-worker.js', {
-      enabled: environment.production || !window.location.hostname.includes('localhost'),
+      enabled: environment.production,
       registrationStrategy: 'registerImmediately'
     })
   ]

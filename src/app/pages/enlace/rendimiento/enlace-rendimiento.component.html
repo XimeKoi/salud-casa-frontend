@@ -2,471 +2,887 @@
 
 <div class="enlace-page">
 
-  <!-- ============================================ -->
-  <!-- ⭐ HEADER INSTITUCIONAL (ESTILO ENFERMERA)   -->
-  <!-- ============================================ -->
+  <!-- TOAST FLOTANTE -->
+  <div class="toast-floating" *ngIf="toastMensaje">
+    <i class="fas fa-circle-check"></i>
+    <span>{{ toastMensaje }}</span>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 1. HERO HEADER EJECUTIVO                                  -->
+  <!-- ========================================================= -->
   <header class="page-header">
+    <div class="header-bg-glow"></div>
     <div class="header-main-row">
+
       <div class="header-title-box">
         <app-page-header-nav></app-page-header-nav>
         <div class="header-icon-wrapper">
-          <i class="fas fa-tachometer-alt"></i>
+          <i class="fas fa-chart-line"></i>
         </div>
-        <div>
-          <h1>Monitor de Rendimiento del Personal</h1>
+        <div class="header-texts">
+          <h1>{{ enVistaDistrital ? 'Analítica y Cumplimiento Distrital' : 'Monitor de Rendimiento y Metas' }}</h1>
           <p class="header-subtitle">
-            Auditoría de cumplimiento de metas operativas y avance distrital por enfermera
+            {{ enVistaDistrital
+              ? 'Evaluación ejecutiva del desempeño territorial, cumplimiento por ZS y productividad del Distrito 03'
+              : 'Analítica de productividad en campo, avance por enfermera y cumplimiento territorial' }}
           </p>
         </div>
       </div>
 
-      <!-- Métricas rápidas y acciones en cabecera -->
-      <div class="header-badges-and-actions">
-        <div class="header-quick-badges">
-          <span class="header-pill pill-visitas">
-            <i class="fas fa-calendar-check"></i>
-            <span>Hoy: <strong>{{ resumenGlobal?.visitasHoyTotal || 135 }}</strong> visitas realizadas</span>
-          </span>
-          <span class="header-pill pill-meta">
-            <i class="fas fa-circle-check"></i>
-            <span>Rendimiento: <strong>Dinámico por enfermero</strong></span>
-          </span>
+      <div class="header-right-cluster">
+        <!-- Anillo circular de avance en vivo -->
+        <div class="header-progress-pill" title="Cobertura promedio actual">
+          <svg viewBox="0 0 36 36" class="circular-chart-sm">
+            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+            <path class="circle-fill"
+              [attr.stroke-dasharray]="porcentajeAvanceActual + ', 100'"
+              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+          </svg>
+          <div class="hpp-text">
+            <span class="hpp-pct">{{ porcentajeAvanceActual }}%</span>
+            <span class="hpp-lbl">{{ enfermeraDetalle ? 'Cobertura Individual' : 'Cobertura Distrital' }}</span>
+          </div>
         </div>
 
-        <button class="btn-header-refresh" (click)="cargarDatos()" [disabled]="loading" title="Actualizar datos">
-          <i class="fas fa-rotate" [class.fa-spin]="loading"></i>
-          <span>{{ loading ? 'Actualizando...' : 'Actualizar' }}</span>
-        </button>
+        <div class="header-actions-bar">
+          <button type="button" class="btn-header-emerald" (click)="exportarRendimientoExcel()" [disabled]="loading || enfermeras.length === 0" title="Descargar reporte ejecutivo en Excel (.xlsx)">
+            <i class="fas fa-file-excel"></i>
+            <span>Exportar Excel</span>
+          </button>
+
+          <button type="button" class="btn-header-gold" (click)="cargarDatos(true)" [disabled]="loading" title="Sincronizar métricas">
+            <i class="fas fa-rotate" [class.fa-spin]="loading"></i>
+            <span>{{ loading ? 'Actualizando...' : 'Actualizar' }}</span>
+          </button>
+        </div>
       </div>
+
     </div>
   </header>
 
-  <!-- ============================================ -->
-  <!-- ⭐ CONTENIDO PRINCIPAL                       -->
-  <!-- ============================================ -->
+  <!-- ========================================================= -->
+  <!-- 2. CONTENIDO PRINCIPAL                                    -->
+  <!-- ========================================================= -->
   <main class="content-wrapper">
 
-    <!-- CASO: ENFERMERA INDIVIDUAL SELECCIONADA -->
-    <div class="single-nurse-card" *ngIf="enfermeraDetalle">
-      <div class="nurse-highlight-box">
-        <div class="nh-avatar">
-          {{ getIniciales(enfermeraDetalle.nombre_completo) }}
-        </div>
-        <div class="nh-info">
-          <div class="nh-badge-row">
-            <span class="badge-pill zone"><i class="fas fa-map-pin"></i> {{ enfermeraDetalle.zona }}</span>
-            <span class="badge-pill zs">ZS {{ enfermeraDetalle.zs }} • {{ enfermeraDetalle.region }}</span>
-            <span class="badge-pill id">{{ enfermeraDetalle.id_interno || ('ENF-' + enfermeraDetalle.id) }}</span>
-            <span class="badge-pill tel"><i class="fas fa-phone"></i> {{ enfermeraDetalle.telefono || '4771596959' }}</span>
-          </div>
-          <h2>{{ enfermeraDetalle.nombre_completo }}</h2>
-          <span class="nh-sub">Ficha de auditoría operativa individual • Programa Salud Casa por Casa</span>
-        </div>
-      </div>
-      <div class="nh-actions">
-        <button class="btn-nh-action contact" (click)="contactarEnfermera(enfermeraDetalle)">
-          <i class="fab fa-whatsapp"></i> Contactar
-        </button>
-        <button class="btn-nh-action patients" (click)="verPacientesDeEnfermera(enfermeraDetalle.id)">
-          <i class="fas fa-hospital-user"></i> Ver {{ enfermeraDetalle.totalPacientes }} Pacientes
-        </button>
-        <button class="btn-nh-action warning" (click)="verIncidenciasDeEnfermera(enfermeraDetalle.id)">
-          <i class="fas fa-triangle-exclamation"></i> {{ enfermeraDetalle.incidencias }} Incidencias
-        </button>
-        <button class="btn-nh-action secondary" (click)="limpiarFiltros()">
-          <i class="fas fa-users"></i> Ver Todo el Equipo
-        </button>
+    <!-- LOADING SKELETON -->
+    <div class="loading-banner" *ngIf="loading && enfermeras.length === 0">
+      <div class="spinner-ring"></div>
+      <div>
+        <h4>Calculando métricas operativas...</h4>
+        <p>Consolidando registros de enfermeras, visitas y cobertura territorial</p>
       </div>
     </div>
 
-    <!-- TARJETAS DE MÉTRICAS KPI (ESTILO ENFERMERA) -->
-    <section class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-icon-wrapper kpi-success">
-          <i class="fas fa-calendar-check"></i>
-        </div>
-        <div class="kpi-info">
-          <span class="kpi-label">Visitas Hoy</span>
-          <span class="kpi-value">
-            {{ enfermeraDetalle ? enfermeraDetalle.visitasHoy : (resumenGlobal?.visitasHoyTotal || 135) }}
-            <small class="meta-small">visitas</small>
-          </span>
-          <span class="kpi-foot text-success">
-            <i class="fas fa-circle-check"></i> Reportadas en tiempo real en campo
-          </span>
-        </div>
-      </div>
+    <ng-container *ngIf="!loading || enfermeras.length > 0">
 
-      <div class="kpi-card">
-        <div class="kpi-icon-wrapper kpi-info">
-          <i class="fas fa-users"></i>
-        </div>
-        <div class="kpi-info">
-          <span class="kpi-label">Padrón Asignado</span>
-          <span class="kpi-value">
-            {{ (enfermeraDetalle ? enfermeraDetalle.totalPacientes : (resumenGlobal?.totalPacientes || 2200)) | number }}
-          </span>
-          <span class="kpi-foot text-muted">
-            <i class="fas fa-check-double"></i> {{ (enfermeraDetalle ? enfermeraDetalle.visitados : (resumenGlobal?.totalVisitados || 1240)) | number }} visitados
-          </span>
-        </div>
-      </div>
+      <!-- ===================================================== -->
+      <!-- MODO A: AUDITORÍA INDIVIDUAL DE ENFERMERA             -->
+      <!-- ===================================================== -->
+      <section class="individual-audit-section" *ngIf="enfermeraDetalle as enf">
 
-      <div class="kpi-card">
-        <div class="kpi-icon-wrapper kpi-warning">
-          <i class="fas fa-clock"></i>
-        </div>
-        <div class="kpi-info">
-          <span class="kpi-label">Pendientes de Visitar</span>
-          <span class="kpi-value">
-            {{ (enfermeraDetalle ? enfermeraDetalle.pendientes : (resumenGlobal?.totalPendientes || 960)) | number }}
-          </span>
-          <span class="kpi-foot text-warning">
-            <i class="fas fa-route"></i> En recorrido territorial
-          </span>
-        </div>
-      </div>
+        <!-- Cabecera de ficha individual -->
+        <div class="audit-hero-card">
+          <div class="audit-hero-top">
+            <button type="button" class="btn-back-team" (click)="seleccionarEnfermera('todas')">
+              <i class="fas fa-arrow-left"></i>
+              <span>Volver al Panorama General ({{ enfermeras.length }})</span>
+            </button>
 
-      <div class="kpi-card" (click)="verIncidenciasDeEnfermera(8)" style="cursor: pointer;" title="Revisar incidencias">
-        <div class="kpi-icon-wrapper kpi-danger">
-          <i class="fas fa-triangle-exclamation"></i>
-        </div>
-        <div class="kpi-info">
-          <span class="kpi-label">Incidencias y Rechazos</span>
-          <span class="kpi-value">
-            {{ enfermeraDetalle ? (enfermeraDetalle.incidencias + enfermeraDetalle.rechazos) : ((resumenGlobal?.totalIncidencias || 102) + (resumenGlobal?.totalRechazos || 28)) }}
-          </span>
-          <span class="kpi-foot text-danger">
-            <i class="fas fa-shield-halved"></i> {{ enfermeraDetalle ? enfermeraDetalle.incidencias : (resumenGlobal?.totalIncidencias || 102) }} reportadas (6 pendientes)
-          </span>
-        </div>
-      </div>
-    </section>
-
-    <!-- RANKING COMPARATIVO VISUAL (SOLO EN VISTA GLOBAL) -->
-    <section class="card" *ngIf="idEnfermeraSeleccionada === 'todas'">
-      <div class="card-header-clean">
-        <div class="card-header-title">
-          <i class="fas fa-chart-column"></i>
-          <div>
-            <h3>Ranking Comparativo de Avance por Enfermera</h3>
-            <span class="card-header-subtitle">Porcentaje de visitas completadas respecto al padrón asignado</span>
+            <div class="audit-rank-badge">
+              <i class="fas fa-ranking-star"></i>
+              <span>Posición #{{ getPosicionRanking(enf.id) }} de {{ enfermeras.length }} en cobertura</span>
+            </div>
           </div>
-        </div>
-        <span class="header-pill pill-meta">
-          <i class="fas fa-trophy"></i> Avance ponderado distrital
-        </span>
-      </div>
 
-      <div class="ranking-bars-list">
-        <div class="rank-bar-item" *ngFor="let enf of enfermeras; let idx = index" (click)="idEnfermeraSeleccionada = enf.id; onEnfermeraChange()">
-          <div class="rank-item-head">
-            <div class="nurse-title-group">
-              <span class="rank-pos-num">#{{ idx + 1 }}</span>
-              <span class="rank-pos-badge">{{ getIniciales(enf.nombre_completo) }}</span>
-              <div class="rank-name-col">
-                <span class="r-name">{{ enf.nombre_completo }}</span>
-                <span class="r-zone-pill"><i class="fas fa-map-pin"></i> {{ enf.zona }} (ZS {{ enf.zs }})</span>
+          <div class="audit-hero-main">
+            <div class="audit-identity">
+              <div class="audit-avatar">
+                {{ getIniciales(enf.nombre_completo) }}
+                <span class="status-pulse-dot" [class.ok]="enf.visitasHoy >= enf.metaDiaria"></span>
+              </div>
+              <div class="audit-meta">
+                <div class="audit-pills">
+                  <span class="pill-zone"><i class="fas fa-location-dot"></i> {{ enf.zona }}</span>
+                  <span class="pill-zs">ZS {{ enf.zs }} • {{ enf.region }}</span>
+                  <span class="pill-id">{{ enf.id_interno || ('ENF-' + enf.id) }}</span>
+                  <span class="pill-level" *ngIf="enf.nivel_academico">{{ enf.nivel_academico }}</span>
+                </div>
+                <h2>{{ enf.nombre_completo }}</h2>
+                <div class="audit-contact-row">
+                  <button type="button" class="inline-copy-chip" *ngIf="enf.telefono" (click)="copiarDato(enf.telefono, 'Teléfono')">
+                    <i class="fas fa-phone"></i> {{ enf.telefono }} <i class="far fa-copy copy-ico"></i>
+                  </button>
+                  <button type="button" class="inline-copy-chip" *ngIf="enf.curp" (click)="copiarDato(enf.curp, 'CURP')">
+                    <i class="fas fa-id-card"></i> {{ enf.curp }} <i class="far fa-copy copy-ico"></i>
+                  </button>
+                  <span class="inline-info-chip" *ngIf="enf.no_cedula">
+                    <i class="fas fa-certificate"></i> Céd. {{ enf.no_cedula }}
+                  </span>
+                </div>
               </div>
             </div>
-            <div class="r-metrics-group">
-              <span class="r-count">{{ enf.visitados }} / {{ enf.totalPacientes }} pac.</span>
-              <span class="r-today-pill success">
-                <i class="fas fa-person-walking"></i> Hoy: {{ enf.visitasHoy }} visitas
-              </span>
-              <span class="r-pct font-bold" [class.text-success]="enf.progresoPct >= 60" [class.text-warning]="enf.progresoPct >= 40 && enf.progresoPct < 60" [class.text-danger]="enf.progresoPct < 40">
-                {{ enf.progresoPct }}%
-              </span>
-            </div>
-          </div>
-          <div class="rank-progress-track">
-            <div class="rank-progress-fill" [style.width.%]="enf.progresoPct" [style.background]="enf.progresoPct >= 60 ? '#16a34a' : (enf.progresoPct >= 40 ? '#ea580c' : '#dc2626')"></div>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- ⭐ ALERTA DE ATENCIÓN PRIORITARIA: PERSONAL CON MENOR AVANCE -->
-    <section class="card alert-low-progress-card" *ngIf="idEnfermeraSeleccionada === 'todas' && enfermerasBajoRendimiento.length > 0">
-      <div class="alert-low-head">
-        <div class="alert-low-title">
-          <div class="alert-ico-box">
-            <i class="fas fa-triangle-exclamation"></i>
-          </div>
-          <div>
-            <h3>Atención Prioritaria: Personal con Menor Avance</h3>
-            <span class="alert-low-sub">Enfermeras con menor porcentaje de avance que requieren seguimiento o apoyo operativo en campo</span>
-          </div>
-        </div>
-        <button class="btn-filter-bajos" (click)="setFiltroEstado('bajos')">
-          <span>Ver {{ totalBajoRendimiento }} con menor avance</span>
-          <i class="fas fa-chevron-right"></i>
-        </button>
-      </div>
-
-      <div class="low-nurses-grid">
-        <div class="low-nurse-card" *ngFor="let enf of enfermerasBajoRendimiento">
-          <div class="low-nurse-top">
-            <div class="low-avatar">{{ getIniciales(enf.nombre_completo) }}</div>
-            <div class="low-meta">
-              <span class="low-name">{{ enf.nombre_completo }}</span>
-              <span class="low-zone"><i class="fas fa-map-pin"></i> {{ enf.zona }} (ZS {{ enf.zs }})</span>
-            </div>
-            <span class="low-pct-chip">{{ enf.progresoPct }}%</span>
-          </div>
-          <div class="low-prog-track">
-            <div class="low-prog-fill" [style.width.%]="enf.progresoPct"></div>
-          </div>
-          <div class="low-card-footer">
-            <span class="low-stats">{{ enf.visitados }} de {{ enf.totalPacientes }} visitados</span>
-            <div class="low-quick-btns">
-              <a [href]="'tel:' + enf.telefono" class="btn-low-ico" title="Llamar">
-                <i class="fas fa-phone"></i>
-              </a>
-              <a [href]="'https://wa.me/52' + enf.telefono" target="_blank" class="btn-low-ico wa" title="WhatsApp">
+            <div class="audit-actions">
+              <button type="button" class="btn-audit primary" (click)="verPacientesDeEnfermera(enf.id)">
+                <i class="fas fa-hospital-user"></i>
+                <span>Ver Padrón ({{ enf.totalPacientes }})</span>
+              </button>
+              <button type="button" class="btn-audit map" (click)="verEnMapaEnfermera(enf.id)">
+                <i class="fas fa-map-location-dot"></i>
+                <span>Ver en Mapa</span>
+              </button>
+              <button type="button" class="btn-audit wa" (click)="contactarEnfermera(enf)">
                 <i class="fab fa-whatsapp"></i>
-              </a>
-              <button class="btn-low-ico audit" (click)="idEnfermeraSeleccionada = enf.id; onEnfermeraChange()" title="Auditar">
-                <i class="fas fa-chart-line"></i>
+                <span>Contactar</span>
+              </button>
+              <button type="button" class="btn-audit danger" (click)="verIncidenciasDeEnfermera(enf.id)">
+                <i class="fas fa-triangle-exclamation"></i>
+                <span>Incidencias ({{ enf.incidencias }})</span>
               </button>
             </div>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- ⭐ CONTROLES CARD (TABS SEGMENTADOS + BUSCADOR + FILTROS) -->
-    <div class="controls-card">
+        <!-- Grid analítico individual (2 columnas) -->
+        <div class="analytics-deck">
+          <!-- Izquierda: Cobertura + Comparativa vs Equipo + Meta Hoy -->
+          <div class="deck-card individual-gauge-card">
+            <div class="deck-card-head">
+              <div>
+                <h3><i class="fas fa-bullseye"></i> Eficiencia y Meta Operativa</h3>
+                <p>Desempeño individual comparado contra el promedio distrital</p>
+              </div>
+              <span class="delta-chip"
+                [class.delta-up]="diferenciaVsPromedio(enf) >= 0"
+                [class.delta-down]="diferenciaVsPromedio(enf) < 0">
+                <i class="fas" [class.fa-arrow-trend-up]="diferenciaVsPromedio(enf) >= 0" [class.fa-arrow-trend-down]="diferenciaVsPromedio(enf) < 0"></i>
+                {{ diferenciaVsPromedio(enf) >= 0 ? '+' : '' }}{{ diferenciaVsPromedio(enf) }}% vs prom. equipo ({{ promedioEquipoPct }}%)
+              </span>
+            </div>
 
-      <!-- SELECTOR DE ENFERMERA RÁPIDO (SIN EMOJIS, CON DISEÑO ESTILIZADO) -->
-      <div class="selector-row">
-        <label class="selector-label"><i class="fas fa-filter"></i> Ámbito de Supervisión:</label>
-        <div class="custom-select-wrap">
-          <i class="fas fa-user-nurse select-icon-prefix"></i>
-          <select [(ngModel)]="idEnfermeraSeleccionada" (change)="onEnfermeraChange()" class="form-select custom-select-styled">
-            <option value="todas">Todo el Equipo Distrital ({{ enfermeras.length }} Enfermeras)</option>
-            <option *ngFor="let enf of enfermeras" [value]="enf.id">
-              {{ enf.nombre_completo }} — {{ enf.zona }} (ZS {{ enf.zs }})
-            </option>
-          </select>
-        </div>
-      </div>
-
-      <!-- TABS SEGMENTADOS (ESTILO ENFERMERA) -->
-      <div class="tabs-segmented">
-        <button class="tab-item" [class.active]="filtroEstado === 'todos'" (click)="setFiltroEstado('todos')">
-          <div class="tab-label-group">
-            <i class="fas fa-list"></i>
-            <span class="tab-title">Todas</span>
-          </div>
-          <span class="tab-count">{{ enfermeras.length }}</span>
-        </button>
-
-        <button class="tab-item" [class.active]="filtroEstado === 'cumplida'" (click)="setFiltroEstado('cumplida')">
-          <div class="tab-label-group">
-            <i class="fas fa-circle-check"></i>
-            <span class="tab-title">Meta Cumplida</span>
-          </div>
-          <span class="tab-count success">{{ totalCumplidas }}</span>
-        </button>
-
-        <button class="tab-item" [class.active]="filtroEstado === 'progreso'" (click)="setFiltroEstado('progreso')">
-          <div class="tab-label-group">
-            <i class="fas fa-clock"></i>
-            <span class="tab-title">En Progreso</span>
-          </div>
-          <span class="tab-count warning">{{ totalEnProgreso }}</span>
-        </button>
-
-        <button class="tab-item" [class.active]="filtroEstado === 'bajos'" (click)="setFiltroEstado('bajos')">
-          <div class="tab-label-group">
-            <i class="fas fa-arrow-trend-down"></i>
-            <span class="tab-title">Menor Avance</span>
-          </div>
-          <span class="tab-count danger-strong">{{ totalBajoRendimiento }}</span>
-        </button>
-
-        <button class="tab-item" [class.active]="filtroEstado === 'incidencias'" (click)="setFiltroEstado('incidencias')">
-          <div class="tab-label-group">
-            <i class="fas fa-triangle-exclamation"></i>
-            <span class="tab-title">Con Incidencias</span>
-          </div>
-          <span class="tab-count danger">{{ totalConIncidencias }}</span>
-        </button>
-      </div>
-
-      <!-- BARRA DE BÚSQUEDA Y PAGINACIÓN -->
-      <div class="filters-toolbar">
-        <div class="search-input-wrapper">
-          <i class="fas fa-search search-icon"></i>
-          <input
-            type="text"
-            [(ngModel)]="busqueda"
-            (ngModelChange)="onBusquedaChange()"
-            placeholder="Buscar por nombre de enfermera, zona o ID..."
-            class="search-input"
-          />
-          <button *ngIf="busqueda" class="btn-clear" (click)="busqueda = ''; onBusquedaChange()" title="Limpiar búsqueda">
-            <i class="fas fa-times"></i>
-          </button>
-        </div>
-
-        <div class="page-size-wrap">
-          <label>Mostrar:</label>
-          <select [ngModel]="pageSize" (ngModelChange)="cambiarPageSize($event)" class="form-select-sm">
-            <option *ngFor="let opt of pageSizeOptions" [value]="opt">{{ opt }} por pág.</option>
-          </select>
-        </div>
-      </div>
-    </div>
-
-    <!-- ⭐ TABLA DE AUDITORÍA ELEGANTE -->
-    <div class="card table-card">
-      <div class="table-responsive">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th (click)="cambiarOrden('nombre')" class="sortable-th">
-                Enfermera <i class="fas fa-sort" [class.active-sort]="ordenCampo === 'nombre'"></i>
-              </th>
-              <th>Zona Territorial</th>
-              <th>ZS</th>
-              <th class="text-center sortable-th" (click)="cambiarOrden('visitasHoy')">
-                Visitas Hoy <i class="fas fa-sort" [class.active-sort]="ordenCampo === 'visitasHoy'"></i>
-              </th>
-              <th class="text-center">Meta</th>
-              <th class="text-center sortable-th" (click)="cambiarOrden('cumplimiento')">
-                Cumplimiento <i class="fas fa-sort" [class.active-sort]="ordenCampo === 'cumplimiento'"></i>
-              </th>
-              <th class="text-center sortable-th" (click)="cambiarOrden('padron')">
-                Padrón <i class="fas fa-sort" [class.active-sort]="ordenCampo === 'padron'"></i>
-              </th>
-              <th class="text-center">Visitados</th>
-              <th class="text-center">Pendientes</th>
-              <th class="text-center sortable-th" (click)="cambiarOrden('incidencias')">
-                Incidencias <i class="fas fa-sort" [class.active-sort]="ordenCampo === 'incidencias'"></i>
-              </th>
-              <th class="text-center">Estatus</th>
-              <th class="text-right">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let enf of enfermerasPaginadas" [class.row-selected]="enfermeraDetalle?.id === enf.id">
-              <td>
-                <div class="nurse-cell">
-                  <div class="nurse-avatar">{{ getIniciales(enf.nombre_completo) }}</div>
-                  <div>
-                    <span class="nurse-name">{{ enf.nombre_completo }}</span>
-                    <span class="nurse-sub">{{ enf.id_interno || ('ID: ' + enf.id) }}</span>
+            <div class="individual-gauges-row">
+              <!-- Gauge Cobertura del Padrón -->
+              <div class="gauge-box">
+                <div class="donut-container-lg">
+                  <svg viewBox="0 0 36 36" class="donut-svg">
+                    <circle class="donut-ring" cx="18" cy="18" r="15.9155" fill="transparent" stroke="#F1F5F9" stroke-width="3.4"></circle>
+                    <circle class="donut-segment" cx="18" cy="18" r="15.9155" fill="transparent"
+                      [attr.stroke]="enf.progresoPct >= 65 ? '#10B981' : (enf.progresoPct >= 45 ? '#F59E0B' : '#E11D48')"
+                      stroke-width="3.4"
+                      stroke-linecap="round"
+                      [attr.stroke-dasharray]="enf.progresoPct + ' ' + (100 - enf.progresoPct)"
+                      stroke-dashoffset="25"></circle>
+                  </svg>
+                  <div class="donut-center">
+                    <strong>{{ enf.progresoPct }}%</strong>
+                    <span>Padrón</span>
                   </div>
                 </div>
-              </td>
-              <td>
-                <span class="badge-pill zone">
-                  <i class="fas fa-location-dot"></i> {{ enf.zona }}
-                </span>
-              </td>
-              <td>
-                <span class="badge-pill zs">ZS {{ enf.zs }}</span>
-              </td>
-              <td class="text-center">
-                <span class="font-bold text-main">{{ enf.visitasHoy }}</span>
-              </td>
-              <td class="text-center text-muted font-bold">{{ enf.metaDiaria }}</td>
-              <td class="text-center">
-                <div class="cumplimiento-badge-wrap">
-                  <span class="badge-status" [class.badge-success]="enf.visitasHoy >= enf.metaDiaria" [class.badge-warning]="enf.visitasHoy < enf.metaDiaria">
-                    {{ (enf.visitasHoy / enf.metaDiaria * 100) | number:'1.0-0' }}%
+                <div class="gauge-caption">
+                  <strong>{{ enf.visitados | number }}</strong> de {{ enf.totalPacientes | number }} visitados
+                </div>
+              </div>
+
+              <!-- Gauge Meta Diaria Hoy -->
+              <div class="gauge-box">
+                <div class="donut-container-lg">
+                  <svg viewBox="0 0 36 36" class="donut-svg">
+                    <circle class="donut-ring" cx="18" cy="18" r="15.9155" fill="transparent" stroke="#F1F5F9" stroke-width="3.4"></circle>
+                    <circle class="donut-segment" cx="18" cy="18" r="15.9155" fill="transparent"
+                      [attr.stroke]="enf.visitasHoy >= enf.metaDiaria ? '#059669' : '#691C32'"
+                      stroke-width="3.4"
+                      stroke-linecap="round"
+                      [attr.stroke-dasharray]="porcentajeCumplimientoHoy + ' ' + (100 - porcentajeCumplimientoHoy)"
+                      stroke-dashoffset="25"></circle>
+                  </svg>
+                  <div class="donut-center">
+                    <strong>{{ enf.visitasHoy }}/{{ enf.metaDiaria }}</strong>
+                    <span>Hoy</span>
+                  </div>
+                </div>
+                <div class="gauge-caption">
+                  <span class="status-pill-mini" [class.ok]="enf.visitasHoy >= enf.metaDiaria" [class.mid]="enf.visitasHoy < enf.metaDiaria">
+                    {{ enf.visitasHoy >= enf.metaDiaria ? 'Meta Diaria Cumplida' : 'Jornada en Curso (' + porcentajeCumplimientoHoy + '%)' }}
                   </span>
-                  <div class="micro-track">
-                    <div class="micro-fill" [style.width.%]="Math.min(100, (enf.visitasHoy / enf.metaDiaria * 100))" [class.fill-success]="enf.visitasHoy >= enf.metaDiaria"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Derecha: Desglose de Estatus del Padrón Individual -->
+          <div class="deck-card">
+            <div class="deck-card-head">
+              <div>
+                <h3><i class="fas fa-chart-pie"></i> Radiografía del Padrón Asignado</h3>
+                <p>Distribución exacta de los {{ enf.totalPacientes | number }} beneficiarios</p>
+              </div>
+            </div>
+
+            <!-- Barra apilada horizontal -->
+            <div class="stacked-bar-track">
+              <div *ngFor="let seg of segmentosDistribucion"
+                class="stacked-segment"
+                [style.width.%]="seg.pct"
+                [style.background]="seg.color"
+                [title]="seg.label + ': ' + seg.count + ' (' + seg.pct + '%)'">
+              </div>
+            </div>
+
+            <div class="status-breakdown-list">
+              <div class="breakdown-row" *ngFor="let seg of segmentosDistribucion">
+                <div class="br-left">
+                  <span class="br-dot" [style.background]="seg.color"></span>
+                  <span class="br-label">{{ seg.label }}</span>
+                </div>
+                <div class="br-bar-wrap">
+                  <div class="br-bar-fill" [style.width.%]="seg.pct" [style.background]="seg.color"></div>
+                </div>
+                <div class="br-right">
+                  <strong>{{ seg.count | number }}</strong>
+                  <span>{{ seg.pct }}%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- MODO B: PANORAMA GLOBAL DISTRITAL                     -->
+      <!-- ===================================================== -->
+      <ng-container *ngIf="!enfermeraDetalle">
+
+        <!-- 1. TARJETAS KPI EJECUTIVAS (4 COLUMNAS) -->
+        <section class="kpi-grid">
+
+          <!-- KPI 1: Productividad Hoy -->
+          <div class="kpi-card theme-emerald" (click)="setFiltroEstado('cumplida')">
+            <div class="kpi-top">
+              <div>
+                <span class="kpi-label">Productividad Hoy</span>
+                <div class="kpi-value">
+                  {{ visitasHoyValor | number }}
+                  <small>/ {{ metaDiariaValor | number }} meta</small>
+                </div>
+              </div>
+              <div class="kpi-icon emerald">
+                <i class="fas fa-calendar-check"></i>
+              </div>
+            </div>
+            <div class="kpi-progress-bar">
+              <div class="kpi-progress-fill emerald" [style.width.%]="porcentajeCumplimientoHoy"></div>
+            </div>
+            <div class="kpi-footer">
+              <span class="kpi-badge ok">{{ porcentajeCumplimientoHoy }}% meta diaria</span>
+              <span class="kpi-sub-link">{{ totalCumplidas }} cumplieron hoy</span>
+            </div>
+          </div>
+
+          <!-- KPI 2: Cobertura del Padrón -->
+          <div class="kpi-card theme-burgundy" (click)="setFiltroEstado('todos')">
+            <div class="kpi-top">
+              <div>
+                <span class="kpi-label">Cobertura del Padrón</span>
+                <div class="kpi-value">
+                  {{ totalVisitadosValor | number }}
+                  <small>/ {{ totalPacientesValor | number }}</small>
+                </div>
+              </div>
+              <div class="kpi-icon burgundy">
+                <i class="fas fa-users-viewfinder"></i>
+              </div>
+            </div>
+            <div class="kpi-progress-bar">
+              <div class="kpi-progress-fill burgundy" [style.width.%]="porcentajeAvanceActual"></div>
+            </div>
+            <div class="kpi-footer">
+              <span class="kpi-badge burgundy">{{ porcentajeAvanceActual }}% visitado</span>
+              <span class="kpi-sub-link">Prom. equipo: {{ promedioEquipoPct }}%</span>
+            </div>
+          </div>
+
+          <!-- KPI 3: Pendientes en Territorio -->
+          <div class="kpi-card theme-amber" (click)="setFiltroEstado('bajos')">
+            <div class="kpi-top">
+              <div>
+                <span class="kpi-label">Pendientes en Campo</span>
+                <div class="kpi-value">
+                  {{ totalPendientesValor | number }}
+                  <small>pacientes</small>
+                </div>
+              </div>
+              <div class="kpi-icon amber">
+                <i class="fas fa-route"></i>
+              </div>
+            </div>
+            <div class="kpi-footer spaced-top">
+              <span class="kpi-badge amber"><i class="fas fa-arrow-trend-down"></i> {{ totalBajoRendimiento }} con avance &lt;50%</span>
+              <span class="kpi-sub-link">Filtrar rezago →</span>
+            </div>
+          </div>
+
+          <!-- KPI 4: Incidencias, Rechazos y Cambios -->
+          <div class="kpi-card theme-rose" (click)="verIncidenciasDeEnfermera()">
+            <div class="kpi-top">
+              <div>
+                <span class="kpi-label">Novedades Operativas</span>
+                <div class="kpi-value">
+                  {{ totalNovedadesValor | number }}
+                  <small>eventos</small>
+                </div>
+              </div>
+              <div class="kpi-icon rose">
+                <i class="fas fa-triangle-exclamation"></i>
+              </div>
+            </div>
+            <div class="kpi-mini-tags">
+              <span class="mini-tag rose">{{ totalIncidenciasValor | number }} No Loc.</span>
+              <span class="mini-tag purple">{{ totalRechazosValor | number }} Rech.</span>
+              <span class="mini-tag sky">{{ totalCambiosValor | number }} Camb.</span>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- 2. PANEL ANALÍTICO INTERACTIVO (2 COLUMNAS EQUILIBRADAS) -->
+        <section class="analytics-deck">
+
+          <!-- COLUMNA IZQUIERDA: CENTRO DE RANKING & FOCOS DE ATENCIÓN -->
+          <div class="deck-card">
+            <div class="deck-card-head with-tabs">
+              <div>
+                <h3><i class="fas fa-ranking-star"></i> Radar de Desempeño</h3>
+                <p>Compara líderes de cobertura, focos de rezago y avance por ZS</p>
+              </div>
+              <div class="mini-tab-switch">
+                <button type="button" [class.active]="panelAnaliticoTab === 'top'" (click)="panelAnaliticoTab = 'top'">
+                  <i class="fas fa-trophy"></i> Top 5
+                </button>
+                <button type="button" [class.active]="panelAnaliticoTab === 'bajos'" (click)="panelAnaliticoTab = 'bajos'">
+                  <i class="fas fa-triangle-exclamation"></i> Atención
+                </button>
+                <button type="button" [class.active]="panelAnaliticoTab === 'zonas'" (click)="panelAnaliticoTab = 'zonas'">
+                  <i class="fas fa-layer-group"></i> Por ZS
+                </button>
+              </div>
+            </div>
+
+            <!-- TAB 1: TOP 5 DESTACADAS -->
+            <div class="radar-list" *ngIf="panelAnaliticoTab === 'top'">
+              <div class="radar-item" *ngFor="let enf of enfermerasTop5; let idx = index" (click)="seleccionarEnfermera(enf.id)">
+                <div class="radar-rank" [ngClass]="'medal-' + (idx + 1)">
+                  {{ idx + 1 }}
+                </div>
+                <div class="radar-info">
+                  <div class="radar-name-row">
+                    <span class="radar-name">{{ enf.nombre_completo }}</span>
+                    <span class="radar-pct ok">{{ enf.progresoPct }}%</span>
+                  </div>
+                  <div class="radar-sub-row">
+                    <span><i class="fas fa-location-dot"></i> {{ enf.zona }} (ZS {{ enf.zs }})</span>
+                    <span>{{ enf.visitados | number }}/{{ enf.totalPacientes | number }} • Hoy: <strong>{{ enf.visitasHoy }}</strong></span>
+                  </div>
+                  <div class="radar-bar-track">
+                    <div class="radar-bar-fill ok" [style.width.%]="enf.progresoPct"></div>
                   </div>
                 </div>
-              </td>
-              <td class="text-center font-bold">{{ enf.totalPacientes | number }}</td>
-              <td class="text-center text-success font-bold">{{ enf.visitados | number }}</td>
-              <td class="text-center text-warning font-bold">{{ enf.pendientes | number }}</td>
-              <td class="text-center">
-                <span class="incidencias-pill" [class.has-incidents]="enf.incidencias > 0" (click)="verIncidenciasDeEnfermera(enf.id)" title="Ver incidencias de esta enfermera">
-                  {{ enf.incidencias }}
-                </span>
-              </td>
-              <td class="text-center">
-                <span class="status-chip" [class.status-cumplida]="enf.visitasHoy >= enf.metaDiaria" [class.status-en-ruta]="enf.visitasHoy < enf.metaDiaria">
-                  <i class="fas" [class.fa-check]="enf.visitasHoy >= enf.metaDiaria" [class.fa-clock]="enf.visitasHoy < enf.metaDiaria"></i>
-                  {{ enf.visitasHoy >= enf.metaDiaria ? 'CUMPLIDA' : 'EN RUTA' }}
-                </span>
-              </td>
-              <td class="text-right">
-                <div class="action-buttons">
-                  <button class="btn-action whatsapp" (click)="contactarEnfermera(enf)" title="Contactar vía WhatsApp / Teléfono">
+              </div>
+            </div>
+
+            <!-- TAB 2: ATENCIÓN PRIORITARIA (MENOR AVANCE) -->
+            <div class="radar-list" *ngIf="panelAnaliticoTab === 'bajos'">
+              <div class="radar-item priority" *ngFor="let enf of enfermerasBajoRendimiento" (click)="seleccionarEnfermera(enf.id)">
+                <div class="radar-avatar-low">{{ getIniciales(enf.nombre_completo) }}</div>
+                <div class="radar-info">
+                  <div class="radar-name-row">
+                    <span class="radar-name">{{ enf.nombre_completo }}</span>
+                    <span class="radar-pct low">{{ enf.progresoPct }}%</span>
+                  </div>
+                  <div class="radar-sub-row">
+                    <span><i class="fas fa-location-dot"></i> {{ enf.zona }} (ZS {{ enf.zs }})</span>
+                    <span>{{ enf.visitados | number }}/{{ enf.totalPacientes | number }} visitados</span>
+                  </div>
+                  <div class="radar-bar-track">
+                    <div class="radar-bar-fill low" [style.width.%]="enf.progresoPct"></div>
+                  </div>
+                </div>
+                <div class="radar-quick-actions" (click)="$event.stopPropagation()">
+                  <button type="button" class="btn-mini-circle wa" (click)="contactarEnfermera(enf, $event)" title="Contactar por WhatsApp o llamada">
                     <i class="fab fa-whatsapp"></i>
                   </button>
-                  <button class="btn-action patients" (click)="verPacientesDeEnfermera(enf.id)" title="Ver Padrón de Pacientes">
-                    <i class="fas fa-hospital-user"></i>
-                  </button>
-                  <button class="btn-action details" (click)="idEnfermeraSeleccionada = enf.id; onEnfermeraChange()" title="Ficha de Rendimiento">
-                    <i class="fas fa-eye"></i>
+                  <button type="button" class="btn-mini-circle audit" (click)="seleccionarEnfermera(enf.id)" title="Auditar enfermera">
+                    <i class="fas fa-chevron-right"></i>
                   </button>
                 </div>
-              </td>
-            </tr>
+              </div>
+            </div>
 
-            <!-- CASO SIN RESULTADOS -->
-            <tr *ngIf="enfermerasFiltradas.length === 0">
-              <td colspan="12" class="empty-state-cell">
-                <div class="empty-state">
-                  <i class="fas fa-user-slash"></i>
-                  <h4>No se encontraron enfermeras</h4>
-                  <p>No hay registros que coincidan con "{{ busqueda }}" en el filtro activo.</p>
-                  <button class="btn-reset" (click)="limpiarFiltros()">
-                    <i class="fas fa-rotate-left"></i> Restablecer filtros
-                  </button>
+            <!-- TAB 3: RESUMEN POR ZONA DE SUPERVISIÓN (ZS) -->
+            <div class="radar-list" *ngIf="panelAnaliticoTab === 'zonas'">
+              <div class="radar-item zs-item" *ngFor="let z of resumenPorZS" (click)="filtrarPorZS(z.zs)">
+                <div class="zs-badge-box">ZS {{ z.zs }}</div>
+                <div class="radar-info">
+                  <div class="radar-name-row">
+                    <span class="radar-name">Zona de Supervisión {{ z.zs }} <small>({{ z.totalEnfermeras }} enf.)</small></span>
+                    <span class="radar-pct" [ngClass]="getNivelColor(z.progresoPct)">{{ z.progresoPct }}%</span>
+                  </div>
+                  <div class="radar-sub-row">
+                    <span>{{ z.totalVisitados | number }} / {{ z.totalPacientes | number }} pacientes</span>
+                    <span>Hoy: <strong>{{ z.visitasHoy }}</strong> / {{ z.metaDiaria }}</span>
+                  </div>
+                  <div class="radar-bar-track">
+                    <div class="radar-bar-fill" [ngClass]="getNivelColor(z.progresoPct)" [style.width.%]="z.progresoPct"></div>
+                  </div>
                 </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+              </div>
+            </div>
+          </div>
 
-      <!-- ⭐ BARRA DE PAGINACIÓN (IDÉNTICA A PACIENTES) -->
-      <div class="pagination-bar" *ngIf="enfermerasFiltradas.length > 0">
-        <div class="pagination-info">
-          <span>
-            Mostrando <strong>{{ (paginaActual - 1) * pageSize + 1 }}</strong> -
-            <strong>{{ Math.min(paginaActual * pageSize, enfermerasFiltradas.length) }}</strong>
-            de <strong>{{ enfermerasFiltradas.length }}</strong> enfermeras
-          </span>
+          <!-- COLUMNA DERECHA: RADIOGRAFÍA VISUAL DEL PADRÓN DISTRITAL -->
+          <div class="deck-card">
+            <div class="deck-card-head">
+              <div>
+                <h3><i class="fas fa-chart-pie"></i> Radiografía del Padrón Distrital</h3>
+                <p>Composición real de los {{ totalPacientesValor | number }} beneficiarios del distrito</p>
+              </div>
+              <span class="chip-live-total">{{ enfermeras.length }} Enfermeras</span>
+            </div>
+
+            <div class="donut-layout">
+              <!-- Gráfico Donut Multi-Segmento SVG -->
+              <div class="donut-visual-col">
+                <div class="donut-container-xl">
+                  <svg viewBox="0 0 36 36" class="donut-svg multi">
+                    <circle cx="18" cy="18" r="15.9155" fill="transparent" stroke="#F1F5F9" stroke-width="3.6"></circle>
+                    <circle *ngFor="let seg of segmentosDistribucion"
+                      cx="18" cy="18" r="15.9155"
+                      fill="transparent"
+                      [attr.stroke]="seg.color"
+                      stroke-width="3.6"
+                      [attr.stroke-dasharray]="seg.dashArray"
+                      [attr.stroke-dashoffset]="seg.dashOffset + 25">
+                    </circle>
+                  </svg>
+                  <div class="donut-center">
+                    <strong>{{ porcentajeAvanceActual }}%</strong>
+                    <span>Cobertura</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Leyenda Detallada 2x3 -->
+              <div class="donut-legend-grid">
+                <div class="legend-tile" *ngFor="let seg of segmentosDistribucion" [style.borderLeftColor]="seg.color">
+                  <div class="lt-head">
+                    <span class="lt-dot" [style.background]="seg.color"></span>
+                    <span class="lt-label">{{ seg.label }}</span>
+                  </div>
+                  <div class="lt-nums">
+                    <strong>{{ seg.count | number }}</strong>
+                    <span [style.color]="seg.textDark" [style.background]="seg.bgSoft">{{ seg.pct }}%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Barra apilada resumen inferior -->
+            <div class="stacked-bar-track compact">
+              <div *ngFor="let seg of segmentosDistribucion"
+                class="stacked-segment"
+                [style.width.%]="seg.pct"
+                [style.background]="seg.color"
+                [title]="seg.label + ': ' + seg.count + ' (' + seg.pct + '%)'">
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+      </ng-container>
+
+      <!-- ===================================================== -->
+      <!-- 3. ESPACIO DE AUDITORÍA DEL EQUIPO (TABLA / TARJETAS) -->
+      <!-- ===================================================== -->
+      <section class="workspace-card">
+
+        <!-- BARRA SUPERIOR DE COMANDO & FILTROS -->
+        <div class="workspace-toolbar">
+
+          <!-- Fila 1: Tabs Segmentados + Selector Buscable de Enfermera -->
+          <div class="toolbar-row-top">
+            <div class="segmented-tabs">
+              <button type="button" class="seg-tab" [class.active]="filtroEstado === 'todos' && !enfermeraDetalle" (click)="setFiltroEstado('todos')">
+                <span>Todas</span>
+                <span class="seg-count">{{ enfermeras.length }}</span>
+              </button>
+              <button type="button" class="seg-tab tab-ok" [class.active]="filtroEstado === 'cumplida'" (click)="setFiltroEstado('cumplida')">
+                <span class="dot ok"></span>
+                <span>Meta Cumplida</span>
+                <span class="seg-count">{{ totalCumplidas }}</span>
+              </button>
+              <button type="button" class="seg-tab tab-mid" [class.active]="filtroEstado === 'progreso'" (click)="setFiltroEstado('progreso')">
+                <span class="dot mid"></span>
+                <span>En Progreso</span>
+                <span class="seg-count">{{ totalEnProgreso }}</span>
+              </button>
+              <button type="button" class="seg-tab tab-low" [class.active]="filtroEstado === 'bajos'" (click)="setFiltroEstado('bajos')">
+                <span class="dot low"></span>
+                <span>Menor Avance</span>
+                <span class="seg-count">{{ totalBajoRendimiento }}</span>
+              </button>
+              <button type="button" class="seg-tab tab-inc" [class.active]="filtroEstado === 'incidencias'" (click)="setFiltroEstado('incidencias')">
+                <i class="fas fa-triangle-exclamation"></i>
+                <span>Incidencias</span>
+                <span class="seg-count">{{ totalConIncidencias }}</span>
+              </button>
+            </div>
+
+            <!-- Selector Buscable de Enfermera para Auditoría Directa -->
+            <div class="nurse-picker-container">
+              <button type="button" class="nurse-picker-trigger" (click)="togglePicker()">
+                <i class="fas fa-user-nurse"></i>
+                <span class="picker-text">
+                  {{ enfermeraDetalle ? enfermeraDetalle.nombre_completo : 'Auditar enfermera específica...' }}
+                </span>
+                <i class="fas fa-chevron-down picker-arrow" [class.rotated]="pickerAbierto"></i>
+              </button>
+
+              <div class="nurse-picker-dropdown" *ngIf="pickerAbierto">
+                <div class="picker-search-wrap">
+                  <i class="fas fa-search"></i>
+                  <input type="text" [(ngModel)]="busquedaPicker" placeholder="Escribe nombre, zona o ZS..." autofocus />
+                </div>
+                <div class="picker-options-list">
+                  <button type="button" class="picker-option all-opt" [class.selected]="idEnfermeraSeleccionada === 'todas'" (click)="seleccionarEnfermera('todas')">
+                    <div class="po-avatar all"><i class="fas fa-users"></i></div>
+                    <div class="po-info">
+                      <strong>Todo el Equipo Distrital</strong>
+                      <span>Ver consolidado de {{ enfermeras.length }} enfermeras</span>
+                    </div>
+                  </button>
+                  <button type="button" class="picker-option"
+                    *ngFor="let enf of enfermerasPickerFiltradas"
+                    [class.selected]="idEnfermeraSeleccionada === enf.id"
+                    (click)="seleccionarEnfermera(enf.id)">
+                    <div class="po-avatar">{{ getIniciales(enf.nombre_completo) }}</div>
+                    <div class="po-info">
+                      <strong>{{ enf.nombre_completo }}</strong>
+                      <span>{{ enf.zona }} • ZS {{ enf.zs }} • {{ enf.totalPacientes }} pac.</span>
+                    </div>
+                    <span class="po-pct" [ngClass]="getNivelColor(enf.progresoPct)">{{ enf.progresoPct }}%</span>
+                  </button>
+                  <div class="picker-empty" *ngIf="enfermerasPickerFiltradas.length === 0">
+                    Sin coincidencias para "{{ busquedaPicker }}"
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fila 2: Buscador + Filtro ZS + Orden + Cambio de Vista -->
+          <div class="toolbar-row-bottom">
+            <div class="clean-search-box">
+              <i class="fas fa-search"></i>
+              <input type="text" [(ngModel)]="busqueda" (ngModelChange)="onBusquedaChange()"
+                placeholder="Buscar por nombre de enfermera, zona, teléfono o ID..." />
+              <button *ngIf="busqueda" type="button" class="btn-clear" (click)="busqueda = ''; onBusquedaChange()" title="Limpiar">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+
+            <div class="toolbar-selects">
+              <div class="select-pill-wrap">
+                <i class="fas fa-shield-halved"></i>
+                <select [(ngModel)]="filtroZs" (change)="paginaActual = 1" class="clean-select">
+                  <option value="todas">Todas las ZS</option>
+                  <option *ngFor="let zs of listaZSDisponibles" [value]="zs">Zona ZS {{ zs }}</option>
+                </select>
+              </div>
+
+              <div class="select-pill-wrap">
+                <i class="fas fa-arrow-down-wide-short"></i>
+                <select [(ngModel)]="ordenCampo" (change)="paginaActual = 1" class="clean-select">
+                  <option value="progreso">Orden: % Avance Padrón</option>
+                  <option value="visitasHoy">Orden: Visitas Hoy</option>
+                  <option value="cumplimiento">Orden: % Meta Diaria</option>
+                  <option value="padron">Orden: Tamaño Padrón</option>
+                  <option value="incidencias">Orden: Incidencias</option>
+                  <option value="nombre">Orden: Nombre (A-Z)</option>
+                </select>
+              </div>
+
+              <button type="button" class="btn-sort-dir" (click)="ordenAsc = !ordenAsc" [title]="ordenAsc ? 'Orden Ascendente' : 'Orden Descendente'">
+                <i class="fas" [class.fa-arrow-up-short-wide]="ordenAsc" [class.fa-arrow-down-wide-short]="!ordenAsc"></i>
+              </button>
+
+              <div class="view-switch">
+                <button type="button" [class.active]="vistaModo === 'tabla'" (click)="vistaModo = 'tabla'" title="Vista de Tabla Ejecutiva">
+                  <i class="fas fa-list-ul"></i>
+                  <span>Tabla</span>
+                </button>
+                <button type="button" [class.active]="vistaModo === 'tarjetas'" (click)="vistaModo = 'tarjetas'" title="Vista de Tarjetas de Desempeño">
+                  <i class="fas fa-grip"></i>
+                  <span>Tarjetas</span>
+                </button>
+              </div>
+
+              <button type="button" class="btn-clear-filters" *ngIf="busqueda || filtroZs !== 'todas' || filtroEstado !== 'todos' || enfermeraDetalle" (click)="limpiarFiltros()" title="Limpiar todos los filtros">
+                <i class="fas fa-rotate-left"></i>
+              </button>
+            </div>
+          </div>
+
         </div>
 
-        <div class="pagination-controls">
-          <button class="btn-page" (click)="cambiarPagina(1)" [disabled]="paginaActual === 1" title="Primera página">
-            <i class="fas fa-angles-left"></i>
-          </button>
-          <button class="btn-page" (click)="cambiarPagina(paginaActual - 1)" [disabled]="paginaActual === 1" title="Página anterior">
-            <i class="fas fa-chevron-left"></i> Anterior
-          </button>
+        <!-- ================================================= -->
+        <!-- VISTA 1: TABLA EJECUTIVA DE RENDIMIENTO           -->
+        <!-- ================================================= -->
+        <div class="table-responsive" *ngIf="vistaModo === 'tabla'">
+          <table class="exec-table">
+            <thead>
+              <tr>
+                <th (click)="cambiarOrden('nombre')" class="sortable">
+                  Enfermera y Zona <i class="fas fa-sort" [class.active-sort]="ordenCampo === 'nombre'"></i>
+                </th>
+                <th (click)="cambiarOrden('progreso')" class="sortable">
+                  Cobertura del Padrón <i class="fas fa-sort" [class.active-sort]="ordenCampo === 'progreso'"></i>
+                </th>
+                <th (click)="cambiarOrden('visitasHoy')" class="sortable text-center">
+                  Actividad Hoy <i class="fas fa-sort" [class.active-sort]="ordenCampo === 'visitasHoy'"></i>
+                </th>
+                <th class="text-center">Pendientes</th>
+                <th (click)="cambiarOrden('incidencias')" class="sortable text-center">
+                  Novedades <i class="fas fa-sort" [class.active-sort]="ordenCampo === 'incidencias'"></i>
+                </th>
+                <th class="text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let enf of enfermerasPaginadas"
+                class="exec-row"
+                [ngClass]="'row-' + getNivelColor(enf.progresoPct)"
+                [class.row-selected]="enfermeraDetalle?.id === enf.id"
+                (click)="seleccionarEnfermera(enf.id)">
 
-          <div class="page-numbers">
-            <button
-              *ngFor="let p of paginasArray"
-              class="btn-num"
-              [class.active]="p === paginaActual"
-              (click)="cambiarPagina(p)"
-            >
-              {{ p }}
+                <!-- 1. Enfermera & Zona -->
+                <td>
+                  <div class="nurse-identity-cell">
+                    <div class="n-avatar" [ngClass]="getNivelColor(enf.progresoPct)">
+                      {{ getIniciales(enf.nombre_completo) }}
+                    </div>
+                    <div class="n-details">
+                      <span class="n-name">{{ enf.nombre_completo }}</span>
+                      <div class="n-sub-chips">
+                        <span class="chip-zone-sm"><i class="fas fa-location-dot"></i> {{ enf.zona }}</span>
+                        <span class="chip-zs-sm">ZS {{ enf.zs }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+
+                <!-- 2. Cobertura del Padrón -->
+                <td class="col-coverage">
+                  <div class="coverage-cell">
+                    <div class="cov-top">
+                      <span class="cov-nums"><strong>{{ enf.visitados | number }}</strong> / {{ enf.totalPacientes | number }} pac.</span>
+                      <span class="cov-pct" [ngClass]="getNivelColor(enf.progresoPct)">{{ enf.progresoPct }}%</span>
+                    </div>
+                    <div class="cov-bar-track">
+                      <div class="cov-bar-fill" [ngClass]="getNivelColor(enf.progresoPct)" [style.width.%]="enf.progresoPct"></div>
+                    </div>
+                  </div>
+                </td>
+
+                <!-- 3. Actividad Hoy -->
+                <td class="text-center">
+                  <div class="today-cell">
+                    <span class="today-pill" [class.cumplida]="enf.visitasHoy >= enf.metaDiaria">
+                      <i class="fas" [class.fa-circle-check]="enf.visitasHoy >= enf.metaDiaria" [class.fa-clock]="enf.visitasHoy < enf.metaDiaria"></i>
+                      <strong>{{ enf.visitasHoy }}</strong> / {{ enf.metaDiaria }}
+                    </span>
+                    <span class="today-label">{{ enf.visitasHoy >= enf.metaDiaria ? 'Meta cumplida' : getPorcentajeBarra(enf.visitasHoy, enf.metaDiaria) + '% hoy' }}</span>
+                  </div>
+                </td>
+
+                <!-- 4. Pendientes -->
+                <td class="text-center">
+                  <span class="pend-pill">{{ enf.pendientes | number }}</span>
+                </td>
+
+                <!-- 5. Novedades (Incidencias / Rechazos / Cambios) -->
+                <td class="text-center" (click)="$event.stopPropagation()">
+                  <div class="novedades-cluster">
+                    <button type="button" class="nov-chip inc" [class.zero]="enf.incidencias === 0"
+                      (click)="verIncidenciasDeEnfermera(enf.id, $event)" title="Incidencias / No localizados">
+                      <i class="fas fa-triangle-exclamation"></i> {{ enf.incidencias }}
+                    </button>
+                    <span class="nov-chip rech" *ngIf="enf.rechazos > 0" title="Rechazos">
+                      {{ enf.rechazos }} R
+                    </span>
+                    <span class="nov-chip camb" *ngIf="enf.cambiosDomicilio > 0" title="Cambios de domicilio">
+                      {{ enf.cambiosDomicilio }} CD
+                    </span>
+                  </div>
+                </td>
+
+                <!-- 6. Acciones -->
+                <td class="text-right" (click)="$event.stopPropagation()">
+                  <div class="row-actions">
+                    <button type="button" class="btn-ico wa" (click)="contactarEnfermera(enf, $event)" title="Contactar por WhatsApp / Teléfono">
+                      <i class="fab fa-whatsapp"></i>
+                    </button>
+                    <button type="button" class="btn-ico patients" (click)="verPacientesDeEnfermera(enf.id, $event)" title="Ver Padrón de Pacientes">
+                      <i class="fas fa-hospital-user"></i>
+                    </button>
+                    <button type="button" class="btn-ico map" (click)="verEnMapaEnfermera(enf.id, $event)" title="Ver en Mapa Operativo">
+                      <i class="fas fa-map-location-dot"></i>
+                    </button>
+                    <button type="button" class="btn-audit-sm" (click)="seleccionarEnfermera(enf.id)" title="Abrir ficha de rendimiento">
+                      <span>Auditar</span>
+                      <i class="fas fa-chevron-right"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- ================================================= -->
+        <!-- VISTA 2: TARJETAS DE DESEMPEÑO (GRID MODERNO)     -->
+        <!-- ================================================= -->
+        <div class="perf-cards-grid" *ngIf="vistaModo === 'tarjetas' && enfermerasFiltradas.length > 0">
+          <div class="perf-card" *ngFor="let enf of enfermerasPaginadas"
+            [ngClass]="'level-' + getNivelColor(enf.progresoPct)"
+            (click)="seleccionarEnfermera(enf.id)">
+
+            <div class="pc-ribbon" [ngClass]="getNivelColor(enf.progresoPct)"></div>
+
+            <div class="pc-head">
+              <div class="pc-avatar" [ngClass]="getNivelColor(enf.progresoPct)">
+                {{ getIniciales(enf.nombre_completo) }}
+              </div>
+              <div class="pc-title-col">
+                <div class="pc-tags">
+                  <span class="chip-zone-sm"><i class="fas fa-location-dot"></i> {{ enf.zona }}</span>
+                  <span class="chip-zs-sm">ZS {{ enf.zs }}</span>
+                </div>
+                <h4 [title]="enf.nombre_completo">{{ enf.nombre_completo }}</h4>
+              </div>
+              <div class="pc-pct-badge" [ngClass]="getNivelColor(enf.progresoPct)">
+                {{ enf.progresoPct }}%
+              </div>
+            </div>
+
+            <div class="pc-progress-block">
+              <div class="pc-prog-labels">
+                <span>Cobertura: <strong>{{ enf.visitados | number }}</strong> de {{ enf.totalPacientes | number }}</span>
+                <span class="delta-mini" [class.up]="diferenciaVsPromedio(enf) >= 0">
+                  {{ diferenciaVsPromedio(enf) >= 0 ? '+' : '' }}{{ diferenciaVsPromedio(enf) }}% vs prom.
+                </span>
+              </div>
+              <div class="cov-bar-track">
+                <div class="cov-bar-fill" [ngClass]="getNivelColor(enf.progresoPct)" [style.width.%]="enf.progresoPct"></div>
+              </div>
+            </div>
+
+            <div class="pc-metrics-row">
+              <div class="pc-metric">
+                <span class="pm-val">{{ enf.visitasHoy }}/{{ enf.metaDiaria }}</span>
+                <span class="pm-lbl">Hoy</span>
+              </div>
+              <div class="pc-metric">
+                <span class="pm-val amber">{{ enf.pendientes | number }}</span>
+                <span class="pm-lbl">Pendientes</span>
+              </div>
+              <div class="pc-metric">
+                <span class="pm-val rose">{{ enf.incidencias | number }}</span>
+                <span class="pm-lbl">Incidencias</span>
+              </div>
+              <div class="pc-metric">
+                <span class="pm-val purple">{{ enf.rechazos | number }}</span>
+                <span class="pm-lbl">Rechazos</span>
+              </div>
+            </div>
+
+            <div class="pc-footer" (click)="$event.stopPropagation()">
+              <span class="today-pill" [class.cumplida]="enf.visitasHoy >= enf.metaDiaria">
+                <i class="fas" [class.fa-check]="enf.visitasHoy >= enf.metaDiaria" [class.fa-clock]="enf.visitasHoy < enf.metaDiaria"></i>
+                {{ enf.visitasHoy >= enf.metaDiaria ? 'Meta Cumplida' : 'En Ruta' }}
+              </span>
+              <div class="row-actions">
+                <button type="button" class="btn-ico wa" (click)="contactarEnfermera(enf, $event)" title="Contactar">
+                  <i class="fab fa-whatsapp"></i>
+                </button>
+                <button type="button" class="btn-ico patients" (click)="verPacientesDeEnfermera(enf.id, $event)" title="Ver Pacientes">
+                  <i class="fas fa-hospital-user"></i>
+                </button>
+                <button type="button" class="btn-audit-sm" (click)="seleccionarEnfermera(enf.id)">
+                  <span>Auditar</span>
+                  <i class="fas fa-chevron-right"></i>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ESTADO VACÍO -->
+        <div class="empty-state" *ngIf="enfermerasFiltradas.length === 0">
+          <div class="empty-icon-circle">
+            <i class="fas fa-user-nurse"></i>
+          </div>
+          <h4>No se encontraron enfermeras con estos filtros</h4>
+          <p>Intenta limpiar la búsqueda o seleccionar otra Zona de Supervisión.</p>
+          <button type="button" class="btn-reset" (click)="limpiarFiltros()">
+            <i class="fas fa-rotate-left"></i> Restablecer filtros
+          </button>
+        </div>
+
+        <!-- PAGINACIÓN INTELIGENTE -->
+        <div class="pagination-modern-bar" *ngIf="enfermerasFiltradas.length > 0">
+          <div class="pagination-info-badge">
+            <i class="fas fa-user-nurse"></i>
+            <span>
+              Mostrando <strong>{{ (paginaActual - 1) * pageSize + 1 }} – {{ Math.min(paginaActual * pageSize, enfermerasFiltradas.length) }}</strong>
+              de <strong>{{ enfermerasFiltradas.length }}</strong> enfermeras
+            </span>
+          </div>
+
+          <div class="pagination-nav-center" *ngIf="totalPaginas > 1">
+            <button type="button" class="btn-nav-arrow" (click)="cambiarPagina(1)" [disabled]="paginaActual === 1" title="Primera página">
+              <i class="fas fa-angles-left"></i>
+            </button>
+            <button type="button" class="btn-nav-arrow" (click)="cambiarPagina(paginaActual - 1)" [disabled]="paginaActual === 1" title="Anterior">
+              <i class="fas fa-chevron-left"></i>
+            </button>
+            <div class="pagination-pills-list">
+              <button *ngFor="let p of paginasVisibles" type="button" class="page-num-pill" [class.active]="p === paginaActual" (click)="cambiarPagina(p)">
+                {{ p }}
+              </button>
+            </div>
+            <button type="button" class="btn-nav-arrow" (click)="cambiarPagina(paginaActual + 1)" [disabled]="paginaActual === totalPaginas" title="Siguiente">
+              <i class="fas fa-chevron-right"></i>
+            </button>
+            <button type="button" class="btn-nav-arrow" (click)="cambiarPagina(totalPaginas)" [disabled]="paginaActual === totalPaginas" title="Última página">
+              <i class="fas fa-angles-right"></i>
             </button>
           </div>
 
-          <button class="btn-page" (click)="cambiarPagina(paginaActual + 1)" [disabled]="paginaActual === totalPaginas" title="Página siguiente">
-            Siguiente <i class="fas fa-chevron-right"></i>
-          </button>
-          <button class="btn-page" (click)="cambiarPagina(totalPaginas)" [disabled]="paginaActual === totalPaginas" title="Última página">
-            <i class="fas fa-angles-right"></i>
-          </button>
+          <div class="pagination-rows-selector">
+            <span>Mostrar:</span>
+            <select [ngModel]="pageSize" (ngModelChange)="cambiarPageSize($event)" class="select-rows-dropdown">
+              <option *ngFor="let opt of pageSizeOptions" [value]="opt">{{ opt }} por pág.</option>
+            </select>
+          </div>
         </div>
-      </div>
-    </div>
+
+      </section>
+
+    </ng-container>
 
   </main>
 </div>

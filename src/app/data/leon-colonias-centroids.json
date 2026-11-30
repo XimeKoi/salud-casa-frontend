@@ -1,0 +1,2142 @@
+{
+  "PRESIDENTES DE MEXICO": {
+    "lat": 21.141328,
+    "lng": -101.650367,
+    "count": 249
+  },
+  "BENITO JUAREZ": {
+    "lat": 21.141604,
+    "lng": -101.647765,
+    "count": 39
+  },
+  "BARRANCA DE VENADEROS": {
+    "lat": 21.115708,
+    "lng": -101.729891,
+    "count": 5
+  },
+  "A, FRACCIONAMIENTO PRESIDENTES DE MEXICO": {
+    "lat": 21.142111,
+    "lng": -101.649662,
+    "count": 15
+  },
+  "C, FRACCIONAMIENTO PRESIDENTES DE MEXICO": {
+    "lat": 21.142514,
+    "lng": -101.64932,
+    "count": 2
+  },
+  "SIN NOMBRE": {
+    "lat": 21.162954,
+    "lng": -101.67537,
+    "count": 32
+  },
+  "LINARES": {
+    "lat": 21.143192,
+    "lng": -101.656952,
+    "count": 82
+  },
+  "VILLA INSURGENTES": {
+    "lat": 21.14684,
+    "lng": -101.668514,
+    "count": 112
+  },
+  "PROVIDENCIA": {
+    "lat": 21.142112,
+    "lng": -101.657553,
+    "count": 35
+  },
+  "JARDINES DE PROVIDENCIA": {
+    "lat": 21.138741,
+    "lng": -101.658923,
+    "count": 8
+  },
+  "REAL PROVIDENCIA": {
+    "lat": 21.139317,
+    "lng": -101.655663,
+    "count": 14
+  },
+  "A, FRACC RESIDENCIAL TABACHINES": {
+    "lat": 21.1192,
+    "lng": -101.640577,
+    "count": 3
+  },
+  "RESIDENCIAL TABACHINES": {
+    "lat": 21.149215,
+    "lng": -101.663442,
+    "count": 103
+  },
+  "LEON 1": {
+    "lat": 21.143316,
+    "lng": -101.648243,
+    "count": 15
+  },
+  "FRACC RESIDENCIAL TABACHINES": {
+    "lat": 21.155141,
+    "lng": -101.662907,
+    "count": 161
+  },
+  "FRACCIONAMIENTO PRESIDENTES DE MEXICO": {
+    "lat": 21.134945,
+    "lng": -101.649155,
+    "count": 9
+  },
+  "GRANADA": {
+    "lat": 21.143316,
+    "lng": -101.699597,
+    "count": 258
+  },
+  "INDUSTRIAL": {
+    "lat": 21.132904,
+    "lng": -101.693813,
+    "count": 7
+  },
+  "A, FRACCIONAMIENTO UNION COMUNITARIA": {
+    "lat": 21.144333,
+    "lng": -101.646066,
+    "count": 2
+  },
+  "B, FRACC RESIDENCIAL TABACHINES": {
+    "lat": 21.171335,
+    "lng": -101.650185,
+    "count": 2
+  },
+  "AZTECA": {
+    "lat": 21.097906,
+    "lng": -101.651578,
+    "count": 4
+  },
+  "PRIV RINCONADA DE LAS FLORES": {
+    "lat": 21.119526,
+    "lng": -101.635163,
+    "count": 2
+  },
+  "UNION COMUNITARIA": {
+    "lat": 21.144723,
+    "lng": -101.645315,
+    "count": 10
+  },
+  "JARDINES DE LOS NARANJOS": {
+    "lat": 21.159399,
+    "lng": -101.632212,
+    "count": 96
+  },
+  "SANTA ROSA DE LIMA": {
+    "lat": 21.147107,
+    "lng": -101.650331,
+    "count": 101
+  },
+  "A, FRACCIONAMIENTO LINARES": {
+    "lat": 21.143895,
+    "lng": -101.657041,
+    "count": 2
+  },
+  "B, FRACCIONAMIENTO PRESIDENTES DE MEXICO": {
+    "lat": 21.141989,
+    "lng": -101.650224,
+    "count": 4
+  },
+  "EL GRANJENO": {
+    "lat": 21.087713,
+    "lng": -101.657629,
+    "count": 5
+  },
+  "LA PROVIDENCIA": {
+    "lat": 21.141445,
+    "lng": -101.654454,
+    "count": 6
+  },
+  "SAN ANTONIO": {
+    "lat": 21.137377,
+    "lng": -101.695069,
+    "count": 4
+  },
+  "UNIDAD DEPORTIVA": {
+    "lat": 21.147938,
+    "lng": -101.646995,
+    "count": 43
+  },
+  "AZUL MAGUEY": {
+    "lat": 21.083975,
+    "lng": -101.617957,
+    "count": 3
+  },
+  "LOMAS DE MEDINA": {
+    "lat": 21.164578,
+    "lng": -101.633262,
+    "count": 2
+  },
+  "HIDALGO": {
+    "lat": 21.143426,
+    "lng": -101.669602,
+    "count": 508
+  },
+  "AMPL LEON 1": {
+    "lat": 21.144263,
+    "lng": -101.642532,
+    "count": 2
+  },
+  "VILLAS DE SAN NICOLAS II": {
+    "lat": 21.121901,
+    "lng": -101.591449,
+    "count": 2
+  },
+  "PASEOS DEL MOLINO": {
+    "lat": 21.163628,
+    "lng": -101.676928,
+    "count": 4
+  },
+  "SAN JERONIMO": {
+    "lat": 21.149032,
+    "lng": -101.669827,
+    "count": 110
+  },
+  "DE MAYO": {
+    "lat": 21.06986,
+    "lng": -101.627047,
+    "count": 7
+  },
+  "RIVERA DE LA PRESA": {
+    "lat": 21.178374,
+    "lng": -101.673584,
+    "count": 17
+  },
+  "REAL DEL BOSQUE": {
+    "lat": 21.154962,
+    "lng": -101.671196,
+    "count": 56
+  },
+  "VALLE DE LEON": {
+    "lat": 21.155092,
+    "lng": -101.666798,
+    "count": 169
+  },
+  "SAN JERONIMO 2": {
+    "lat": 21.150422,
+    "lng": -101.674269,
+    "count": 44
+  },
+  "ZONA CENTRO": {
+    "lat": 21.122141,
+    "lng": -101.680894,
+    "count": 428
+  },
+  "PASEOS DEL BOSQUE": {
+    "lat": 21.154594,
+    "lng": -101.673775,
+    "count": 14
+  },
+  "REAL MEZQUITE": {
+    "lat": 21.161946,
+    "lng": -101.675627,
+    "count": 2
+  },
+  "INDUSTRIAL HIDALGO": {
+    "lat": 21.146103,
+    "lng": -101.67104,
+    "count": 12
+  },
+  "OBREGON": {
+    "lat": 21.132204,
+    "lng": -101.68409,
+    "count": 328
+  },
+  "ALAMEDAS DE ESPAÑA": {
+    "lat": 21.151673,
+    "lng": -101.663556,
+    "count": 19
+  },
+  "EL ROSARIO": {
+    "lat": 21.156347,
+    "lng": -101.683237,
+    "count": 15
+  },
+  "EL CONDADO PLUS": {
+    "lat": 21.162402,
+    "lng": -101.650326,
+    "count": 3
+  },
+  "LA CANTERA RESIDENCIAL": {
+    "lat": 21.154472,
+    "lng": -101.678236,
+    "count": 2
+  },
+  "SAN CRISTOBAL": {
+    "lat": 21.16324,
+    "lng": -101.674064,
+    "count": 3
+  },
+  "HACIENDAS DEL CARMEN I": {
+    "lat": 21.140129,
+    "lng": -101.658297,
+    "count": 4
+  },
+  "HIDALGO DEL VALLE": {
+    "lat": 21.144736,
+    "lng": -101.667269,
+    "count": 182
+  },
+  "VALLE DEL MORAL": {
+    "lat": 21.157775,
+    "lng": -101.674556,
+    "count": 4
+  },
+  "VILLA DE LEON": {
+    "lat": 21.127903,
+    "lng": -101.673884,
+    "count": 8
+  },
+  "VALLE HERMOSO 1 Y 2": {
+    "lat": 21.182754,
+    "lng": -101.67156,
+    "count": 11
+  },
+  "PUNTA DEL ESTE": {
+    "lat": 21.127793,
+    "lng": -101.608697,
+    "count": 2
+  },
+  "LA MEDALLA": {
+    "lat": 21.134845,
+    "lng": -101.684479,
+    "count": 2
+  },
+  "LOS PINOS": {
+    "lat": 21.088407,
+    "lng": -101.690692,
+    "count": 3
+  },
+  "PANORAMA": {
+    "lat": 21.14896,
+    "lng": -101.699614,
+    "count": 198
+  },
+  "VALLE HERMOSO 3, 4 Y 5": {
+    "lat": 21.182739,
+    "lng": -101.674055,
+    "count": 6
+  },
+  "LOMAS DE ECHEVESTE": {
+    "lat": 21.172073,
+    "lng": -101.656098,
+    "count": 183
+  },
+  "LA HERRADURA": {
+    "lat": 21.129138,
+    "lng": -101.648991,
+    "count": 3
+  },
+  "BOSQUES DE LA PRESA": {
+    "lat": 21.169215,
+    "lng": -101.683016,
+    "count": 11
+  },
+  "RESIDENCIAL CAMELINAS": {
+    "lat": 21.100264,
+    "lng": -101.631396,
+    "count": 3
+  },
+  "VALLE DEL SOL": {
+    "lat": 21.159486,
+    "lng": -101.667354,
+    "count": 81
+  },
+  "LAS TROJES": {
+    "lat": 21.137426,
+    "lng": -101.665794,
+    "count": 10
+  },
+  "REAL DELTA": {
+    "lat": 21.078668,
+    "lng": -101.630166,
+    "count": 3
+  },
+  "REAL DEL BOSQUE 2": {
+    "lat": 21.145372,
+    "lng": -101.65745,
+    "count": 5
+  },
+  "RESIDENCIAL DEL MORAL": {
+    "lat": 21.156608,
+    "lng": -101.683003,
+    "count": 21
+  },
+  "PUERTA DE LA ALBORADA": {
+    "lat": 21.122785,
+    "lng": -101.696633,
+    "count": 3
+  },
+  "LOS MURALES": {
+    "lat": 21.165503,
+    "lng": -101.646442,
+    "count": 9
+  },
+  "BOSQUES DEL CAMPESTRE": {
+    "lat": 21.156554,
+    "lng": -101.681208,
+    "count": 31
+  },
+  "LAGOS DEL CAMPESTRE": {
+    "lat": 21.163346,
+    "lng": -101.685441,
+    "count": 17
+  },
+  "LAS QUINTAS": {
+    "lat": 21.162927,
+    "lng": -101.687037,
+    "count": 10
+  },
+  "CHALETS LA CUMBRE": {
+    "lat": 21.140909,
+    "lng": -101.669279,
+    "count": 6
+  },
+  "DEL MORAL": {
+    "lat": 21.155594,
+    "lng": -101.686783,
+    "count": 20
+  },
+  "VALLE DEL CAMPESTRE": {
+    "lat": 21.153422,
+    "lng": -101.691168,
+    "count": 63
+  },
+  "JARDINES DE ECHEVESTE": {
+    "lat": 21.177281,
+    "lng": -101.670269,
+    "count": 117
+  },
+  "HACIENDA ECHEVESTE": {
+    "lat": 21.177037,
+    "lng": -101.666071,
+    "count": 432
+  },
+  "VILLAS DEL MORAL": {
+    "lat": 21.152872,
+    "lng": -101.688442,
+    "count": 14
+  },
+  "JARDINES DEL MORAL": {
+    "lat": 21.143575,
+    "lng": -101.686138,
+    "count": 301
+  },
+  "CAMPESTRE DE JEREZ": {
+    "lat": 21.127085,
+    "lng": -101.674349,
+    "count": 3
+  },
+  "RESIDENCIAL DEL MORAL 2": {
+    "lat": 21.160161,
+    "lng": -101.688688,
+    "count": 5
+  },
+  "MARFIL": {
+    "lat": 21.140872,
+    "lng": -101.663544,
+    "count": 6
+  },
+  "VILLAS DE LA JOYA": {
+    "lat": 21.14554,
+    "lng": -101.717819,
+    "count": 4
+  },
+  "ARBOLEDAS DE LOS LÓPEZ PRIMERA SECCIÓN": {
+    "lat": 21.131002,
+    "lng": -101.667877,
+    "count": 15
+  },
+  "LOS CEDROS": {
+    "lat": 21.147847,
+    "lng": -101.679628,
+    "count": 19
+  },
+  "VILLAS DEL CAMPESTRE": {
+    "lat": 21.157966,
+    "lng": -101.702218,
+    "count": 3
+  },
+  "RESIDENCIAL EL FARO": {
+    "lat": 21.128395,
+    "lng": -101.722876,
+    "count": 4
+  },
+  "FRACC MONTOLIVO": {
+    "lat": 21.17594,
+    "lng": -101.679603,
+    "count": 2
+  },
+  "CAMPESTRE EL RODEO (LOMAS DEL RODEO)": {
+    "lat": 21.158073,
+    "lng": -101.676286,
+    "count": 6
+  },
+  "LA CAMPIÑA DEL BOSQUE": {
+    "lat": 21.189023,
+    "lng": -101.744114,
+    "count": 3
+  },
+  "SAN MIGUEL": {
+    "lat": 21.1062,
+    "lng": -101.670709,
+    "count": 4
+  },
+  "BALCONES DEL CAMPESTRE": {
+    "lat": 21.174952,
+    "lng": -101.70716,
+    "count": 2
+  },
+  "NUEVO LEON": {
+    "lat": 21.181607,
+    "lng": -101.662346,
+    "count": 236
+  },
+  "LAGOS DE MEDINA": {
+    "lat": 21.164368,
+    "lng": -101.686297,
+    "count": 2
+  },
+  "ARBOLEDAS DEL REFUGIO": {
+    "lat": 21.093546,
+    "lng": -101.629311,
+    "count": 5
+  },
+  "VALLE DEL CARMEN": {
+    "lat": 21.138651,
+    "lng": -101.625717,
+    "count": 2
+  },
+  "UNION OBRERA": {
+    "lat": 21.152659,
+    "lng": -101.662992,
+    "count": 27
+  },
+  "BOSQUES DEL CARMEN": {
+    "lat": 21.116729,
+    "lng": -101.610529,
+    "count": 3
+  },
+  "BOSQUES DE LOS NARANJOS II SECC": {
+    "lat": 21.161949,
+    "lng": -101.629761,
+    "count": 14
+  },
+  "LOS ANGELES": {
+    "lat": 21.131905,
+    "lng": -101.642686,
+    "count": 11
+  },
+  "BRISAS DEL CAMPESTRE": {
+    "lat": 21.180962,
+    "lng": -101.766383,
+    "count": 2
+  },
+  "ABEDUL": {
+    "lat": 21.151595,
+    "lng": -101.655642,
+    "count": 2
+  },
+  "REAL CAMPESTRE": {
+    "lat": 21.166054,
+    "lng": -101.69054,
+    "count": 2
+  },
+  "LOMAS DEL GRAN JARDIN": {
+    "lat": 21.169493,
+    "lng": -101.712545,
+    "count": 4
+  },
+  "LA CARMONA": {
+    "lat": 21.128677,
+    "lng": -101.65922,
+    "count": 246
+  },
+  "DE MARZO": {
+    "lat": 21.16999,
+    "lng": -101.637981,
+    "count": 2
+  },
+  "CAÑADA DE ALFARO": {
+    "lat": 21.154229,
+    "lng": -101.631916,
+    "count": 2
+  },
+  "JARDINES DE JEREZ": {
+    "lat": 21.113475,
+    "lng": -101.653746,
+    "count": 12
+  },
+  "UNIDAD DEPORTIVA 2": {
+    "lat": 21.148196,
+    "lng": -101.643607,
+    "count": 251
+  },
+  "SANTA ROSA DE LIMA IVEG": {
+    "lat": 21.148304,
+    "lng": -101.649847,
+    "count": 7
+  },
+  "SAN BERNARDO": {
+    "lat": 21.134642,
+    "lng": -101.664608,
+    "count": 192
+  },
+  "ARBOLEDAS DE SEÑORA": {
+    "lat": 21.155906,
+    "lng": -101.654561,
+    "count": 79
+  },
+  "DE SAN MIGUEL": {
+    "lat": 21.109726,
+    "lng": -101.680811,
+    "count": 8
+  },
+  "DEL COECILLO": {
+    "lat": 21.12713,
+    "lng": -101.669788,
+    "count": 240
+  },
+  "SAN JOSE DEL CONSUELO 2": {
+    "lat": 21.155031,
+    "lng": -101.649594,
+    "count": 23
+  },
+  "VALLE DE SEÑORA": {
+    "lat": 21.158445,
+    "lng": -101.654709,
+    "count": 14
+  },
+  "ANAYA": {
+    "lat": 21.137024,
+    "lng": -101.669415,
+    "count": 51
+  },
+  "VALLE DE LAS TORRES": {
+    "lat": 21.154444,
+    "lng": -101.659428,
+    "count": 40
+  },
+  "CARMENA RESIDENCIAL": {
+    "lat": 21.154902,
+    "lng": -101.638551,
+    "count": 10
+  },
+  "EL CORTIJO": {
+    "lat": 21.127651,
+    "lng": -101.655381,
+    "count": 7
+  },
+  "SAN FELIPE DE JESUS": {
+    "lat": 21.130264,
+    "lng": -101.649232,
+    "count": 17
+  },
+  "VILLAS DE SAN JUAN": {
+    "lat": 21.09723,
+    "lng": -101.58301,
+    "count": 3
+  },
+  "EL RETIRO": {
+    "lat": 21.139131,
+    "lng": -101.672883,
+    "count": 366
+  },
+  "REVOLUCION": {
+    "lat": 21.146569,
+    "lng": -101.644953,
+    "count": 81
+  },
+  "VILLAS DE ECHEVESTE": {
+    "lat": 21.179021,
+    "lng": -101.662749,
+    "count": 36
+  },
+  "GRANJAS DE ECHEVESTE": {
+    "lat": 21.171037,
+    "lng": -101.657102,
+    "count": 15
+  },
+  "RINCONADA DE ECHEVESTE": {
+    "lat": 21.182882,
+    "lng": -101.669232,
+    "count": 5
+  },
+  "CANTERITAS DE ECHEVESTE": {
+    "lat": 21.182816,
+    "lng": -101.669837,
+    "count": 41
+  },
+  "ANGELES Y MEDINA": {
+    "lat": 21.151149,
+    "lng": -101.64565,
+    "count": 3
+  },
+  "LOMA BONITA": {
+    "lat": 21.110465,
+    "lng": -101.682356,
+    "count": 5
+  },
+  "ECHEVESTE 2000": {
+    "lat": 21.179794,
+    "lng": -101.670007,
+    "count": 26
+  },
+  "LA MOREÑA": {
+    "lat": 21.075551,
+    "lng": -101.64479,
+    "count": 4
+  },
+  "MICHOACAN": {
+    "lat": 21.133493,
+    "lng": -101.67498,
+    "count": 106
+  },
+  "LOCALIDAD JARDIN DE VERSALLES": {
+    "lat": 21.094284,
+    "lng": -101.70451,
+    "count": 2
+  },
+  "CIUDAD JARDINES DE LOS REYES": {
+    "lat": 21.133303,
+    "lng": -101.66357,
+    "count": 5
+  },
+  "LOCALIDAD EL DORADO": {
+    "lat": 21.170186,
+    "lng": -101.672405,
+    "count": 3
+  },
+  "FRUTAL DE LA HACIENDA I Y II SECC": {
+    "lat": 21.138426,
+    "lng": -101.739024,
+    "count": 2
+  },
+  "CUMBRES DE LA PRADERA": {
+    "lat": 21.145053,
+    "lng": -101.667487,
+    "count": 4
+  },
+  "CANTARRANAS": {
+    "lat": 21.188677,
+    "lng": -101.65678,
+    "count": 3
+  },
+  "VALLE DE SAN JOSE": {
+    "lat": 21.088058,
+    "lng": -101.632716,
+    "count": 5
+  },
+  "HEROES DE CHAPULTEPEC": {
+    "lat": 21.139584,
+    "lng": -101.677835,
+    "count": 6
+  },
+  "PRADO HERMOSO": {
+    "lat": 21.171094,
+    "lng": -101.661669,
+    "count": 3
+  },
+  "EL DURAZNAL": {
+    "lat": 21.137393,
+    "lng": -101.680193,
+    "count": 3
+  },
+  "SAN JAVIER": {
+    "lat": 21.188157,
+    "lng": -101.664733,
+    "count": 56
+  },
+  "LA INDIA": {
+    "lat": 21.192119,
+    "lng": -101.658284,
+    "count": 98
+  },
+  "LOMAS DE LA SELVA": {
+    "lat": 21.178134,
+    "lng": -101.632496,
+    "count": 2
+  },
+  "LAS PRESITAS DEL CONSUELO": {
+    "lat": 21.172119,
+    "lng": -101.63897,
+    "count": 3
+  },
+  "EJIDO NUEVO LEON": {
+    "lat": 21.182279,
+    "lng": -101.664521,
+    "count": 15
+  },
+  "FRACCIONAMIENTO NUEVO LEON": {
+    "lat": 21.151943,
+    "lng": -101.659562,
+    "count": 9
+  },
+  "EL TAJO (CARLOS MUÑOZ HORTA)": {
+    "lat": 21.188067,
+    "lng": -101.659673,
+    "count": 2
+  },
+  "A, FRACCIONAMIENTO NUEVO LEON": {
+    "lat": 21.187225,
+    "lng": -101.660524,
+    "count": 4
+  },
+  "BRISAS DEL LAGO": {
+    "lat": 21.169838,
+    "lng": -101.645823,
+    "count": 16
+  },
+  "PUNTA NOGAL": {
+    "lat": 21.165049,
+    "lng": -101.654831,
+    "count": 2
+  },
+  "FRACCIONAMIENTO SAN JAVIER": {
+    "lat": 21.190935,
+    "lng": -101.6631,
+    "count": 2
+  },
+  "VILLAS DE SAN JAVIER": {
+    "lat": 21.190013,
+    "lng": -101.66203,
+    "count": 6
+  },
+  "VILLA DE LAS TORRES": {
+    "lat": 21.151154,
+    "lng": -101.659109,
+    "count": 50
+  },
+  "B, FRACCIONAMIENTO NUEVO LEON": {
+    "lat": 21.187064,
+    "lng": -101.658623,
+    "count": 2
+  },
+  "SAN JORGE": {
+    "lat": 21.142067,
+    "lng": -101.692955,
+    "count": 2
+  },
+  "EL TECUAN": {
+    "lat": 21.118271,
+    "lng": -101.563796,
+    "count": 3
+  },
+  "LOS CASTILLOS": {
+    "lat": 21.184976,
+    "lng": -101.666799,
+    "count": 262
+  },
+  "VILLA MAGNA": {
+    "lat": 21.175895,
+    "lng": -101.660306,
+    "count": 114
+  },
+  "LINDAVISTA": {
+    "lat": 21.143492,
+    "lng": -101.702703,
+    "count": 109
+  },
+  "INFONAVIT LAS HILAMAS": {
+    "lat": 21.116055,
+    "lng": -101.695848,
+    "count": 4
+  },
+  "PILETAS I Y II": {
+    "lat": 21.13766,
+    "lng": -101.703034,
+    "count": 4
+  },
+  "LOMAS DE LA TRINIDAD": {
+    "lat": 21.140606,
+    "lng": -101.694444,
+    "count": 3
+  },
+  "UNIDAD INFONAVIT": {
+    "lat": 21.148058,
+    "lng": -101.691495,
+    "count": 4
+  },
+  "INFONAVIT LA PISCINA": {
+    "lat": 21.114505,
+    "lng": -101.707176,
+    "count": 4
+  },
+  "VISTA HERMOSA": {
+    "lat": 21.129387,
+    "lng": -101.710817,
+    "count": 4
+  },
+  "SOBERNA": {
+    "lat": 21.121526,
+    "lng": -101.622418,
+    "count": 4
+  },
+  "PARQUES DEL SUR 2A SECC": {
+    "lat": 21.081417,
+    "lng": -101.648824,
+    "count": 3
+  },
+  "LEON MODERNO": {
+    "lat": 21.122911,
+    "lng": -101.680923,
+    "count": 5
+  },
+  "URBIVILLA DEL ROBLE": {
+    "lat": 21.165756,
+    "lng": -101.761447,
+    "count": 4
+  },
+  "GRANJENO PLUS": {
+    "lat": 21.1502,
+    "lng": -101.667239,
+    "count": 2
+  },
+  "ARBIDE": {
+    "lat": 21.122372,
+    "lng": -101.695047,
+    "count": 4
+  },
+  "LOMAS DE GUADALUPE": {
+    "lat": 21.192921,
+    "lng": -101.653135,
+    "count": 5
+  },
+  "MIGUEL HIDALGO": {
+    "lat": 21.112401,
+    "lng": -101.655264,
+    "count": 6
+  },
+  "REAL PROVIDENCIA II": {
+    "lat": 21.136182,
+    "lng": -101.655536,
+    "count": 2
+  },
+  "SAN PEDRO DE LOS HERNANDEZ": {
+    "lat": 21.119732,
+    "lng": -101.635773,
+    "count": 4
+  },
+  "LUZ DE LA PRESA": {
+    "lat": 21.196853,
+    "lng": -101.670823,
+    "count": 8
+  },
+  "RIVERA DE LOS CASTILLOS": {
+    "lat": 21.20007,
+    "lng": -101.666646,
+    "count": 28
+  },
+  "LAS FUENTES": {
+    "lat": 21.120049,
+    "lng": -101.656687,
+    "count": 2
+  },
+  "SAN ISIDRO LABRADOR": {
+    "lat": 21.206996,
+    "lng": -101.672767,
+    "count": 20
+  },
+  "ANDRADE": {
+    "lat": 21.1147,
+    "lng": -101.6725,
+    "count": 3
+  },
+  "ARBOLEDAS DE LOS CASTILLOS": {
+    "lat": 21.176682,
+    "lng": -101.670227,
+    "count": 29
+  },
+  "BELLAVISTA": {
+    "lat": 21.121773,
+    "lng": -101.690969,
+    "count": 4
+  },
+  "ARBOLEDAS DE LA LUZ": {
+    "lat": 21.177188,
+    "lng": -101.651933,
+    "count": 38
+  },
+  "QUINTA LOS CASTILLOS": {
+    "lat": 21.192606,
+    "lng": -101.66783,
+    "count": 7
+  },
+  "VALLE DE LOS CASTILLOS": {
+    "lat": 21.187654,
+    "lng": -101.67073,
+    "count": 42
+  },
+  "VISTA HERO": {
+    "lat": 21.189026,
+    "lng": -101.684268,
+    "count": 10
+  },
+  "BALCONES DE LA PRESA II": {
+    "lat": 21.195579,
+    "lng": -101.673911,
+    "count": 35
+  },
+  "IBARRILLA": {
+    "lat": 21.186539,
+    "lng": -101.649596,
+    "count": 5
+  },
+  "REAL DEL CASTILLO": {
+    "lat": 21.205627,
+    "lng": -101.674804,
+    "count": 3
+  },
+  "CASTILLOS VIEJOS": {
+    "lat": 21.196836,
+    "lng": -101.671213,
+    "count": 19
+  },
+  "LA LOMITA": {
+    "lat": 21.098686,
+    "lng": -101.573869,
+    "count": 10
+  },
+  "MISION DE SAN JOSE": {
+    "lat": 21.158692,
+    "lng": -101.647783,
+    "count": 7
+  },
+  "LOS OLIVOS": {
+    "lat": 21.112414,
+    "lng": -101.699474,
+    "count": 2
+  },
+  "EL BOSQUE (COUNTRY CLUB GRAN JARDIN)": {
+    "lat": 21.183546,
+    "lng": -101.681524,
+    "count": 6
+  },
+  "PASO DEL RIO DE LOS CASTILLOS": {
+    "lat": 21.197615,
+    "lng": -101.666398,
+    "count": 13
+  },
+  "JARDINES DEL SOL": {
+    "lat": 21.1281,
+    "lng": -101.636904,
+    "count": 3
+  },
+  "LA FLORIDA": {
+    "lat": 21.147179,
+    "lng": -101.677505,
+    "count": 10
+  },
+  "SAN JOSE DEL CONSUELO": {
+    "lat": 21.156718,
+    "lng": -101.652426,
+    "count": 24
+  },
+  "ARRAYANES 1A SECC": {
+    "lat": 21.194617,
+    "lng": -101.670952,
+    "count": 7
+  },
+  "SANTA CECILIA": {
+    "lat": 21.185154,
+    "lng": -101.710904,
+    "count": 2
+  },
+  "SAN ISIDRO": {
+    "lat": 21.107434,
+    "lng": -101.687445,
+    "count": 12
+  },
+  "SAN JUAN DE DIOS": {
+    "lat": 21.118499,
+    "lng": -101.68107,
+    "count": 20
+  },
+  "BOSQUES DE LA PRADERA": {
+    "lat": 21.115066,
+    "lng": -101.664518,
+    "count": 6
+  },
+  "SAN ANGEL": {
+    "lat": 21.117512,
+    "lng": -101.629822,
+    "count": 4
+  },
+  "DEDE GUADALUPE": {
+    "lat": 21.113624,
+    "lng": -101.65094,
+    "count": 6
+  },
+  "CAJA POPULAR COECILLO": {
+    "lat": 21.162534,
+    "lng": -101.646059,
+    "count": 72
+  },
+  "LOCALIDAD SAN FRANCISCO DE DURAN": {
+    "lat": 21.083727,
+    "lng": -101.646387,
+    "count": 2
+  },
+  "CAÑADA DIAMANTE": {
+    "lat": 21.167957,
+    "lng": -101.734794,
+    "count": 6
+  },
+  "MODERNA": {
+    "lat": 21.134255,
+    "lng": -101.688555,
+    "count": 128
+  },
+  "LOCALIDAD BRISAS DEL CAMPESTRE": {
+    "lat": 21.173058,
+    "lng": -101.740064,
+    "count": 44
+  },
+  "LA BRISA": {
+    "lat": 21.13375,
+    "lng": -101.672804,
+    "count": 223
+  },
+  "PEÑITAS": {
+    "lat": 21.136207,
+    "lng": -101.677128,
+    "count": 10
+  },
+  "LOS ARRAYANES": {
+    "lat": 21.205164,
+    "lng": -101.672855,
+    "count": 8
+  },
+  "ALBARRADONES": {
+    "lat": 21.097597,
+    "lng": -101.605798,
+    "count": 5
+  },
+  "LOCALIDAD LOS RAMIREZ": {
+    "lat": 21.092114,
+    "lng": -101.704519,
+    "count": 2
+  },
+  "VALLE DE LOS NARANJOS": {
+    "lat": 21.157956,
+    "lng": -101.635433,
+    "count": 47
+  },
+  "SAN JUAN BOSCO": {
+    "lat": 21.135694,
+    "lng": -101.710821,
+    "count": 11
+  },
+  "GRANJAS CAMPESTRES": {
+    "lat": 21.102376,
+    "lng": -101.716654,
+    "count": 2
+  },
+  "SAN NICOLAS DEL PALOTE": {
+    "lat": 21.200516,
+    "lng": -101.677776,
+    "count": 7
+  },
+  "RANCHERIA LAGUNILLAS": {
+    "lat": 21.162978,
+    "lng": -101.722099,
+    "count": 13
+  },
+  "CANELAS": {
+    "lat": 21.165845,
+    "lng": -101.682561,
+    "count": 2
+  },
+  "CASA BLANCA": {
+    "lat": 21.150486,
+    "lng": -101.680414,
+    "count": 6
+  },
+  "CIUDAD SATELITE": {
+    "lat": 21.1165,
+    "lng": -101.720848,
+    "count": 2
+  },
+  "PASO RIO DE LOS CASTILLOS": {
+    "lat": 21.195993,
+    "lng": -101.665429,
+    "count": 6
+  },
+  "PIAMONTE": {
+    "lat": 21.127543,
+    "lng": -101.619186,
+    "count": 2
+  },
+  "EL PORVENIR": {
+    "lat": 21.114686,
+    "lng": -101.626998,
+    "count": 2
+  },
+  "U ESFUERZO POPULAR": {
+    "lat": 21.134653,
+    "lng": -101.643478,
+    "count": 2
+  },
+  "ALAMEDA DE LA PRESA": {
+    "lat": 21.193352,
+    "lng": -101.677037,
+    "count": 46
+  },
+  "EL PEDREGAL": {
+    "lat": 21.157083,
+    "lng": -101.645511,
+    "count": 2
+  },
+  "SANTA FE": {
+    "lat": 21.128577,
+    "lng": -101.675345,
+    "count": 2
+  },
+  "BOSQUES DE LOS NARANJOS I SECC": {
+    "lat": 21.160095,
+    "lng": -101.628802,
+    "count": 61
+  },
+  "PORTALES DE SAN SEBASTIAN": {
+    "lat": 21.101189,
+    "lng": -101.707317,
+    "count": 2
+  },
+  "LOMAS DE LA PRESA": {
+    "lat": 21.198546,
+    "lng": -101.678144,
+    "count": 2
+  },
+  "LOMAS DEL CAMPESTRE": {
+    "lat": 21.152033,
+    "lng": -101.697504,
+    "count": 193
+  },
+  "CUMBRES DEL CAMPESTRE": {
+    "lat": 21.168256,
+    "lng": -101.722653,
+    "count": 19
+  },
+  "PLAN GUANAJUATO": {
+    "lat": 21.158702,
+    "lng": -101.685665,
+    "count": 3
+  },
+  "LOMAS DEL EDEN": {
+    "lat": 21.130179,
+    "lng": -101.66322,
+    "count": 4
+  },
+  "EL PANORAMICO (BUENAVISTA)": {
+    "lat": 21.149563,
+    "lng": -101.703226,
+    "count": 34
+  },
+  "BRISAS DEL SOL (LOMAS DE MONTSERRAT)": {
+    "lat": 21.142533,
+    "lng": -101.715655,
+    "count": 8
+  },
+  "PALOMARES": {
+    "lat": 21.135578,
+    "lng": -101.680173,
+    "count": 6
+  },
+  "UNIDAD HABITACIONAL LAS FLORES": {
+    "lat": 21.114094,
+    "lng": -101.634344,
+    "count": 2
+  },
+  "LOMAS DEL SOL": {
+    "lat": 21.142991,
+    "lng": -101.730287,
+    "count": 3
+  },
+  "CUMBRES DE MEDINA": {
+    "lat": 21.168617,
+    "lng": -101.631635,
+    "count": 4
+  },
+  "SAN VICENTE": {
+    "lat": 21.137013,
+    "lng": -101.694834,
+    "count": 5
+  },
+  "LOMAS DE CONTRERAS": {
+    "lat": 21.124502,
+    "lng": -101.727624,
+    "count": 4
+  },
+  "CERRO GORDO": {
+    "lat": 21.156449,
+    "lng": -101.702896,
+    "count": 4
+  },
+  "EL PAISAJE": {
+    "lat": 21.124719,
+    "lng": -101.683971,
+    "count": 2
+  },
+  "JARDINES DEL BOSQUE": {
+    "lat": 21.168916,
+    "lng": -101.658155,
+    "count": 3
+  },
+  "EX HACIENDA SAN JUAN DE OTATES": {
+    "lat": 21.118022,
+    "lng": -101.633751,
+    "count": 2
+  },
+  "ESPAÑA": {
+    "lat": 21.133314,
+    "lng": -101.698682,
+    "count": 3
+  },
+  "LOMBARDIA": {
+    "lat": 21.130811,
+    "lng": -101.652009,
+    "count": 3
+  },
+  "LOMAS DE COMANJILLA": {
+    "lat": 21.152932,
+    "lng": -101.705145,
+    "count": 2
+  },
+  "CLUB CAMPESTRE": {
+    "lat": 21.163507,
+    "lng": -101.702814,
+    "count": 2
+  },
+  "PEDREGAL DEL GIGANTE": {
+    "lat": 21.126784,
+    "lng": -101.615296,
+    "count": 2
+  },
+  "RINCON DE LOS NARANJOS": {
+    "lat": 21.160252,
+    "lng": -101.643165,
+    "count": 22
+  },
+  "LA MARGARITA": {
+    "lat": 21.151298,
+    "lng": -101.684105,
+    "count": 2
+  },
+  "LAS AGUILAS": {
+    "lat": 21.174773,
+    "lng": -101.683788,
+    "count": 4
+  },
+  "GRAN JARDIN": {
+    "lat": 21.185928,
+    "lng": -101.713401,
+    "count": 2
+  },
+  "CHAPALITA": {
+    "lat": 21.128179,
+    "lng": -101.697164,
+    "count": 2
+  },
+  "VILLAS DEL ROCIO": {
+    "lat": 21.130281,
+    "lng": -101.632102,
+    "count": 4
+  },
+  "JARDINES DE ORIENTE": {
+    "lat": 21.12648,
+    "lng": -101.648317,
+    "count": 7
+  },
+  "JARDINES DE SAN JUAN II": {
+    "lat": 21.099061,
+    "lng": -101.583633,
+    "count": 2
+  },
+  "LOMAS PUNTA DEL ESTE": {
+    "lat": 21.133651,
+    "lng": -101.60134,
+    "count": 2
+  },
+  "VALLE DE JEREZ 2A SECC": {
+    "lat": 21.162921,
+    "lng": -101.660233,
+    "count": 2
+  },
+  "MORELOS (EL GUAJE)": {
+    "lat": 21.09466,
+    "lng": -101.720804,
+    "count": 5
+  },
+  "RESIDENCIAL CORDILLERA": {
+    "lat": 21.178835,
+    "lng": -101.750683,
+    "count": 11
+  },
+  "BRISAS DEL CAMPO": {
+    "lat": 21.133419,
+    "lng": -101.669601,
+    "count": 7
+  },
+  "PORTON DEL VALLE": {
+    "lat": 21.171566,
+    "lng": -101.741603,
+    "count": 5
+  },
+  "EL CIELO": {
+    "lat": 21.182953,
+    "lng": -101.752134,
+    "count": 7
+  },
+  "DANUBIO AZUL": {
+    "lat": 21.169249,
+    "lng": -101.734868,
+    "count": 3
+  },
+  "BUENAVENTURA (BUENAVISTA)": {
+    "lat": 21.139427,
+    "lng": -101.660841,
+    "count": 2
+  },
+  "LAS ARBOLEDAS": {
+    "lat": 21.138452,
+    "lng": -101.687401,
+    "count": 4
+  },
+  "CAÑADA DE TEIDE,  PORTON CAÑADA": {
+    "lat": 21.170466,
+    "lng": -101.736049,
+    "count": 2
+  },
+  "PASEO DE LOS LAURELES": {
+    "lat": 21.179854,
+    "lng": -101.714733,
+    "count": 3
+  },
+  "LA LAGUNITA": {
+    "lat": 21.201795,
+    "lng": -101.717145,
+    "count": 2
+  },
+  "HACIENDA DE IBARRILLA 1A SECC": {
+    "lat": 21.178755,
+    "lng": -101.654784,
+    "count": 2
+  },
+  "PORTA FONTANA": {
+    "lat": 21.188154,
+    "lng": -101.711288,
+    "count": 2
+  },
+  "SAN AGUSTIN": {
+    "lat": 21.13786,
+    "lng": -101.673601,
+    "count": 50
+  },
+  "OBRERA": {
+    "lat": 21.125391,
+    "lng": -101.683227,
+    "count": 30
+  },
+  "NO TIE, EL RETIRO": {
+    "lat": 21.156194,
+    "lng": -101.671155,
+    "count": 2
+  },
+  "LA PISCINA": {
+    "lat": 21.097461,
+    "lng": -101.71874,
+    "count": 2
+  },
+  "LOCALIDAD SAN JUAN DE OTATES": {
+    "lat": 21.095391,
+    "lng": -101.639654,
+    "count": 2
+  },
+  "DE JUNIO": {
+    "lat": 21.15756,
+    "lng": -101.652592,
+    "count": 2
+  },
+  "BRISAS DEL PEDREGAL": {
+    "lat": 21.106015,
+    "lng": -101.594033,
+    "count": 2
+  },
+  "BAJÍO DE BOLAS BLANCAS": {
+    "lat": 21.100501,
+    "lng": -101.655968,
+    "count": 2
+  },
+  "KILLIAN": {
+    "lat": 21.123888,
+    "lng": -101.658723,
+    "count": 2
+  },
+  "REAL CAYETANA": {
+    "lat": 21.172378,
+    "lng": -101.654092,
+    "count": 12
+  },
+  "VILLA DE LAS ROSAS": {
+    "lat": 21.162829,
+    "lng": -101.655699,
+    "count": 27
+  },
+  "REAL DE VILLA": {
+    "lat": 21.160917,
+    "lng": -101.657806,
+    "count": 2
+  },
+  "BARRIO DEL COECILLO": {
+    "lat": 21.144309,
+    "lng": -101.658416,
+    "count": 44
+  },
+  "PASEOS  DE LA CIMA": {
+    "lat": 21.124087,
+    "lng": -101.729237,
+    "count": 7
+  },
+  "CD AURORA": {
+    "lat": 21.169707,
+    "lng": -101.666033,
+    "count": 112
+  },
+  "LA TOSCANA": {
+    "lat": 21.173925,
+    "lng": -101.653613,
+    "count": 13
+  },
+  "AGUA AZUL": {
+    "lat": 21.142393,
+    "lng": -101.638936,
+    "count": 2
+  },
+  "LOS MURALES 2": {
+    "lat": 21.168636,
+    "lng": -101.649149,
+    "count": 2
+  },
+  "LA CIMA": {
+    "lat": 21.170569,
+    "lng": -101.654996,
+    "count": 4
+  },
+  "JARDINES DE SAN SEBASTIAN": {
+    "lat": 21.100867,
+    "lng": -101.701698,
+    "count": 3
+  },
+  "LOS PARAISOS": {
+    "lat": 21.135187,
+    "lng": -101.688588,
+    "count": 3
+  },
+  "HACIENDA DE IBARRILLA 2 SEC": {
+    "lat": 21.17794,
+    "lng": -101.651629,
+    "count": 3
+  },
+  "VILLAS DE SAN NICOLAS": {
+    "lat": 21.118116,
+    "lng": -101.58601,
+    "count": 2
+  },
+  "JARDINES DEL CAMPESTRE": {
+    "lat": 21.16943,
+    "lng": -101.69493,
+    "count": 4
+  },
+  "TABLAS DE LA VIRGEN": {
+    "lat": 21.161098,
+    "lng": -101.66762,
+    "count": 6
+  },
+  "VALLE DE LAS TORONJAS": {
+    "lat": 21.155639,
+    "lng": -101.662751,
+    "count": 2
+  },
+  "JARDINES DEL VALLE": {
+    "lat": 21.168831,
+    "lng": -101.664624,
+    "count": 24
+  },
+  "EL PELUCHAN": {
+    "lat": 21.138351,
+    "lng": -101.644446,
+    "count": 2
+  },
+  "EL REFUGIO": {
+    "lat": 21.142409,
+    "lng": -101.68265,
+    "count": 3
+  },
+  "LA ESPERANZA": {
+    "lat": 21.118233,
+    "lng": -101.654922,
+    "count": 2
+  },
+  "LA MARINA": {
+    "lat": 21.173832,
+    "lng": -101.676962,
+    "count": 4
+  },
+  "SANTA MARIA DEL GRANJENO": {
+    "lat": 21.08759,
+    "lng": -101.654112,
+    "count": 2
+  },
+  "PUERTA DORADA": {
+    "lat": 21.139845,
+    "lng": -101.768672,
+    "count": 2
+  },
+  "SAN JUAN BAUTISTA": {
+    "lat": 21.097021,
+    "lng": -101.627398,
+    "count": 2
+  },
+  "ALAMEDA DIAMANTE": {
+    "lat": 21.16068,
+    "lng": -101.663328,
+    "count": 13
+  },
+  "UNIDAD DEPORTIVA COECILLO": {
+    "lat": 21.141354,
+    "lng": -101.649028,
+    "count": 15
+  },
+  "NUEVA STA ROSA DE LIMA": {
+    "lat": 21.148599,
+    "lng": -101.649056,
+    "count": 6
+  },
+  "VILLA VASCO DE QUIROGA": {
+    "lat": 21.148526,
+    "lng": -101.653668,
+    "count": 8
+  },
+  "MISION ANTIGUA DE LA FLORIDA": {
+    "lat": 21.153467,
+    "lng": -101.656314,
+    "count": 8
+  },
+  "EL MANANTIAL": {
+    "lat": 21.164494,
+    "lng": -101.641185,
+    "count": 3
+  },
+  "SANTA CRUZ (LAS CRUCITAS)": {
+    "lat": 21.059899,
+    "lng": -101.605768,
+    "count": 4
+  },
+  "PRADERAS DE SANTA ROSA": {
+    "lat": 21.151167,
+    "lng": -101.649327,
+    "count": 2
+  },
+  "CIUDAD CAMPOS ELISEOS": {
+    "lat": 21.150987,
+    "lng": -101.633799,
+    "count": 2
+  },
+  "DE SANTIAGO": {
+    "lat": 21.125595,
+    "lng": -101.677182,
+    "count": 135
+  },
+  "POPULAR MAYA": {
+    "lat": 21.192086,
+    "lng": -101.680169,
+    "count": 70
+  },
+  "LOS COLORINES": {
+    "lat": 21.20176,
+    "lng": -101.681646,
+    "count": 21
+  },
+  "LA NORIA": {
+    "lat": 21.174851,
+    "lng": -101.666267,
+    "count": 34
+  },
+  "LAS TIRITAS 3": {
+    "lat": 21.190667,
+    "lng": -101.671982,
+    "count": 20
+  },
+  "VILLAS DE SANTA JULIA": {
+    "lat": 21.081468,
+    "lng": -101.642729,
+    "count": 2
+  },
+  "LA NORTEÑA": {
+    "lat": 21.200724,
+    "lng": -101.679667,
+    "count": 27
+  },
+  "JARDINES DE LA PRESA": {
+    "lat": 21.204899,
+    "lng": -101.682869,
+    "count": 26
+  },
+  "LAS TIRITAS 1 Y 2": {
+    "lat": 21.185964,
+    "lng": -101.661492,
+    "count": 56
+  },
+  "CAMPO PALMYRA": {
+    "lat": 21.200441,
+    "lng": -101.676013,
+    "count": 32
+  },
+  "PARQUE LA NORIA": {
+    "lat": 21.073721,
+    "lng": -101.639502,
+    "count": 8
+  },
+  "BALCON TULIPANES": {
+    "lat": 21.197522,
+    "lng": -101.674755,
+    "count": 18
+  },
+  "EL PARADOR": {
+    "lat": 21.197233,
+    "lng": -101.677772,
+    "count": 21
+  },
+  "EL POTRERO": {
+    "lat": 21.175895,
+    "lng": -101.67602,
+    "count": 27
+  },
+  "LA PRADERA": {
+    "lat": 21.183518,
+    "lng": -101.675521,
+    "count": 17
+  },
+  "VILLA DE": {
+    "lat": 21.132285,
+    "lng": -101.645285,
+    "count": 5
+  },
+  "VILLAS DE LA PRESA": {
+    "lat": 21.200627,
+    "lng": -101.680756,
+    "count": 7
+  },
+  "VILLAS DEL PEDREGAL": {
+    "lat": 21.199313,
+    "lng": -101.679733,
+    "count": 7
+  },
+  "EL OBSERVATORIO II": {
+    "lat": 21.143726,
+    "lng": -101.733488,
+    "count": 2
+  },
+  "LOMA DE LOS NARANJOS": {
+    "lat": 21.150871,
+    "lng": -101.630222,
+    "count": 13
+  },
+  "ORIENTAL ANAYA": {
+    "lat": 21.128357,
+    "lng": -101.66076,
+    "count": 15
+  },
+  "RESIDENCIAL VICTORIA": {
+    "lat": 21.129034,
+    "lng": -101.634451,
+    "count": 6
+  },
+  "SAN JOSÉ DEL POTRERO": {
+    "lat": 21.168454,
+    "lng": -101.647155,
+    "count": 5
+  },
+  "LAS TIRITAS 4": {
+    "lat": 21.198766,
+    "lng": -101.675759,
+    "count": 8
+  },
+  "ARBOLEDA DE LOS CASTILLOS": {
+    "lat": 21.205457,
+    "lng": -101.680138,
+    "count": 2
+  },
+  "PARQUES DE LA PRADERA": {
+    "lat": 21.107309,
+    "lng": -101.654583,
+    "count": 5
+  },
+  "LOMAS DEL MIRADOR": {
+    "lat": 21.153883,
+    "lng": -101.734491,
+    "count": 3
+  },
+  "SANTA RITA": {
+    "lat": 21.10326,
+    "lng": -101.703082,
+    "count": 2
+  },
+  "SANTA CRUZ": {
+    "lat": 21.106946,
+    "lng": -101.612139,
+    "count": 14
+  },
+  "LOCALIDAD DESARROLLO EL POTRERO": {
+    "lat": 21.158881,
+    "lng": -101.661302,
+    "count": 4
+  },
+  "VALLE DE LOS MILAGROS": {
+    "lat": 21.176019,
+    "lng": -101.650811,
+    "count": 2
+  },
+  "JARDINES DE SANTA JULIA": {
+    "lat": 21.083085,
+    "lng": -101.645104,
+    "count": 2
+  },
+  "LUZ DEL PARQUE": {
+    "lat": 21.196839,
+    "lng": -101.677874,
+    "count": 2
+  },
+  "LA ALAMEDA": {
+    "lat": 21.146818,
+    "lng": -101.663393,
+    "count": 25
+  },
+  "LOS NARANJOS": {
+    "lat": 21.158313,
+    "lng": -101.636425,
+    "count": 116
+  },
+  "RESIDENCIAL QUINTA LOS NARANJOS": {
+    "lat": 21.160282,
+    "lng": -101.640917,
+    "count": 20
+  },
+  "REAL DE LOS NARANJOS": {
+    "lat": 21.161763,
+    "lng": -101.635389,
+    "count": 73
+  },
+  "COLINAS DE LA PLATA": {
+    "lat": 21.162407,
+    "lng": -101.634751,
+    "count": 69
+  },
+  "SANTA RITA DE LOS NARANJOS": {
+    "lat": 21.117391,
+    "lng": -101.698262,
+    "count": 8
+  },
+  "PRIVANZA LOS NARANJOS": {
+    "lat": 21.164281,
+    "lng": -101.63576,
+    "count": 27
+  },
+  "COLINAS DE LA HACIENDA": {
+    "lat": 21.140825,
+    "lng": -101.707332,
+    "count": 3
+  },
+  "VISTA ESMERALDA I Y II SECC": {
+    "lat": 21.156616,
+    "lng": -101.749254,
+    "count": 2
+  },
+  "HACIENDA LOS NARANJOS": {
+    "lat": 21.155786,
+    "lng": -101.635609,
+    "count": 3
+  },
+  "ARROYO HONDO": {
+    "lat": 21.132461,
+    "lng": -101.67851,
+    "count": 5
+  },
+  "COLINAS DE LA FRAGUA": {
+    "lat": 21.167584,
+    "lng": -101.63257,
+    "count": 4
+  },
+  "SAN BERNARDITO": {
+    "lat": 21.157714,
+    "lng": -101.63219,
+    "count": 19
+  },
+  "COUNTRY DEL LAGO I": {
+    "lat": 21.158416,
+    "lng": -101.68594,
+    "count": 2
+  },
+  "EL CASTILLO": {
+    "lat": 21.184909,
+    "lng": -101.661784,
+    "count": 71
+  },
+  "EL CASTILLO AZUL": {
+    "lat": 21.190472,
+    "lng": -101.66104,
+    "count": 16
+  },
+  "CERRO ALTO": {
+    "lat": 21.096245,
+    "lng": -101.625863,
+    "count": 3
+  },
+  "CAÑON DE LA INDIA": {
+    "lat": 21.180448,
+    "lng": -101.648838,
+    "count": 8
+  },
+  "EL CHEPINQUE": {
+    "lat": 21.181241,
+    "lng": -101.665824,
+    "count": 5
+  },
+  "LOS ZARZIHUILES": {
+    "lat": 21.188211,
+    "lng": -101.688337,
+    "count": 4
+  },
+  "PARQUES DEL SUR": {
+    "lat": 21.081679,
+    "lng": -101.651995,
+    "count": 3
+  },
+  "ADQUIRIENTES DE IBARRILLA": {
+    "lat": 21.190534,
+    "lng": -101.65276,
+    "count": 2
+  },
+  "VALLE SAN FRANCISCO": {
+    "lat": 21.134593,
+    "lng": -101.615073,
+    "count": 5
+  },
+  "LOCALIDAD VALLE DE SAN JUAN": {
+    "lat": 21.131929,
+    "lng": -101.669553,
+    "count": 2
+  },
+  "LAS HUERTAS (FRACCIONES DEL GUAJE)": {
+    "lat": 21.130888,
+    "lng": -101.671667,
+    "count": 11
+  },
+  "ARANCIA RESIDENCIAL": {
+    "lat": 21.151211,
+    "lng": -101.640062,
+    "count": 7
+  },
+  "LOCALIDAD LOMAS DE MEDINA": {
+    "lat": 21.147288,
+    "lng": -101.639504,
+    "count": 26
+  },
+  "DEL COSMOS (SAN BERNARDO)": {
+    "lat": 21.117392,
+    "lng": -101.702487,
+    "count": 7
+  },
+  "RIBERA DE SAN BERNARDO": {
+    "lat": 21.153548,
+    "lng": -101.632672,
+    "count": 7
+  },
+  "VALLE DE SAN PEDRO": {
+    "lat": 21.144487,
+    "lng": -101.704583,
+    "count": 4
+  },
+  "LA HUERTA": {
+    "lat": 21.156645,
+    "lng": -101.626852,
+    "count": 7
+  },
+  "LOCALIDAD MEDINA DE ALFARO": {
+    "lat": 21.137083,
+    "lng": -101.63026,
+    "count": 4
+  },
+  "BOSQUE AZUL": {
+    "lat": 21.17091,
+    "lng": -101.663986,
+    "count": 2
+  },
+  "VALLE DE SAN NICOLAS": {
+    "lat": 21.155612,
+    "lng": -101.630994,
+    "count": 2
+  },
+  "COLINAS DEL GRAN JARDIN": {
+    "lat": 21.183909,
+    "lng": -101.711773,
+    "count": 2
+  },
+  "REAL DE SAN JOSE": {
+    "lat": 21.160672,
+    "lng": -101.648694,
+    "count": 2
+  },
+  "VALLE DE JEREZ": {
+    "lat": 21.080182,
+    "lng": -101.635887,
+    "count": 2
+  },
+  "LOCALIDAD JARDINES DE LOMAS DE MEDINA": {
+    "lat": 21.155992,
+    "lng": -101.670344,
+    "count": 2
+  },
+  "SIN": {
+    "lat": 21.133921,
+    "lng": -101.703245,
+    "count": 2
+  },
+  "EL LUCERO": {
+    "lat": 21.134391,
+    "lng": -101.668539,
+    "count": 5
+  },
+  "LAS AMERICAS": {
+    "lat": 21.108012,
+    "lng": -101.695552,
+    "count": 3
+  },
+  "PASEOS DEL MAUREL": {
+    "lat": 21.093271,
+    "lng": -101.675938,
+    "count": 2
+  },
+  "VALLE DE": {
+    "lat": 21.133157,
+    "lng": -101.669681,
+    "count": 2
+  },
+  "LOCALIDAD SAN VICENTE": {
+    "lat": 21.129551,
+    "lng": -101.67846,
+    "count": 3
+  },
+  "PARQUE MANZANARES": {
+    "lat": 21.108081,
+    "lng": -101.649179,
+    "count": 2
+  },
+  "LAS TORRES": {
+    "lat": 21.100003,
+    "lng": -101.634753,
+    "count": 5
+  },
+  "LAS ALAMEDAS": {
+    "lat": 21.154791,
+    "lng": -101.662252,
+    "count": 7
+  },
+  "CIBELES": {
+    "lat": 21.154307,
+    "lng": -101.65432,
+    "count": 7
+  },
+  "UNIDAD HABITACIONAL VILLAFRANCA": {
+    "lat": 21.153525,
+    "lng": -101.658452,
+    "count": 10
+  },
+  "ALAMEDA DE BARCELO": {
+    "lat": 21.084076,
+    "lng": -101.583668,
+    "count": 4
+  },
+  "UNIDAD HABITACIONAL ALAMEDAS DE VILLAFRANCA": {
+    "lat": 21.154018,
+    "lng": -101.657863,
+    "count": 8
+  },
+  "PLAN DE AYALA (SANTA ROSA)": {
+    "lat": 21.112314,
+    "lng": -101.692701,
+    "count": 2
+  },
+  "ARBOLEDAS DE SAN PEDRO": {
+    "lat": 21.156092,
+    "lng": -101.652762,
+    "count": 2
+  },
+  "RINCONADA DEL BOSQUE": {
+    "lat": 21.170001,
+    "lng": -101.675579,
+    "count": 4
+  },
+  "LUZ MARIA DIAZ INFANTE": {
+    "lat": 21.121696,
+    "lng": -101.673467,
+    "count": 13
+  },
+  "RINCON  DE LAS BUGAMBILIAS": {
+    "lat": 21.117107,
+    "lng": -101.652388,
+    "count": 2
+  },
+  "ALVARO OBREGON": {
+    "lat": 21.086117,
+    "lng": -101.646544,
+    "count": 7
+  },
+  "LA MORA": {
+    "lat": 21.108066,
+    "lng": -101.704675,
+    "count": 3
+  },
+  "SAN MANUEL": {
+    "lat": 21.131879,
+    "lng": -101.654552,
+    "count": 2
+  },
+  "PORTALES DE LA ARBOLEDA": {
+    "lat": 21.166661,
+    "lng": -101.668927,
+    "count": 22
+  },
+  "PRIV ECHEVESTE": {
+    "lat": 21.178205,
+    "lng": -101.669784,
+    "count": 20
+  },
+  "LOCALIDAD CIRCUITO EL MEZQUITE": {
+    "lat": 21.159697,
+    "lng": -101.677411,
+    "count": 2
+  },
+  "EL PALMAR": {
+    "lat": 21.17188,
+    "lng": -101.67463,
+    "count": 2
+  },
+  "DE BARAJAS,  SAN SEBASTIAN": {
+    "lat": 21.103199,
+    "lng": -101.6955,
+    "count": 2
+  },
+  "LOCALIDAD SAN CRISTOBAL": {
+    "lat": 21.163173,
+    "lng": -101.674038,
+    "count": 2
+  },
+  "GUANAJUATO": {
+    "lat": 21.133888,
+    "lng": -101.675718,
+    "count": 3
+  },
+  "PILETAS III": {
+    "lat": 21.139136,
+    "lng": -101.71228,
+    "count": 2
+  }
+}

@@ -155,6 +155,41 @@
       </div>
     </div>
 
+    <!-- ⭐ RESUMEN RÁPIDO DEL CALENDARIO -->
+    <section class="calendar-kpi-strip" aria-label="Resumen de visitas">
+      <div class="kpi-mini-card kpi-month">
+        <div class="kpi-mini-icon"><i class="fas fa-calendar-days"></i></div>
+        <div class="kpi-mini-body">
+          <span class="kpi-mini-val">{{ visitasMesActualCount }}</span>
+          <span class="kpi-mini-lbl">En {{ nombreMeses[mesActual] }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-mini-card kpi-today">
+        <div class="kpi-mini-icon"><i class="fas fa-sun"></i></div>
+        <div class="kpi-mini-body">
+          <span class="kpi-mini-val">{{ visitasHoyCount }}</span>
+          <span class="kpi-mini-lbl">Para Hoy</span>
+        </div>
+      </div>
+
+      <div class="kpi-mini-card kpi-pending">
+        <div class="kpi-mini-icon"><i class="fas fa-clock"></i></div>
+        <div class="kpi-mini-body">
+          <span class="kpi-mini-val">{{ visitasPendientesCount }}</span>
+          <span class="kpi-mini-lbl">Pendientes</span>
+        </div>
+      </div>
+
+      <div class="kpi-mini-card kpi-done">
+        <div class="kpi-mini-icon"><i class="fas fa-circle-check"></i></div>
+        <div class="kpi-mini-body">
+          <span class="kpi-mini-val">{{ visitasCompletadasCount }}</span>
+          <span class="kpi-mini-lbl">Completadas</span>
+        </div>
+      </div>
+    </section>
+
     <!-- ⭐ CONTENEDOR TARJETA DEL CALENDARIO -->
     <div class="calendar-surface-card">
 
@@ -173,7 +208,9 @@
           <div class="month-title-display">
             <span class="month-name">{{ nombreMeses[mesActual] }}</span>
             <span class="year-name">{{ anioActual }}</span>
-            <button class="btn-today-pill" (click)="irHoy()" title="Ir al día de hoy">Hoy</button>
+            <button class="btn-today-pill" (click)="irHoy()" title="Ir al día de hoy">
+              <i class="fas fa-location-crosshairs"></i> Hoy
+            </button>
           </div>
 
           <div class="arrow-group">
@@ -186,27 +223,36 @@
           </div>
         </div>
 
-        <div class="quick-selectors">
-          <select class="custom-cal-select" [(ngModel)]="mesActual" (change)="cambiarMesAnio()">
-            <option *ngFor="let mes of nombreMeses; let i = index" [value]="i">{{ mes }}</option>
-          </select>
-          <select class="custom-cal-select" [(ngModel)]="anioActual" (change)="cambiarMesAnio()">
-            <option *ngFor="let year of yearsDisponibles" [value]="year">{{ year }}</option>
-          </select>
+        <div class="calendar-toolbar-right">
+          <div class="calendar-legend-pills">
+            <span class="legend-item"><i class="legend-dot dot-pending"></i> Pendiente</span>
+            <span class="legend-item"><i class="legend-dot dot-done"></i> Completada</span>
+            <span class="legend-item"><i class="legend-dot dot-today"></i> Hoy</span>
+          </div>
+          <div class="quick-selectors">
+            <select class="custom-cal-select" [(ngModel)]="mesActual" (ngModelChange)="cambiarMesAnio()">
+              <option *ngFor="let mes of nombreMeses; let i = index" [ngValue]="i">{{ mes }}</option>
+            </select>
+            <select class="custom-cal-select" [(ngModel)]="anioActual" (ngModelChange)="cambiarMesAnio()">
+              <option *ngFor="let year of yearsDisponibles" [ngValue]="year">{{ year }}</option>
+            </select>
+          </div>
         </div>
       </div>
 
       <!-- ENCABEZADO DE DÍAS -->
       <div class="calendar-weekdays-header">
-        <div *ngFor="let dia of nombreDias" class="weekday-cell">{{ dia }}</div>
+        <div *ngFor="let dia of nombreDias; let idx = index" class="weekday-cell"
+          [class.is-weekend-head]="idx === 0 || idx === 6">{{ dia }}</div>
       </div>
 
       <!-- MATRIZ DE DÍAS -->
       <div class="calendar-grid">
         <div *ngFor="let dia of diasCalendario" class="calendar-day-cell" [class.other-month]="!dia.esMesActual"
           [class.today]="dia.esHoy" [class.has-visits]="dia.tieneVisitas"
+          [class.is-weekend]="dia.esFinDeSemana"
           [class.is-colored-selection]="getDiaColor(dia) !== null"
-          [style.backgroundColor]="getDiaColor(dia) ? (getDiaColor(dia) + '20') : null"
+          [style.backgroundColor]="getDiaColor(dia) ? (getDiaColor(dia) + '1A') : null"
           [style.borderColor]="getDiaColor(dia) ? getDiaColor(dia) : null"
           (click)="seleccionarDia(dia)">
           <div class="day-cell-top">
@@ -220,7 +266,21 @@
           </div>
 
           <div class="day-cell-body" *ngIf="dia.tieneVisitas">
-            <div class="mini-visit-bar">
+            <div class="day-visit-previews">
+              <div class="day-visit-chip" *ngFor="let v of (dia.visitas || []).slice(0, 2)"
+                [class.chip-done]="v.estado === 'completada'"
+                [class.chip-cancelled]="v.estado === 'cancelada'"
+                [class.chip-pending]="v.estado === 'pendiente'">
+                <span class="chip-status-dot"></span>
+                <span class="chip-time" *ngIf="v.hora">{{ v.hora }}</span>
+                <span class="chip-name">{{ obtenerNombreCorto(v.pacienteNombre) }}</span>
+              </div>
+              <div class="day-visit-more" *ngIf="(dia.visitas || []).length > 2">
+                +{{ (dia.visitas || []).length - 2 }} más
+              </div>
+            </div>
+
+            <div class="mini-visit-bar mobile-only-bar">
               <span class="visit-dot"></span>
               <span class="visit-text">{{ dia.totalVisitas }} visita{{ dia.totalVisitas > 1 ? 's' : '' }}</span>
             </div>
@@ -236,17 +296,20 @@
 <!-- ⭐ MODAL: DETALLE DEL DÍA SELECCIONADO -->
 <div class="modal-backdrop-glass" [class.active]="mostrarModalDetalle" (click)="cerrarModalDetalle()">
   <div class="modal-dialog-modern dialog-day-detail" (click)="$event.stopPropagation()">
-    <div class="dialog-header">
+    <div class="dialog-header dialog-header-hero">
       <div class="dialog-title-group">
-        <div class="dialog-icon-badge">
+        <div class="dialog-icon-badge hero-badge">
           <i class="fas fa-calendar-day"></i>
         </div>
         <div>
-          <h3>{{ fechaDelDia }}</h3>
-          <p class="dialog-subtitle">{{ totalVisitasDelDia }} visita(s) programada(s)</p>
+          <h3 class="capitalize-date">{{ fechaDelDia }}</h3>
+          <p class="dialog-subtitle">
+            <i class="fas fa-stethoscope"></i>
+            {{ totalVisitasDelDia }} visita{{ totalVisitasDelDia === 1 ? '' : 's' }} programada{{ totalVisitasDelDia === 1 ? '' : 's' }}
+          </p>
         </div>
       </div>
-      <button class="dialog-close-btn" (click)="cerrarModalDetalle()">&times;</button>
+      <button class="dialog-close-btn hero-close" (click)="cerrarModalDetalle()" title="Cerrar">&times;</button>
     </div>
 
     <div class="dialog-body detail-modal-scroll">
@@ -256,9 +319,11 @@
           [class.is-pending]="visita.estado === 'pendiente'">
           <div class="card-visit-header">
             <div class="patient-title">
-              <i class="fas fa-circle-user"></i>
-              <strong>{{ visita.pacienteNombre }}</strong>
-              <span class="patient-id-badge">#{{ visita.pacienteId }}</span>
+              <span class="visit-avatar-initials">{{ obtenerIniciales(visita.pacienteNombre) }}</span>
+              <div class="patient-title-text">
+                <strong>{{ visita.pacienteNombre }}</strong>
+                <span class="patient-id-badge">ID #{{ visita.pacienteId }}</span>
+              </div>
             </div>
 
             <span class="status-badge" [class]="getEstadoClass(visita.estado)">
@@ -271,15 +336,19 @@
           </div>
 
           <div class="card-visit-info-grid">
-            <div class="info-pill">
+            <div class="info-pill pill-time">
               <i class="fas fa-clock"></i>
-              <span>{{ visita.hora }}</span>
+              <span>{{ visita.hora || 'Sin hora' }}</span>
             </div>
             <div class="info-pill">
               <i class="fas fa-flag"></i>
               <span class="priority-label" [class]="getPrioridadClass(visita.prioridad)">
-                {{ visita.prioridad === 'alta' ? 'Alta' : visita.prioridad === 'media' ? 'Media' : 'Baja' }}
+                {{ visita.prioridad === 'alta' ? 'Prioridad Alta' : visita.prioridad === 'media' ? 'Prioridad Media' : 'Prioridad Baja' }}
               </span>
+            </div>
+            <div class="info-pill" *ngIf="visita.colonia && visita.colonia !== 'Sin colonia'">
+              <i class="fas fa-location-dot"></i>
+              <span>{{ visita.colonia }}</span>
             </div>
             <div class="info-pill" *ngIf="visita.pacienteCurp">
               <i class="fas fa-id-card"></i>
@@ -287,7 +356,13 @@
             </div>
           </div>
 
+          <div class="visit-notes-box" *ngIf="visita.notas">
+            <i class="fas fa-note-sticky"></i>
+            <span>{{ visita.notas }}</span>
+          </div>
+
           <div class="card-visit-actions">
+            <span class="state-action-label">Estatus:</span>
             <select class="custom-cal-select select-state" [value]="visita.estado"
               (change)="cambiarEstadoVisita(visita.id, $any($event.target).value)">
               <option value="pendiente">Pendiente</option>
@@ -302,16 +377,21 @@
       </div>
 
       <div class="empty-day-state" *ngIf="!tieneVisitasDelDia">
-        <i class="fas fa-calendar-check"></i>
+        <div class="empty-day-circle">
+          <i class="fas fa-calendar-check"></i>
+        </div>
         <h4>Sin visitas programadas</h4>
-        <p>No hay pacientes agendados para este día.</p>
+        <p>Este día está libre. Puedes agendar una o varias visitas médicas domiciliarias ahora.</p>
       </div>
     </div>
 
     <div class="dialog-footer">
       <button class="btn-dialog-cancel" (click)="cerrarModalDetalle()">Cerrar</button>
+      <button class="btn-dialog-messaging" *ngIf="tieneVisitasDelDia" (click)="abrirModalMensajeriaDelDia()">
+        <i class="fas fa-paper-plane"></i> Enviar Mensajes ({{ totalVisitasDelDia }})
+      </button>
       <button class="btn-primary-action" (click)="abrirModalProgramar()">
-        <i class="fas fa-plus"></i> Programar Visita
+        <i class="fas fa-calendar-plus"></i> Programar Visita
       </button>
     </div>
   </div>
@@ -320,17 +400,17 @@
 <!-- ⭐ MODAL: PROGRAMAR VISITAS (AMPLIADO) -->
 <div class="modal-backdrop-glass" [class.active]="mostrarModalProgramar" (click)="cerrarModalProgramar()">
   <div class="modal-dialog-modern dialog-schedule-wide" (click)="$event.stopPropagation()">
-    <div class="dialog-header">
+    <div class="dialog-header dialog-header-hero">
       <div class="dialog-title-group">
-        <div class="dialog-icon-badge">
+        <div class="dialog-icon-badge hero-badge">
           <i class="fas fa-calendar-plus"></i>
         </div>
         <div>
           <h3>Programar Visitas Médicas</h3>
-          <p class="dialog-subtitle">Selecciona los beneficiarios y configura su horario de atención</p>
+          <p class="dialog-subtitle">Busca beneficiarios de tu padrón y asigna fecha, horario y prioridad</p>
         </div>
       </div>
-      <button class="dialog-close-btn" (click)="cerrarModalProgramar()">&times;</button>
+      <button class="dialog-close-btn hero-close" (click)="cerrarModalProgramar()" title="Cerrar">&times;</button>
     </div>
 
     <div class="dialog-body schedule-modal-scroll">
@@ -339,14 +419,15 @@
       <div class="patient-search-section">
         <label class="search-title-label">
           <i class="fas fa-magnifying-glass"></i> Buscar y Agregar Paciente
-          <span class="search-hint">(Escribe Nombre, CURP o ID del padrón)</span>
+          <span class="search-hint">Escribe nombre, colonia, CURP o ID del padrón</span>
         </label>
         <div class="search-input-wrap">
-          <input type="text" class="search-text-input"
-            placeholder="Buscar paciente (Ej: Eugenia Vázquez, 001, VAVE600512...)" [(ngModel)]="busquedaPaciente"
+          <i class="fas fa-search search-lead-icon"></i>
+          <input type="text" class="search-text-input has-lead-icon"
+            placeholder="Ej: Carlos Eduardo, Zona Centro, 78001..." [(ngModel)]="busquedaPaciente"
             (input)="onBusquedaPacienteChange()" autocomplete="off" />
           <button class="btn-clear-search-text" *ngIf="busquedaPaciente"
-            (click)="busquedaPaciente = ''; sugerenciasPacientes = []; mostrarSugerencias = false">
+            (click)="busquedaPaciente = ''; sugerenciasPacientes = []; mostrarSugerencias = false" title="Limpiar">
             <i class="fas fa-xmark"></i>
           </button>
         </div>
@@ -356,7 +437,7 @@
           *ngIf="mostrarSugerencias && sugerenciasPacientes.length > 0 && busquedaPaciente.length > 0">
           <div class="suggestion-row" *ngFor="let p of sugerenciasPacientes" (click)="agregarPacienteSeleccionado(p)">
             <div class="suggestion-avatar" [class.finado]="p.estaFinado">
-              <span>{{ (p.nombreCompleto || p.nombre || 'P').charAt(0).toUpperCase() }}</span>
+              <span>{{ obtenerIniciales(p.nombreCompleto || p.nombre || 'P') }}</span>
             </div>
             <div class="suggestion-info">
               <div class="patient-name-row">
@@ -385,11 +466,20 @@
         </div>
       </div>
 
+      <!-- Estado vacío elegante cuando aún no hay pacientes seleccionados -->
+      <div class="schedule-empty-guide" *ngIf="pacientesSeleccionados.length === 0">
+        <div class="empty-guide-icon">
+          <i class="fas fa-user-clock"></i>
+        </div>
+        <h4>Agrega uno o más pacientes para agendar</h4>
+        <p>Usa el buscador de arriba para elegir pacientes de tu padrón. Podrás configurar fecha, hora, prioridad y notas para cada visita.</p>
+      </div>
+
       <!-- Contador de seleccionados -->
       <div class="selected-header-counter" *ngIf="pacientesSeleccionados.length > 0">
         <div class="counter-badge-pill">
           <i class="fas fa-users"></i>
-          <span>{{ pacientesSeleccionados.length }} paciente(s) seleccionado(s)</span>
+          <span>{{ pacientesSeleccionados.length }} paciente{{ pacientesSeleccionados.length === 1 ? '' : 's' }} seleccionado{{ pacientesSeleccionados.length === 1 ? '' : 's' }}</span>
         </div>
         <button class="btn-clear-all" (click)="quitarTodosPacientes()">
           <i class="fas fa-trash-can"></i> Quitar todos
@@ -403,15 +493,20 @@
           <div class="patient-card-header">
             <div class="patient-card-main-info">
               <div class="patient-avatar-mini">
-                <i class="fas fa-user"></i>
+                <span>{{ obtenerIniciales(p.nombreCompleto) }}</span>
               </div>
               <div>
                 <strong>{{ p.nombreCompleto }}</strong>
-                <span class="patient-id-tag">ID: {{ p.id }}</span>
-                <span class="finado-tag" *ngIf="p.estaFinado"><i class="fas fa-skull"></i> FINADO</span>
-                <span class="conflict-tag" *ngIf="p.tieneConflicto && !p.estaFinado">
-                  <i class="fas fa-triangle-exclamation"></i> {{ p.mensajeConflicto }}
-                </span>
+                <div class="patient-inline-tags">
+                  <span class="patient-id-tag">ID #{{ p.id }}</span>
+                  <span class="patient-colonia-tag" *ngIf="p.colonia && p.colonia !== 'Sin colonia'">
+                    <i class="fas fa-location-dot"></i> {{ p.colonia }}
+                  </span>
+                  <span class="finado-tag" *ngIf="p.estaFinado"><i class="fas fa-skull"></i> FINADO</span>
+                  <span class="conflict-tag" *ngIf="p.tieneConflicto && !p.estaFinado">
+                    <i class="fas fa-triangle-exclamation"></i> {{ p.mensajeConflicto }}
+                  </span>
+                </div>
                 <div class="patient-curp-tag" *ngIf="p.curp">
                   <i class="fas fa-id-card"></i> {{ p.curp }}
                 </div>
@@ -515,8 +610,8 @@
         <div class="summary-metric">
           <i class="fas fa-calendar-check"></i>
           <div>
-            <span class="metric-val">{{ totalDiasSeleccionados }}</span>
-            <span class="metric-lbl">Días Seleccionados</span>
+            <span class="metric-val">{{ contarDiasUnicosMensajeria() }}</span>
+            <span class="metric-lbl">Día(s) de Visita</span>
           </div>
         </div>
         <div class="summary-metric">
@@ -610,7 +705,7 @@
               <div class="recipient-top-line">
                 <span class="recipient-full-name">{{ p.nombre }}</span>
                 <span class="recipient-date-pill">
-                  <i class="fas fa-calendar-day"></i> {{ p.fechaStr }} <span *ngIf="p.hora && p.hora !== '09:00'">• {{ p.hora }}</span>
+                  <i class="fas fa-calendar-day"></i> {{ formatearFechaLegible(p.fechaStr) }} <span *ngIf="p.hora && p.hora !== '09:00'">• {{ p.hora }}</span>
                 </span>
               </div>
               <div class="recipient-meta-line">
@@ -793,39 +888,12 @@
       <div class="tanda-panel-pro">
         <div class="tanda-panel-header">
           <div class="panel-header-left">
-            <h4><i class="fas fa-clipboard-list text-primary"></i> Pacientes Agregados a la Lista ({{ pacientesParaAsignarSeleccionados.length }})</h4>
-            <span class="panel-sub">Elige el día de visita para cada paciente. La hora y prioridad son opcionales:</span>
+            <h4><i class="fas fa-clipboard-list text-primary"></i> Pacientes por Agendar ({{ pacientesParaAsignarSeleccionados.length }})</h4>
+            <span class="panel-sub">Paso 1: Elige el día, hora y prioridad. Al guardar podrás enviar los recordatorios por WhatsApp o SMS.</span>
           </div>
           <button type="button" class="btn-clean-tanda-pro" *ngIf="pacientesParaAsignarSeleccionados.length > 0" (click)="pacientesParaAsignarSeleccionados = []">
             <i class="fas fa-trash-can"></i> Quitar todos
           </button>
-        </div>
-
-        <!-- Barra de Envío Global de Mensajes en Asignar Pacientes -->
-        <div class="asignar-global-msg-bar" *ngIf="pacientesParaAsignarSeleccionados.length > 0">
-          <div class="global-msg-bar-info">
-            <div class="global-msg-icon-box">
-              <i class="fas fa-paper-plane"></i>
-            </div>
-            <div>
-              <strong>Enviar Mensajes a los Pacientes Seleccionados:</strong>
-              <span class="global-msg-sub">Recordatorios por WhatsApp o SMS para esta tanda ({{ pacientesParaAsignarSeleccionados.length }} pacientes)</span>
-            </div>
-          </div>
-          <div class="global-actions-trio">
-            <button type="button" class="btn-global-wa" (click)="enviarWhatsAppGlobal(pacientesParaAsignarSeleccionados)"
-              [disabled]="contarConCelular(pacientesParaAsignarSeleccionados) === 0" title="Enviar WhatsApp a todos los pacientes con teléfono">
-              <i class="fab fa-whatsapp"></i> WhatsApp a Todos ({{ contarConCelular(pacientesParaAsignarSeleccionados) }})
-            </button>
-            <button type="button" class="btn-global-sms" (click)="enviarSMSGlobal(pacientesParaAsignarSeleccionados)"
-              [disabled]="contarConCelular(pacientesParaAsignarSeleccionados) === 0" title="Abrir SMS con todos los pacientes con teléfono">
-              <i class="fas fa-comment-sms"></i> SMS a Todos ({{ contarConCelular(pacientesParaAsignarSeleccionados) }})
-            </button>
-            <button type="button" class="btn-global-copy" (click)="copiarTodosMensajes(pacientesParaAsignarSeleccionados)"
-              title="Copiar todos los mensajes de los pacientes seleccionados">
-              <i class="fas fa-copy"></i> Copiar Todos
-            </button>
-          </div>
         </div>
 
         <!-- Estado vacío -->
@@ -905,32 +973,10 @@
               <!-- 4. Mensaje / Nota Particular -->
               <div class="ctrl-group ctrl-nota">
                 <label>
-                  <i class="fas fa-comment"></i> Mensaje o Nota Particular:
+                  <i class="fas fa-comment"></i> Motivo / Nota de Visita:
                 </label>
                 <input type="text" class="input-field-pro" [(ngModel)]="item.notas"
-                  placeholder="Mensaje o nota para este paciente..." />
-              </div>
-            </div>
-
-            <!-- Fila de opciones individuales de mensaje (WhatsApp, SMS, Copiar) -->
-            <div class="card-messaging-row-pro">
-              <span class="msg-row-label"><i class="fas fa-paper-plane"></i> Enviar a este paciente:</span>
-              <div class="card-msg-btn-group">
-                <button type="button" class="btn-wa-direct-sm" (click)="enviarMensajeWhatsApp(item)"
-                  title="Abrir WhatsApp para este paciente">
-                  <i class="fab fa-whatsapp"></i> WhatsApp
-                </button>
-                <button type="button" class="btn-sms-direct-sm" (click)="enviarMensajeSMS(item)"
-                  title="Abrir app de Mensajes SMS para este paciente">
-                  <i class="fas fa-comment-sms"></i> SMS
-                </button>
-                <button type="button" class="btn-copy-direct-sm" (click)="copiarMensajePaciente(item)"
-                  title="Copiar texto del mensaje de este paciente">
-                  <i class="fas fa-copy"></i> Copiar
-                </button>
-                <span class="badge-enviado-chip" *ngIf="item.estadoMensaje === 'enviado'">
-                  <i class="fas fa-check-double"></i> Enviado
-                </span>
+                  placeholder="Ej. Toma de signos, curación, seguimiento..." />
               </div>
             </div>
           </div>

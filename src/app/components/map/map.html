@@ -2,36 +2,147 @@
 
 <div class="map-container">
 
-  <!-- ⭐ SELECTOR FLOTANTE DE ENFERMERO PARA EL ROL ENLACE EN EL MAPA -->
-  <div class="map-enlace-selector-bar" *ngIf="isEnlace">
-    <div class="enlace-pill-badge">
-      <i class="fas fa-user-shield"></i>
-      <span>SUPERVISIÓN ENLACE:</span>
-    </div>
-    <div class="nurse-select-container">
-      <i class="fas fa-user-nurse icon-nurse"></i>
-      <select [ngModel]="idEnfermera" (ngModelChange)="cambiarEnfermeraSupervisada($event)" class="map-nurse-dropdown" title="Seleccionar enfermero para auditar en el mapa">
-        <option *ngFor="let enf of listaEnfermeras" [value]="enf.id">
-          {{ enf.nombre_completo }} — {{ enf.zona }} (ZS {{ enf.zs }})
-        </option>
-      </select>
-    </div>
-    <div class="map-nurse-status-chip" *ngIf="enfermeraSupervisadaActual">
-      <i class="fas fa-map-pin"></i>
-      <span>{{ enfermeraSupervisadaActual.zona }}</span>
-      <b class="chip-count">{{ pacientes.length }} en mapa</b>
+  <!-- ⭐ DOCK FLOTANTE SUPERIOR FIJO (SUPERVISIÓN ENLACE + BÚSQUEDA) ⭐ -->
+  <div class="map-top-dock">
+    <!-- ⭐ SELECTOR FLOTANTE BUSCABLE DE ENFERMERO PARA EL ROL ENLACE EN EL MAPA -->
+    <div class="map-enlace-selector-bar" *ngIf="isEnlace">
+      <div class="enlace-pill-badge">
+        <i class="fas" [class.fa-building-shield]="esRolDistrital" [class.fa-user-shield]="!esRolDistrital"></i>
+        <span>{{ esRolDistrital ? 'JEFATURA DISTRITAL' : 'SUPERVISIÓN ENLACE' }}</span>
+      </div>
+
+      <div class="map-nurse-picker-group">
+        <div class="map-nurse-picker-wrap">
+          <button type="button" class="map-picker-trigger" (click)="togglePickerEnfermeraMapa()"
+            [title]="enfermeraSupervisadaActual ? (enfermeraSupervisadaActual.nombre_completo + ' — ' + enfermeraSupervisadaActual.zona) : 'Seleccionar enfermero para auditar en el mapa'">
+            <span class="mp-avatar">{{ getInicialesEnfermeraMapa(enfermeraSupervisadaActual?.nombre_completo) }}</span>
+            <span class="mp-name-block">
+              <strong class="mp-name">{{ enfermeraSupervisadaActual?.nombre_completo || 'JUAN PABLO MATURINO CALDERON' }}</strong>
+              <span class="mp-meta" *ngIf="enfermeraSupervisadaActual">
+                {{ enfermeraSupervisadaActual.zona }} · ZS {{ enfermeraSupervisadaActual.zs }}
+              </span>
+            </span>
+            <span class="mp-chip">Cambiar</span>
+            <i class="fas fa-chevron-down mp-arrow" [class.rotated]="pickerEnfermeraAbierto"></i>
+          </button>
+
+          <div class="map-picker-popover" *ngIf="pickerEnfermeraAbierto">
+            <div class="mpp-search">
+              <i class="fas fa-magnifying-glass"></i>
+              <input type="text" [(ngModel)]="busquedaEnfermeraMapa" placeholder="Buscar enfermera, zona o ZS..." autofocus />
+              <button *ngIf="busquedaEnfermeraMapa" type="button" class="mpp-clear" (click)="busquedaEnfermeraMapa = ''">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+            <div class="mpp-list">
+              <button type="button" class="mpp-item"
+                *ngFor="let enf of enfermerasMapaFiltradas; let idx = index"
+                [class.active]="enf.id === idEnfermera"
+                (click)="seleccionarEnfermeraMapa(enf.id)">
+                <div class="mpp-av">{{ getInicialesEnfermeraMapa(enf.nombre_completo) }}</div>
+                <div class="mpp-info">
+                  <strong>{{ enf.nombre_completo }}</strong>
+                  <span>{{ enf.zona }} · ZS {{ enf.zs }} · {{ enf.totalPacientes }} pac.</span>
+                </div>
+                <span class="mpp-pct" [class.ok]="enf.progresoPct >= 65" [class.mid]="enf.progresoPct >= 40 && enf.progresoPct < 65" [class.low]="enf.progresoPct < 40">
+                  {{ enf.progresoPct }}%
+                </span>
+              </button>
+              <div class="mpp-empty" *ngIf="enfermerasMapaFiltradas.length === 0">
+                Sin coincidencias para «{{ busquedaEnfermeraMapa }}»
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-nurse-stepper">
+          <button type="button" (click)="navegarEnfermeraMapa(-1)" title="Enfermera anterior">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+          <button type="button" (click)="navegarEnfermeraMapa(1)" title="Siguiente enfermera">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="map-nurse-status-chip" *ngIf="enfermeraSupervisadaActual || loadingPacientes">
+        <i class="fas" [class.fa-map-pin]="!loadingPacientes" [class.fa-spinner]="loadingPacientes" [class.fa-spin]="loadingPacientes"></i>
+        <span>{{ enfermeraSupervisadaActual?.zona || 'Zona 11' }}</span>
+        <b class="chip-count">{{ loadingPacientes ? 'Cargando...' : (pacientes.length + ' en mapa') }}</b>
+      </div>
+
+      <!-- ⭐ BOTÓN APARTADO DE DIRECCIONES NO ENCONTRADAS -->
+      <button
+        type="button"
+        class="btn-sin-ubicacion-chip"
+        *ngIf="pacientesSinUbicacion && pacientesSinUbicacion.length > 0"
+        (click)="toggleModalSinUbicacion()"
+        [title]="'Ver ' + pacientesSinUbicacion.length + ' pacientes con dirección no encontrada'">
+        <i class="fas fa-triangle-exclamation"></i>
+        <span><b>{{ pacientesSinUbicacion.length }}</b> Sin Ubicación</span>
+      </button>
     </div>
 
-    <!-- ⭐ BOTÓN APARTADO DE DIRECCIONES NO ENCONTRADAS -->
-    <button
-      type="button"
-      class="btn-sin-ubicacion-chip"
-      *ngIf="pacientesSinUbicacion && pacientesSinUbicacion.length > 0"
-      (click)="toggleModalSinUbicacion()"
-      [title]="'Ver ' + pacientesSinUbicacion.length + ' pacientes con dirección no encontrada'">
-      <i class="fas fa-triangle-exclamation"></i>
-      <span><b>{{ pacientesSinUbicacion.length }}</b> Sin Ubicación</span>
-    </button>
+    <!-- ⭐ SEARCH CONTAINER -->
+    <div class="search-container">
+
+      <!-- ⭐ BÚSQUEDA PRINCIPAL -->
+      <div class="search-box">
+        <div class="search-icon-wrapper">
+          <i class="fas fa-search"></i>
+        </div>
+        <input type="text" [(ngModel)]="searchQuery" placeholder="Buscar paciente, calle o colonia..."
+          (keyup.enter)="buscarDireccion()" [disabled]="isSearching" class="search-input" autocomplete="off" />
+        <button class="btn-search" (click)="buscarDireccion()" [disabled]="isSearching">
+          <i class="fas" [class.fa-search]="!isSearching" [class.fa-spinner]="isSearching"
+            [class.fa-spin]="isSearching"></i>
+          <span>{{ isSearching ? 'Buscando' : 'Buscar' }}</span>
+        </button>
+      </div>
+
+      <!-- ⭐ BOTONES DE ACCIÓN RÁPIDA -->
+      <div class="action-buttons">
+        <!-- ⭐ BOTÓN MI UBICACIÓN (SOLO PARA ENFERMERAS EN CAMPO; OCULTO EN SUPERVISIÓN ENLACE Y DISTRITAL) -->
+        <button *ngIf="!isEnlace" class="btn-action btn-location" (click)="obtenerUbicacionActualYRegistrar()"
+          [disabled]="isSearching || obteniendoUbicacion"
+          [title]="obteniendoUbicacion ? 'Detectando ubicación GPS...' : 'Detectar domicilio GPS y registrar paciente'">
+          <i class="fas" [class.fa-location-dot]="!obteniendoUbicacion" [class.fa-spinner]="obteniendoUbicacion"
+            [class.fa-spin]="obteniendoUbicacion"></i>
+          <span class="btn-tooltip">{{ obteniendoUbicacion ? 'Detectando...' : 'Mi ubicación' }}</span>
+        </button>
+
+        <button class="btn-action btn-refresh" (click)="recargarPacientes()" [disabled]="loadingPacientes"
+          title="Recargar pacientes">
+          <i class="fas" [class.fa-sync]="!loadingPacientes" [class.fa-spinner]="loadingPacientes"
+            [class.fa-spin]="loadingPacientes"></i>
+          <span class="btn-tooltip">Recargar</span>
+        </button>
+
+        <button class="btn-action btn-clear" *ngIf="searchQuery || isSearching" (click)="limpiarBusqueda()"
+          title="Limpiar búsqueda">
+          <i class="fas fa-times"></i>
+          <span class="btn-tooltip">Limpiar</span>
+        </button>
+
+        <!-- ⭐ BOTÓN RÁPIDO MI RUTA DE HOY (SOLO PARA ENFERMERAS EN CAMPO; OCULTO EN SUPERVISIÓN ENLACE Y DISTRITAL) -->
+        <button *ngIf="!isEnlace" class="btn-action btn-ruta-hoy" (click)="abrirMiRutaHoy()"
+          [class.has-patients]="visitasHoyService.totalCount > 0"
+          title="Ver Mi Lista de Visitas de Hoy ({{ visitasHoyService.totalCount }})">
+          <i class="fas fa-route"></i>
+          <span class="btn-badge-count" *ngIf="visitasHoyService.totalCount > 0">{{ visitasHoyService.totalCount }}</span>
+          <span class="btn-tooltip">Mi Ruta ({{ visitasHoyService.totalCount }})</span>
+        </button>
+
+        <!-- ⭐ BOTÓN CAPAS (ESTILO GOOGLE MAPS) -->
+        <button class="btn-action btn-capas" (click)="toggleMenuCapas()"
+          [class.active]="mostrarMenuCapas"
+          title="Cambiar tipo de mapa (Satélite, Relieve, Calles)">
+          <i class="fas fa-layer-group"></i>
+          <span class="btn-tooltip">Capas</span>
+        </button>
+      </div>
+
+    </div>
   </div>
 
   <!-- ⭐ BOTÓN FLOTANTE APARTADO DE NO ENCONTRADAS (MODO ENFERMERA) -->
@@ -40,66 +151,6 @@
       <i class="fas fa-triangle-exclamation"></i>
       <span><b>{{ pacientesSinUbicacion.length }}</b> Sin Ubicación</span>
     </button>
-  </div>
-
-  <!-- ⭐ SEARCH CONTAINER -->
-  <div class="search-container">
-
-    <!-- ⭐ BÚSQUEDA PRINCIPAL -->
-    <div class="search-box">
-      <div class="search-icon-wrapper">
-        <i class="fas fa-search"></i>
-      </div>
-      <input type="text" [(ngModel)]="searchQuery" placeholder="Buscar paciente, calle o colonia..."
-        (keyup.enter)="buscarDireccion()" [disabled]="isSearching" class="search-input" autocomplete="off" />
-      <button class="btn-search" (click)="buscarDireccion()" [disabled]="isSearching">
-        <i class="fas" [class.fa-search]="!isSearching" [class.fa-spinner]="isSearching"
-          [class.fa-spin]="isSearching"></i>
-        <span>{{ isSearching ? 'Buscando' : 'Buscar' }}</span>
-      </button>
-    </div>
-
-    <!-- ⭐ BOTONES DE ACCIÓN RÁPIDA -->
-    <div class="action-buttons">
-      <button class="btn-action btn-location" (click)="obtenerUbicacionActualYRegistrar()"
-        [disabled]="isSearching || obteniendoUbicacion"
-        [title]="obteniendoUbicacion ? 'Detectando ubicación GPS...' : 'Detectar domicilio GPS y registrar paciente'">
-        <i class="fas" [class.fa-location-dot]="!obteniendoUbicacion" [class.fa-spinner]="obteniendoUbicacion"
-          [class.fa-spin]="obteniendoUbicacion"></i>
-        <span class="btn-tooltip">{{ obteniendoUbicacion ? 'Detectando...' : 'Mi ubicación' }}</span>
-      </button>
-
-      <button class="btn-action btn-refresh" (click)="recargarPacientes()" [disabled]="loadingPacientes"
-        title="Recargar pacientes">
-        <i class="fas" [class.fa-sync]="!loadingPacientes" [class.fa-spinner]="loadingPacientes"
-          [class.fa-spin]="loadingPacientes"></i>
-        <span class="btn-tooltip">Recargar</span>
-      </button>
-
-      <button class="btn-action btn-clear" *ngIf="searchQuery || isSearching" (click)="limpiarBusqueda()"
-        title="Limpiar búsqueda">
-        <i class="fas fa-times"></i>
-        <span class="btn-tooltip">Limpiar</span>
-      </button>
-
-      <!-- ⭐ BOTÓN RÁPIDO MI RUTA DE HOY -->
-      <button class="btn-action btn-ruta-hoy" (click)="abrirMiRutaHoy()"
-        [class.has-patients]="visitasHoyService.totalCount > 0"
-        title="Ver Mi Lista de Visitas de Hoy ({{ visitasHoyService.totalCount }})">
-        <i class="fas fa-route"></i>
-        <span class="btn-badge-count" *ngIf="visitasHoyService.totalCount > 0">{{ visitasHoyService.totalCount }}</span>
-        <span class="btn-tooltip">Mi Ruta ({{ visitasHoyService.totalCount }})</span>
-      </button>
-
-      <!-- ⭐ BOTÓN CAPAS (ESTILO GOOGLE MAPS) -->
-      <button class="btn-action btn-capas" (click)="toggleMenuCapas()"
-        [class.active]="mostrarMenuCapas"
-        title="Cambiar tipo de mapa (Satélite, Relieve, Calles)">
-        <i class="fas fa-layer-group"></i>
-        <span class="btn-tooltip">Capas</span>
-      </button>
-    </div>
-
   </div>
 
   <!-- ⭐ CONTENEDOR DEL MAPA -->
@@ -669,6 +720,215 @@
     </div>
   </div>
 
+  <!-- ⭐ MODAL FICHA INTEGRAL DEL PACIENTE (SUPERVISIÓN ENLACE) ⭐ -->
+  <div class="modal-overlay ficha-overlay" *ngIf="mostrarModalFichaCompleta && pacienteFichaCompleta" (click)="cerrarModalFichaCompleta()">
+    <div class="modal-container ficha-modal-container" (click)="$event.stopPropagation()">
+      <!-- Header Institucional Bienestar -->
+      <div class="modal-header ficha-modal-header">
+        <div class="ficha-header-left">
+          <div class="ficha-icon-circle">
+            <i class="fas fa-file-shield"></i>
+          </div>
+          <div>
+            <h3>FICHA INTEGRAL DEL PACIENTE</h3>
+            <p>Supervisión Distrital de Enlace • Programa Social Salud Casa por Casa</p>
+          </div>
+        </div>
+        <button class="ficha-modal-close" type="button" (click)="cerrarModalFichaCompleta()" title="Cerrar Ficha">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="modal-body ficha-modal-body">
+        <!-- Hero Card del Paciente -->
+        <div class="ficha-hero-card">
+          <div class="ficha-avatar">
+            {{ getInicialesPaciente(pacienteFichaCompleta.nombreCompleto || pacienteFichaCompleta.nombre) }}
+          </div>
+          <div class="ficha-hero-info">
+            <div class="ficha-hero-title-row">
+              <h2>{{ pacienteFichaCompleta.nombreCompleto || pacienteFichaCompleta.nombre }}</h2>
+              <span class="ficha-id-chip"><i class="fas fa-hashtag"></i>{{ pacienteFichaCompleta.id }}</span>
+            </div>
+            <div class="ficha-badges-row">
+              <span class="ficha-badge badge-pam" *ngIf="!pacienteFichaCompleta.programa || pacienteFichaCompleta.programa === 'PAM'">
+                <i class="fas fa-person-cane"></i> PAM • Adulto Mayor
+              </span>
+              <span class="ficha-badge badge-pcd" *ngIf="pacienteFichaCompleta.programa === 'PCD'">
+                <i class="fas fa-wheelchair"></i> PCD • Discapacidad
+              </span>
+              <span class="ficha-badge badge-estatus"
+                [class.status-visitado]="pacienteFichaCompleta.estatus === 'VISITADO'"
+                [class.status-pendiente]="pacienteFichaCompleta.estatus === 'PENDIENTE'"
+                [class.status-incidencia]="pacienteFichaCompleta.estatus !== 'VISITADO' && pacienteFichaCompleta.estatus !== 'PENDIENTE'">
+                <span class="status-pulse-dot"></span>
+                <i class="fas" [class.fa-circle-check]="pacienteFichaCompleta.estatus === 'VISITADO'" [class.fa-clock]="pacienteFichaCompleta.estatus === 'PENDIENTE'" [class.fa-triangle-exclamation]="pacienteFichaCompleta.estatus !== 'VISITADO' && pacienteFichaCompleta.estatus !== 'PENDIENTE'"></i>
+                {{ pacienteFichaCompleta.estatus || 'ACTIVO' }}
+              </span>
+              <span class="ficha-badge badge-curp" *ngIf="pacienteFichaCompleta.curp">
+                <i class="fas fa-id-card"></i> CURP: {{ pacienteFichaCompleta.curp }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grid de Secciones -->
+        <div class="ficha-grid-cards">
+          <!-- Card 1: Domicilio y Coordenadas -->
+          <div class="ficha-card-block">
+            <div class="ficha-card-title">
+              <div class="title-icon-wrap"><i class="fas fa-location-dot"></i></div>
+              <span>Domicilio y Coordenadas GPS</span>
+            </div>
+            
+            <div class="ficha-item">
+              <span class="item-label">Dirección Completa</span>
+              <span class="item-value highlight-dir">
+                <i class="fas fa-house-chimney icon-inline"></i>
+                {{ pacienteFichaCompleta.direccion || (pacienteFichaCompleta.calle + ' #' + (pacienteFichaCompleta.numeroExt || pacienteFichaCompleta.numero || 'S/N') + ', ' + pacienteFichaCompleta.colonia) }}
+              </span>
+            </div>
+
+            <div class="ficha-item">
+              <span class="item-label">Colonia y Municipio</span>
+              <span class="item-value-pill">
+                <i class="fas fa-city icon-inline"></i>
+                {{ pacienteFichaCompleta.colonia }} • {{ pacienteFichaCompleta.municipio || 'León' }}, Gto.
+              </span>
+            </div>
+
+            <div class="ficha-item" *ngIf="pacienteFichaCompleta.referencias">
+              <span class="item-label">Referencias Viales / Entrecalles</span>
+              <div class="item-ref-box">
+                <i class="fas fa-signs-post"></i>
+                <span>{{ pacienteFichaCompleta.referencias }}</span>
+              </div>
+            </div>
+
+            <div class="ficha-item" *ngIf="pacienteFichaCompleta.lat && pacienteFichaCompleta.lng">
+              <span class="item-label">Coordenadas Satelitales (Latitud, Longitud)</span>
+              <div class="item-coords-bar">
+                <span class="coords-text">
+                  <i class="fas fa-crosshairs"></i>
+                  {{ pacienteFichaCompleta.lat }}, {{ pacienteFichaCompleta.lng }}
+                </span>
+                <button type="button" class="btn-copy-coords" (click)="copiarTextoAlPortapapeles(pacienteFichaCompleta.lat + ', ' + pacienteFichaCompleta.lng, 'Coordenadas GPS')" title="Copiar coordenadas">
+                  <i class="fas fa-copy"></i> Copiar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Contacto y Personal Asignado -->
+          <div class="ficha-card-block">
+            <div class="ficha-card-title">
+              <div class="title-icon-wrap"><i class="fas fa-address-book"></i></div>
+              <span>Contacto y Personal Asignado</span>
+            </div>
+
+            <div class="ficha-item">
+              <span class="item-label">Teléfono Celular / WhatsApp</span>
+              <div class="tel-actions-row">
+                <a [href]="'tel:' + (pacienteFichaCompleta.telefonoCelular || pacienteFichaCompleta.telefono)" class="tel-call-link" *ngIf="pacienteFichaCompleta.telefonoCelular || pacienteFichaCompleta.telefono">
+                  <i class="fas fa-phone-volume"></i>
+                  <span>{{ pacienteFichaCompleta.telefonoCelular || pacienteFichaCompleta.telefono }}</span>
+                </a>
+                <span class="no-tel" *ngIf="!pacienteFichaCompleta.telefonoCelular && !pacienteFichaCompleta.telefono">Sin celular registrado</span>
+
+                <a *ngIf="pacienteFichaCompleta.telefonoCelular || pacienteFichaCompleta.telefono"
+                  [href]="'https://wa.me/52' + ((pacienteFichaCompleta.telefonoCelular || pacienteFichaCompleta.telefono).toString().replace(' ', ''))"
+                  target="_blank" class="btn-whatsapp-direct">
+                  <i class="fab fa-whatsapp"></i> Mensaje
+                </a>
+              </div>
+            </div>
+
+            <div class="ficha-item" *ngIf="pacienteFichaCompleta.telefonoFijo">
+              <span class="item-label">Teléfono Fijo</span>
+              <a [href]="'tel:' + pacienteFichaCompleta.telefonoFijo" class="tel-fijo-link">
+                <i class="fas fa-phone"></i> {{ pacienteFichaCompleta.telefonoFijo }}
+              </a>
+            </div>
+
+            <div class="ficha-nurse-box">
+              <div class="nurse-box-icon"><i class="fas fa-user-nurse"></i></div>
+              <div class="nurse-box-info">
+                <span class="nurse-box-label">Enfermera Titular Responsable</span>
+                <div class="nurse-box-name">{{ enfermeraSupervisadaActual?.nombre_completo || pacienteFichaCompleta.enfermeraNombre || 'Personal Asignado' }}</div>
+                <div class="nurse-box-zone"><i class="fas fa-map-pin"></i> Zona: {{ enfermeraSupervisadaActual?.zona || pacienteFichaCompleta.zonaTrabajo || pacienteFichaCompleta.zona || '11 LEÓN' }}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Evaluación de Salud y Discapacidades -->
+          <div class="ficha-card-block full-width">
+            <div class="ficha-card-title">
+              <div class="title-icon-wrap"><i class="fas fa-heart-pulse"></i></div>
+              <span>Condición de Salud y Discapacidades Evaluadas</span>
+            </div>
+
+            <div class="discapacidades-grid">
+              <div class="disc-pill" [class.disc-activa]="pacienteFichaCompleta.discapacidadMotriz">
+                <i class="fas fa-wheelchair"></i>
+                <div class="disc-info">
+                  <span class="disc-title">Motriz</span>
+                  <span class="disc-status">{{ pacienteFichaCompleta.discapacidadMotriz ? 'Diagnosticada' : 'Sin reporte' }}</span>
+                </div>
+              </div>
+
+              <div class="disc-pill" [class.disc-activa]="pacienteFichaCompleta.discapacidadVisual">
+                <i class="fas fa-eye-slash"></i>
+                <div class="disc-info">
+                  <span class="disc-title">Visual</span>
+                  <span class="disc-status">{{ pacienteFichaCompleta.discapacidadVisual ? 'Diagnosticada' : 'Sin reporte' }}</span>
+                </div>
+              </div>
+
+              <div class="disc-pill" [class.disc-activa]="pacienteFichaCompleta.discapacidadAuditiva">
+                <i class="fas fa-ear-deaf"></i>
+                <div class="disc-info">
+                  <span class="disc-title">Auditiva</span>
+                  <span class="disc-status">{{ pacienteFichaCompleta.discapacidadAuditiva ? 'Diagnosticada' : 'Sin reporte' }}</span>
+                </div>
+              </div>
+
+              <div class="disc-pill" [class.disc-activa]="pacienteFichaCompleta.discapacidadIntelectual">
+                <i class="fas fa-brain"></i>
+                <div class="disc-info">
+                  <span class="disc-title">Intelectual</span>
+                  <span class="disc-status">{{ pacienteFichaCompleta.discapacidadIntelectual ? 'Diagnosticada' : 'Sin reporte' }}</span>
+                </div>
+              </div>
+
+              <div class="disc-pill" [class.disc-activa]="pacienteFichaCompleta.discapacidadPsicosocial">
+                <i class="fas fa-head-side-virus"></i>
+                <div class="disc-info">
+                  <span class="disc-title">Psicosocial</span>
+                  <span class="disc-status">{{ pacienteFichaCompleta.discapacidadPsicosocial ? 'Diagnosticada' : 'Sin reporte' }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="ficha-observaciones" *ngIf="pacienteFichaCompleta.observaciones || pacienteFichaCompleta.motivoNoVisita || pacienteFichaCompleta.diagnostico">
+              <div class="obs-title"><i class="fas fa-clipboard-check"></i> Observaciones de Campo / Diagnóstico Clínico:</div>
+              <div class="obs-content">
+                {{ pacienteFichaCompleta.observaciones || pacienteFichaCompleta.motivoNoVisita || pacienteFichaCompleta.diagnostico }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Actions: ÚNICAMENTE CERRAR FICHA -->
+      <div class="modal-footer ficha-modal-footer">
+        <button type="button" class="btn-ficha-close" (click)="cerrarModalFichaCompleta()">
+          <i class="fas fa-check"></i> Cerrar Ficha
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ⭐ APARTADO DE DIRECCIONES NO ENCONTRADAS (MODAL EXCLUSIVO) -->
   <div class="modal-sin-ubicacion-backdrop" *ngIf="mostrarModalSinUbicacion" (click)="cerrarModalSinUbicacion()">
     <div class="modal-sin-ubicacion-container" (click)="$event.stopPropagation()">
@@ -690,7 +950,7 @@
             </div>
             <h3 class="suh-title">Apartado de Direcciones No Encontradas</h3>
             <p class="suh-subtitle">
-              Pacientes cuya dirección no pudo ser geocodificada o fue marcada como no encontrada. Están <strong>excluidos del mapa operativo</strong> para evitar errores de ruta en campo.
+              Pacientes cuya dirección no pudo ser geocodificada o fue marcada como no encontrada. Están <strong>excluidos del mapa operativo</strong> para evitar errores de ruta en campo, pero puedes <strong>corregir su dirección aquí mismo</strong> para ubicarlos en el mapa.
             </p>
           </div>
         </div>
@@ -784,6 +1044,12 @@
             <!-- BOTONES DE ACCIÓN -->
             <div class="suc-footer">
               <div class="suc-actions-left">
+                <button type="button"
+                        class="btn-suc-action btn-edit-addr"
+                        (click)="abrirModalEditarSinUbicacion(p, true)"
+                        title="Corregir dirección y ubicar en el mapa">
+                  <i class="fas fa-pen-to-square"></i> Corregir Dirección
+                </button>
                 <a *ngIf="p.telefono && p.telefono !== 'Sin teléfono'"
                    [href]="'tel:' + p.telefono"
                    class="btn-suc-action btn-call"
@@ -814,11 +1080,269 @@
       <div class="sin-ub-dialog-footer">
         <span class="footer-note">
           <i class="fas fa-circle-info"></i>
-          Para que estos pacientes aparezcan en el mapa, actualiza la dirección con calle, número exterior y colonia verificables.
+          Usa <strong>Corregir Dirección</strong> en cualquier tarjeta para capturar calle, número y colonia (o tu GPS actual) y ubicar al paciente en el mapa operativo.
         </span>
         <button type="button" class="btn-close-dialog" (click)="cerrarModalSinUbicacion()">
           Cerrar Apartado
         </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ⭐ MODAL DE CORRECCIÓN DE DIRECCIÓN Y GEORREFERENCIACIÓN -->
+  <div class="modal-sin-ubicacion-backdrop sub-modal-edit" *ngIf="pacienteEditandoUbicacion" (click)="cerrarModalEditarSinUbicacion(true)">
+    <div class="modal-dialog-editar" (click)="$event.stopPropagation()">
+
+      <div class="modal-header-hero">
+        <div class="header-title-group">
+          <div class="header-icon-circle-premium">
+            <i class="fas fa-map-pin"></i>
+          </div>
+          <div>
+            <div class="header-pretitle">Corrección Territorial Cuidalia</div>
+            <h3>Corregir Dirección y Ubicar en Mapa</h3>
+            <p class="subtitle">Actualiza el domicilio, referencias o captura tu GPS actual para geolocalizar al paciente</p>
+          </div>
+        </div>
+        <button type="button" class="btn-dialog-close-round" (click)="cerrarModalEditarSinUbicacion(true)" title="Cerrar">
+          &times;
+        </button>
+      </div>
+
+      <div class="editar-dialog-body">
+        <!-- Tarjeta resumen del paciente -->
+        <div class="patient-hero-card">
+          <div class="hero-avatar-box">
+            <div class="hero-avatar">{{ getInicialesPaciente(pacienteEditandoUbicacion.nombreCompleto || pacienteEditandoUbicacion.nombre) }}</div>
+            <span class="avatar-badge-id">#{{ pacienteEditandoUbicacion.id }}</span>
+          </div>
+          <div class="hero-details">
+            <div class="hero-name-row">
+              <h4 class="hero-patient-name">{{ pacienteEditandoUbicacion.nombreCompleto || pacienteEditandoUbicacion.nombre }}</h4>
+              <span class="badge-estatus-chip">
+                <span class="dot"></span>
+                {{ pacienteEditandoUbicacion.estatus || 'PENDIENTE' }}
+              </span>
+            </div>
+            <div class="hero-meta-pills">
+              <span class="meta-pill pill-programa">
+                <i class="fas fa-heart-pulse"></i> {{ pacienteEditandoUbicacion.programa || 'PAM' }}
+              </span>
+              <span class="meta-pill" *ngIf="pacienteEditandoUbicacion.curp">
+                <i class="fas fa-id-card"></i> {{ pacienteEditandoUbicacion.curp }}
+              </span>
+              <span class="meta-pill pill-finado-indicator" *ngIf="formEditUbicacion.finado">
+                <i class="fas fa-ribbon"></i> FINADO
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <form class="form-editar-paciente" (ngSubmit)="guardarYUbicarEnMapa()">
+          <!-- MÓDULO 1: DOMICILIO -->
+          <div class="form-module-card">
+            <div class="module-header">
+              <div class="module-icon icon-location">
+                <i class="fas fa-location-dot"></i>
+              </div>
+              <div class="module-title-box">
+                <h5>Domicilio y Ubicación en Campo</h5>
+                <span class="module-desc">Ingresa calle, número y colonia verificables o usa el GPS de tu dispositivo</span>
+              </div>
+            </div>
+            <div class="module-body">
+              <div class="form-row">
+                <div class="form-group flex-2">
+                  <label>Calle y Número Exterior / Interior <span class="req">*</span></label>
+                  <div class="input-icon-wrap">
+                    <i class="fas fa-road"></i>
+                    <input
+                      type="text"
+                      name="calleNumero"
+                      [(ngModel)]="formEditUbicacion.calleNumero"
+                      class="form-control"
+                      placeholder="Ej. Blvd. Adolfo López Mateos #415"
+                      required
+                    />
+                  </div>
+                </div>
+                <div class="form-group flex-1">
+                  <label>Colonia / Fraccionamiento <span class="req">*</span></label>
+                  <div class="input-icon-wrap">
+                    <i class="fas fa-map-marked-alt"></i>
+                    <input
+                      type="text"
+                      name="colonia"
+                      [(ngModel)]="formEditUbicacion.colonia"
+                      class="form-control"
+                      placeholder="Ej. Rivera de la Presa"
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group flex-1">
+                  <label>Referencia 1 (Entre calles)</label>
+                  <div class="input-icon-wrap">
+                    <i class="fas fa-signs-post"></i>
+                    <input
+                      type="text"
+                      name="ref1"
+                      [(ngModel)]="formEditUbicacion.ref1"
+                      class="form-control"
+                      placeholder="Ej. Entre calle Hidalgo y Juárez"
+                    />
+                  </div>
+                </div>
+                <div class="form-group flex-1">
+                  <label>Referencia 2 (Fachada / Punto cercano)</label>
+                  <div class="input-icon-wrap">
+                    <i class="fas fa-house"></i>
+                    <input
+                      type="text"
+                      name="ref2"
+                      [(ngModel)]="formEditUbicacion.ref2"
+                      class="form-control"
+                      placeholder="Ej. Casa color crema, portón café"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Captura opcional de GPS exacto -->
+              <div class="gps-capture-row">
+                <button
+                  type="button"
+                  class="btn-gps-capture"
+                  (click)="capturarGpsActualParaEdicion()"
+                  [disabled]="capturandoGpsEdicion">
+                  <i class="fas" [class.fa-crosshairs]="!capturandoGpsEdicion" [class.fa-spinner]="capturandoGpsEdicion" [class.fa-spin]="capturandoGpsEdicion"></i>
+                  <span>{{ capturandoGpsEdicion ? 'Obteniendo GPS...' : 'Usar mi ubicación GPS actual (opcional)' }}</span>
+                </button>
+                <span class="gps-captured-pill" *ngIf="formEditUbicacion.latManual && formEditUbicacion.lngManual">
+                  <i class="fas fa-check-circle"></i>
+                  GPS fijado: {{ formEditUbicacion.latManual | number:'1.5-5' }}, {{ formEditUbicacion.lngManual | number:'1.5-5' }}
+                  <button type="button" class="btn-clear-gps" (click)="limpiarGpsEdicion()" title="Quitar GPS manual">&times;</button>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- MÓDULO 2: TELÉFONOS -->
+          <div class="form-module-card">
+            <div class="module-header">
+              <div class="module-icon icon-phone">
+                <i class="fas fa-phone"></i>
+              </div>
+              <div class="module-title-box">
+                <h5>Contacto Telefónico</h5>
+                <span class="module-desc">Actualiza los teléfonos del paciente o familiar si cambiaron</span>
+              </div>
+            </div>
+            <div class="module-body">
+              <div class="form-row">
+                <div class="form-group flex-1">
+                  <label>
+                    <span>Teléfono Celular</span>
+                    <span class="badge-wa"><i class="fab fa-whatsapp"></i> WhatsApp</span>
+                  </label>
+                  <div class="input-icon-wrap">
+                    <i class="fas fa-mobile-screen-button"></i>
+                    <input
+                      type="tel"
+                      name="telefonoCelular"
+                      [(ngModel)]="formEditUbicacion.telefonoCelular"
+                      class="form-control"
+                      placeholder="Ej. 4771234567"
+                    />
+                  </div>
+                </div>
+                <div class="form-group flex-1">
+                  <label>
+                    <span>Teléfono Fijo / Alterno</span>
+                    <span class="badge-fijo"><i class="fas fa-phone-volume"></i> Alterno</span>
+                  </label>
+                  <div class="input-icon-wrap">
+                    <i class="fas fa-phone"></i>
+                    <input
+                      type="tel"
+                      name="telefonoFijo"
+                      [(ngModel)]="formEditUbicacion.telefonoFijo"
+                      class="form-control"
+                      placeholder="Ej. 4777654321"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MÓDULO 3: CONDICIÓN VITAL -->
+          <div class="form-module-card">
+            <div class="module-header">
+              <div class="module-icon icon-vital">
+                <i class="fas fa-notes-medical"></i>
+              </div>
+              <div class="module-title-box">
+                <h5>Condición del Paciente</h5>
+                <span class="module-desc">Confirma si el beneficiario continúa activo en visitas domiciliarias</span>
+              </div>
+            </div>
+            <div class="module-body">
+              <div class="condition-toggles-modern">
+                <button
+                  type="button"
+                  class="btn-condition-toggle-card"
+                  [class.active]="!formEditUbicacion.finado"
+                  (click)="onEstatusVivoEdicion()">
+                  <div class="condition-toggle-icon vivo">
+                    <i class="fas fa-user-check"></i>
+                  </div>
+                  <div class="condition-toggle-info">
+                    <strong>Paciente Activo</strong>
+                    <span>Geolocalizar en mapa operativo para seguimiento</span>
+                  </div>
+                  <i class="fas fa-circle-check condition-check" *ngIf="!formEditUbicacion.finado"></i>
+                </button>
+
+                <button
+                  type="button"
+                  class="btn-condition-toggle-card btn-finado-card"
+                  [class.active]="formEditUbicacion.finado"
+                  (click)="onEstatusFinadoEdicion()">
+                  <div class="condition-toggle-icon finado">
+                    <i class="fas fa-ribbon"></i>
+                  </div>
+                  <div class="condition-toggle-info">
+                    <strong>Reportar como Finado</strong>
+                    <span>Registrar defunción y actualizar estatus del padrón</span>
+                  </div>
+                  <i class="fas fa-circle-check condition-check" *ngIf="formEditUbicacion.finado"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="dialog-footer-modern">
+            <button
+              type="button"
+              class="btn-cancel-modern"
+              (click)="cerrarModalEditarSinUbicacion(true)"
+              [disabled]="guardandoUbicacion">
+              <i class="fas fa-arrow-left"></i> Volver al listado
+            </button>
+            <button
+              type="submit"
+              class="btn-save-modern"
+              [disabled]="guardandoUbicacion">
+              <i class="fas" [class.fa-map-location-dot]="!guardandoUbicacion" [class.fa-spinner]="guardandoUbicacion" [class.fa-spin]="guardandoUbicacion"></i>
+              <span>{{ guardandoUbicacion ? 'Geolocalizando y guardando...' : 'Guardar y Ubicar en Mapa' }}</span>
+            </button>
+          </div>
+        </form>
       </div>
 
     </div>

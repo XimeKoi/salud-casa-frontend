@@ -49,6 +49,16 @@
   <meta name="application-name" content="Cuidalia">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <script>
+    window.__cuidaliaInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      window.__cuidaliaInstallPrompt = e;
+    });
+    window.addEventListener('appinstalled', function () {
+      window.__cuidaliaInstallPrompt = null;
+    });
+  </script>
 </head>
 
 <body>

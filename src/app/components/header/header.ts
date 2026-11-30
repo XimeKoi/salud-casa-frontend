@@ -4,6 +4,8 @@ import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
 import { MenuService } from '../../services/menu.service';
+import { NotificacionesService } from '../../services/notificaciones.service';
+import { EnlaceService } from '../../services/enlace.service';
 
 @Component({
   selector: 'app-header',
@@ -14,7 +16,8 @@ import { MenuService } from '../../services/menu.service';
 })
 export class HeaderComponent implements OnInit, OnDestroy {
   sidebarOpen = false;
-  cantidadNotificaciones = 3;
+  cantidadNotificaciones = 0;
+  totalIncidenciasPendientes = 0;
   esRutaMapa = true;
 
   // Estado de conexión y PWA
@@ -28,10 +31,14 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   private menuSub?: Subscription;
   private routerSub?: Subscription;
+  private notifSub?: Subscription;
+  private incSub?: Subscription;
 
   constructor(
     private router: Router,
     public menuService: MenuService,
+    private notificacionesService: NotificacionesService,
+    private enlaceService: EnlaceService,
     private cdr: ChangeDetectorRef
   ) {
     this.calcularEsRutaMapa();
@@ -47,6 +54,20 @@ export class HeaderComponent implements OnInit, OnDestroy {
       this.sidebarOpen = open;
       this.cdr.markForCheck();
     });
+
+    this.notificacionesService.cargarNotificaciones();
+    this.notifSub = this.notificacionesService.getContador().subscribe(c => {
+      this.cantidadNotificaciones = Number(c?.noLeidas || 0);
+      this.cdr.markForCheck();
+    });
+
+    if (this.isEnlace || this.isDistrital) {
+      this.incSub = this.enlaceService.getIncidenciasPendientesCount().subscribe(count => {
+        this.totalIncidenciasPendientes = count;
+        this.cdr.markForCheck();
+      });
+      this.enlaceService.getIncidencias().subscribe();
+    }
 
     if (typeof window !== 'undefined') {
       this.isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
@@ -67,9 +88,15 @@ export class HeaderComponent implements OnInit, OnDestroy {
       window.addEventListener('online', this.onlineListener);
       window.addEventListener('offline', this.offlineListener);
 
+      if ((window as any).__cuidaliaInstallPrompt) {
+        this.deferredPrompt = (window as any).__cuidaliaInstallPrompt;
+        this.canInstall = true;
+      }
+
       window.addEventListener('beforeinstallprompt', (e: Event) => {
         e.preventDefault();
         this.deferredPrompt = e;
+        (window as any).__cuidaliaInstallPrompt = e;
         this.canInstall = true;
         this.cdr.markForCheck();
       });
@@ -77,24 +104,28 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   instalarApp() {
-    if (this.deferredPrompt) {
-      this.deferredPrompt.prompt();
-      this.deferredPrompt.userChoice.then((choice: any) => {
+    const promptEvent = this.deferredPrompt || (window as any).__cuidaliaInstallPrompt;
+    if (promptEvent) {
+      promptEvent.prompt();
+      promptEvent.userChoice.then((choice: any) => {
         if (choice && choice.outcome === 'accepted') {
           this.canInstall = false;
         }
         this.deferredPrompt = null;
+        (window as any).__cuidaliaInstallPrompt = null;
       });
     } else if (this.isIos) {
-      alert('Para instalar en iPhone/iPad: toca el botón Compartir de Safari y luego "Agregar a pantalla de inicio"');
+      alert('Para instalar en iPhone/iPad: abre el enlace en Safari, toca Compartir y luego "Agregar a inicio".');
     } else {
-      alert('Para instalar en tu teléfono: abre el menú del navegador (3 puntos) y selecciona "Instalar aplicación" o "Agregar a pantalla principal"');
+      alert('Para instalar en tu celular o tablet: abre el enlace en Chrome, toca los 3 puntos (⋮) arriba a la derecha y selecciona "Instalar aplicación".');
     }
   }
 
   ngOnDestroy() {
     this.menuSub?.unsubscribe();
     this.routerSub?.unsubscribe();
+    this.notifSub?.unsubscribe();
+    this.incSub?.unsubscribe();
     if (typeof window !== 'undefined') {
       if (this.onlineListener) window.removeEventListener('online', this.onlineListener);
       if (this.offlineListener) window.removeEventListener('offline', this.offlineListener);
@@ -129,30 +160,53 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   get totalNotificaciones(): number {
-    if (this.isEnlace) {
-      try {
-        const raw = localStorage.getItem('incidencias');
-        if (raw) {
-          const list = JSON.parse(raw);
-          if (Array.isArray(list)) {
-            const pendientes = list.filter((i: any) => !i.resuelta && i.estado !== 'resuelta');
-            return pendientes.length;
-          }
-        }
-      } catch (e) {}
-      return 5;
-    }
     return this.cantidadNotificaciones;
+  }
+
+  get nombreUsuario(): string {
+    try {
+      const userStr = localStorage.getItem('userData');
+      if (userStr) {
+        const u = JSON.parse(userStr);
+        if (u.nombre) {
+          const primerNombre = u.nombre.trim().split(' ')[0];
+          return primerNombre.toUpperCase();
+        }
+        if (u.username) {
+          return u.username.toUpperCase();
+        }
+      }
+      if (this.isEnlace) {
+        return 'ALMA';
+      }
+      if (this.isDistrital) {
+        return 'RAFAEL';
+      }
+    } catch (e) {}
+    return 'ALMA';
+  }
+
+  get isDistrital(): boolean {
+    try {
+      const rol = localStorage.getItem('rol');
+      if (rol === 'distrital') return true;
+      const userStr = localStorage.getItem('userData');
+      if (userStr) {
+        const u = JSON.parse(userStr);
+        return u.role === 'distrital';
+      }
+    } catch (e) {}
+    return false;
   }
 
   get isEnlace(): boolean {
     try {
       const rol = localStorage.getItem('rol');
-      if (rol === 'enlace' || rol === 'distrital' || rol === 'admin') return true;
+      if (rol === 'enlace') return true;
       const userStr = localStorage.getItem('userData');
       if (userStr) {
         const u = JSON.parse(userStr);
-        return u.role === 'enlace' || u.role === 'distrital' || u.role === 'admin';
+        return u.role === 'enlace';
       }
     } catch (e) {}
     return false;
@@ -162,6 +216,27 @@ export class HeaderComponent implements OnInit, OnDestroy {
     console.log(`Navegando a: ${section}`);
     this.closeSidebar();
     switch (section) {
+      case 'distrital-dashboard':
+        this.router.navigate(['/distrital/dashboard']);
+        break;
+      case 'distrital-enfermeras':
+        this.router.navigate(['/distrital/enfermeras']);
+        break;
+      case 'distrital-rendimiento':
+        this.router.navigate(['/distrital/rendimiento']);
+        break;
+      case 'distrital-pacientes':
+        this.router.navigate(['/distrital/pacientes']);
+        break;
+      case 'distrital-incidencias':
+        this.router.navigate(['/distrital/incidencias']);
+        break;
+      case 'distrital-evidencias':
+        this.router.navigate(['/distrital/evidencias']);
+        break;
+      case 'evidencias':
+        this.router.navigate(['/evidencias']);
+        break;
       case 'enlace-dashboard':
         this.router.navigate(['/enlace/dashboard']);
         break;
@@ -176,6 +251,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
         break;
       case 'enlace-incidencias':
         this.router.navigate(['/enlace/incidencias']);
+        break;
+      case 'enlace-evidencias':
+        this.router.navigate(['/enlace/evidencias']);
         break;
       case 'dashboard':
         this.router.navigate(['/dashboard']);
@@ -220,10 +298,21 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   logout() {
     console.log('Cerrando sesión...');
+    if (typeof document !== 'undefined') {
+      document.body.classList.remove('theme-distrital');
+    }
+    this.notificacionesService.limpiarEstadoEnMemoria();
     localStorage.removeItem('token');
     localStorage.removeItem('rol');
+    localStorage.removeItem('user_role');
     localStorage.removeItem('userData');
+    localStorage.removeItem('usuario');
+    localStorage.removeItem('currentUser');
     localStorage.removeItem('isAuthenticated');
+    sessionStorage.removeItem('rol');
+    sessionStorage.removeItem('user_role');
+    sessionStorage.removeItem('usuario');
+    sessionStorage.removeItem('enlace_enfermera_mapa');
     this.router.navigate(['/login']);
   }
 }

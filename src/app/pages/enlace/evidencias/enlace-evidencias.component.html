@@ -1,0 +1,612 @@
+<!-- src/app/pages/enlace/evidencias/enlace-evidencias.component.html -->
+
+<div class="enlace-evidencias-page">
+
+  <!-- ========================================================= -->
+  <!-- 1. HERO HEADER ROYAL BURGUNDY & GOLD                      -->
+  <!-- ========================================================= -->
+  <header class="page-header">
+    <div class="header-glow-gold"></div>
+    <div class="header-glow-ruby"></div>
+
+    <div class="header-main-row">
+      <div class="header-title-box">
+        <app-page-header-nav></app-page-header-nav>
+        <div class="header-icon-wrapper">
+          <i class="fas fa-folder-open"></i>
+        </div>
+        <div class="header-texts">
+          <div class="header-rank-pill">
+            <span class="pulse-dot"></span>
+            <span *ngIf="enVistaDistrital">JEFATURA DISTRITAL</span>
+            <span *ngIf="!enVistaDistrital">DISTRITO 03 LEÓN · {{ enfermeras.length }} BRIGADAS · {{ totalArchivosDistrito | number }} ARCHIVOS · {{ totalEnfermerasAlDia }} AL DÍA HOY</span>
+          </div>
+          <h1>{{ enVistaDistrital ? 'Evidencias Digitales Distritales' : 'Supervisión de Evidencias Digitales' }}</h1>
+          <p class="header-subtitle">
+            Auditoría de carpetas institucionales, fotografías de campo, visitas en tablet y acreditaciones del personal
+          </p>
+        </div>
+      </div>
+
+      <div class="header-right-controls">
+        <div class="hero-scope-pill" role="tablist">
+          <button type="button" [class.active]="vistaModo === 'matriz'" (click)="volverAMatriz()">
+            <i class="fas fa-table-cells-large"></i>
+            <span>Directorio ({{ enfermeras.length }})</span>
+          </button>
+          <button type="button" [class.active]="vistaModo === 'detalle'" (click)="vistaModo = 'detalle'; cargarEvidenciasEnfermera()">
+            <i class="fas fa-folder-open"></i>
+            <span>Auditoría Individual</span>
+          </button>
+        </div>
+
+        <button type="button" class="btn-header-gold" (click)="cargarDatos()" [disabled]="loading" title="Actualizar evidencias">
+          <i class="fas fa-rotate" [class.fa-spin]="loading"></i>
+          <span>{{ loading ? 'Actualizando...' : 'Actualizar' }}</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="content-wrapper">
+
+    <!-- ======================================================== -->
+    <!-- VISTA 1: MATRIZ VIBRANTE DE CARPETAS POR ENFERMERA       -->
+    <!-- ======================================================== -->
+    <section class="matrix-section" *ngIf="vistaModo === 'matriz'">
+
+      <!-- BARRA DE PESTAÑAS COLORIDAS + BÚSQUEDA -->
+      <div class="matrix-workspace-card">
+        <div class="matrix-tabs-header">
+          <div class="quick-status-pills">
+            <button type="button" class="pill-filter-btn tab-all" [class.active]="filtroCarpeta === 'todas'" (click)="setFiltroCarpeta('todas')">
+              <i class="fas fa-layer-group"></i>
+              <span>Todas</span>
+              <span class="pill-cnt">{{ enfermeras.length }}</span>
+            </button>
+            <button type="button" class="pill-filter-btn tab-ok" [class.active]="filtroCarpeta === 'al_dia'" (click)="setFiltroCarpeta('al_dia')">
+              <i class="fas fa-circle-check"></i>
+              <span>Con Evidencia Hoy</span>
+              <span class="pill-cnt">{{ totalEnfermerasAlDia }}</span>
+            </button>
+            <button type="button" class="pill-filter-btn tab-sky" [class.active]="filtroCarpeta === 'con_archivos'" (click)="setFiltroCarpeta('con_archivos')">
+              <i class="fas fa-folder-check"></i>
+              <span>Con Archivos</span>
+              <span class="pill-cnt">{{ totalConArchivos }}</span>
+            </button>
+            <button type="button" class="pill-filter-btn tab-amber" [class.active]="filtroCarpeta === 'sin_archivos'" (click)="setFiltroCarpeta('sin_archivos')">
+              <i class="fas fa-folder-minus"></i>
+              <span>Sin Archivos</span>
+              <span class="pill-cnt">{{ totalSinArchivos }}</span>
+            </button>
+          </div>
+
+          <span class="matrix-counter-chip">
+            <i class="fas fa-images"></i> {{ totalFotosPacientes | number }} fotos clínicas registradas
+          </span>
+        </div>
+
+        <div class="matrix-filter-bar">
+          <div class="search-nurse-box">
+            <i class="fas fa-magnifying-glass search-icon"></i>
+            <input
+              type="text"
+              [(ngModel)]="filtroTexto"
+              placeholder="Buscar enfermera por nombre, zona, ZS, usuario o teléfono..."
+              class="input-nurse-search"
+            />
+            <button *ngIf="filtroTexto" type="button" (click)="filtroTexto = ''" class="btn-clear-search">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+
+          <div class="filter-controls-right">
+            <div class="filter-select-wrap">
+              <i class="fas fa-location-dot select-icon"></i>
+              <select [(ngModel)]="filtroZona" class="filter-dropdown">
+                <option value="todas">Todas las Zonas ({{ listaZonas.length }})</option>
+                <option *ngFor="let z of listaZonas" [value]="z">Zona {{ z }}</option>
+              </select>
+            </div>
+
+            <div class="filter-select-wrap">
+              <i class="fas fa-arrow-down-wide-short select-icon"></i>
+              <select [(ngModel)]="ordenMatriz" class="filter-dropdown">
+                <option value="defecto">Predeterminado (ID)</option>
+                <option value="mas_archivos">Mayor cantidad de archivos</option>
+                <option value="menos_archivos">Menor cantidad de archivos</option>
+                <option value="alfabetico">Nombre alfabético (A - Z)</option>
+              </select>
+            </div>
+
+            <button *ngIf="filtroTexto || filtroZona !== 'todas' || filtroCarpeta !== 'todas'" type="button" class="btn-reset-ico"
+              (click)="filtroTexto = ''; filtroZona = 'todas'; filtroCarpeta = 'todas'" title="Limpiar filtros">
+              <i class="fas fa-rotate-left"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- GRID DE CARDS DE ENFERMERAS CON SUS 5 CARPETAS COLORIDAS -->
+        <div class="nurses-folders-grid" *ngIf="enfermerasFiltradas.length > 0">
+          <div
+            class="nurse-folder-card"
+            *ngFor="let enf of enfermerasFiltradas"
+            [class.has-today]="conteoPorEnfermera[enf.id]?.alDia">
+
+            <!-- CABECERA ROYAL BURGUNDY & GOLD DE CREDENCIAL -->
+            <div class="card-nurse-header">
+              <div class="nurse-avatar-pill">
+                {{ getIniciales(enf.nombre_completo) }}
+              </div>
+              <div class="nurse-meta-info">
+                <div class="nurse-id-row">
+                  <span class="nurse-id-badge">ID {{ enf.id_interno || enf.id }}</span>
+                  <span class="nurse-status-pill" [class.online]="conteoPorEnfermera[enf.id]?.alDia">
+                    <i class="fas" [class.fa-check-circle]="conteoPorEnfermera[enf.id]?.alDia" [class.fa-clock]="!conteoPorEnfermera[enf.id]?.alDia"></i>
+                    {{ conteoPorEnfermera[enf.id]?.alDia ? 'Al día hoy' : 'Pendiente hoy' }}
+                  </span>
+                </div>
+                <h3 class="nurse-name" [title]="enf.nombre_completo">{{ enf.nombre_completo }}</h3>
+                <p class="nurse-subtext">
+                  <span><i class="fas fa-location-dot"></i> {{ enf.zona }}</span>
+                  <span class="zs-chip">ZS {{ enf.zs }}</span>
+                </p>
+              </div>
+            </div>
+
+            <!-- MATRIZ DE LAS 5 CARPETAS OFICIALES A COLOR -->
+            <div class="folders-badges-container">
+              <span class="folders-legend"><i class="fas fa-folder-tree"></i> Carpetas oficiales del expediente</span>
+
+              <div class="folders-chips-row">
+                <button type="button" class="folder-tile-btn f-cursos"
+                  [class.has-files]="(conteoPorEnfermera[enf.id]?.cursos || 0) > 0"
+                  (click)="abrirCarpetaEnfermera(enf, 'Cursos')" title="Ver carpeta de Cursos">
+                  <i class="fas fa-graduation-cap folder-icon"></i>
+                  <div class="tile-info">
+                    <span class="tile-title">Cursos</span>
+                    <b class="tile-count">{{ conteoPorEnfermera[enf.id]?.cursos || 0 }}</b>
+                  </div>
+                </button>
+
+                <button type="button" class="folder-tile-btn f-docs"
+                  [class.has-files]="(conteoPorEnfermera[enf.id]?.documentos || 0) > 0"
+                  (click)="abrirCarpetaEnfermera(enf, 'Documentos')" title="Ver carpeta de Documentos">
+                  <i class="fas fa-file-lines folder-icon"></i>
+                  <div class="tile-info">
+                    <span class="tile-title">Documentos</span>
+                    <b class="tile-count">{{ conteoPorEnfermera[enf.id]?.documentos || 0 }}</b>
+                  </div>
+                </button>
+
+                <button type="button" class="folder-tile-btn f-fotos"
+                  [class.has-files]="(conteoPorEnfermera[enf.id]?.fotos || 0) > 0"
+                  (click)="abrirCarpetaEnfermera(enf, 'Foto de fotográfica (pacientes realizados)')" title="Ver Fotos de Pacientes">
+                  <i class="fas fa-camera folder-icon"></i>
+                  <div class="tile-info">
+                    <span class="tile-title">Fotos Pac.</span>
+                    <b class="tile-count">{{ conteoPorEnfermera[enf.id]?.fotos || 0 }}</b>
+                  </div>
+                </button>
+
+                <button type="button" class="folder-tile-btn f-tablet"
+                  [class.has-files]="(conteoPorEnfermera[enf.id]?.visitas || 0) > 0"
+                  (click)="abrirCarpetaEnfermera(enf, 'Visitas (fotos y video pacientes en la tablet)')" title="Ver Visitas en Tablet">
+                  <i class="fas fa-tablet-screen-button folder-icon"></i>
+                  <div class="tile-info">
+                    <span class="tile-title">En Tablet</span>
+                    <b class="tile-count">{{ conteoPorEnfermera[enf.id]?.visitas || 0 }}</b>
+                  </div>
+                </button>
+
+                <button type="button" class="folder-tile-btn f-inc"
+                  [class.has-files]="(conteoPorEnfermera[enf.id]?.incidencias || 0) > 0"
+                  (click)="abrirCarpetaEnfermera(enf, 'Incidencias')" title="Ver Incidencias de Campo">
+                  <i class="fas fa-triangle-exclamation folder-icon"></i>
+                  <div class="tile-info">
+                    <span class="tile-title">Incidencias</span>
+                    <b class="tile-count">{{ conteoPorEnfermera[enf.id]?.incidencias || 0 }}</b>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- FOOTER DE LA CARD -->
+            <div class="card-nurse-footer">
+              <div class="footer-stats">
+                <span class="total-files-badge">
+                  <i class="fas fa-paperclip"></i>
+                  <strong>{{ conteoPorEnfermera[enf.id]?.total || 0 }}</strong> archivos
+                </span>
+              </div>
+
+              <button type="button" class="btn-audit-nurse" (click)="abrirCarpetaEnfermera(enf)">
+                <span>Auditar</span>
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- EMPTY STATE -->
+        <div class="empty-state-box" *ngIf="enfermerasFiltradas.length === 0">
+          <div class="empty-ico-wrap"><i class="fas fa-user-slash"></i></div>
+          <h3>No se encontraron enfermeras con los filtros aplicados</h3>
+          <p>Intenta cambiar el término de búsqueda o seleccionar "Todas las Zonas".</p>
+          <button type="button" class="btn-reset-filters" (click)="filtroTexto = ''; filtroZona = 'todas'; filtroCarpeta = 'todas'">
+            <i class="fas fa-rotate-left"></i> Restablecer filtros
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- VISTA 2: AUDITORÍA DETALLADA DE EXPEDIENTE INDIVIDUAL    -->
+    <!-- ======================================================== -->
+    <section class="detail-section" *ngIf="vistaModo === 'detalle'">
+
+      <!-- TARJETA PROTAGONISTA DE ENFERMERA CON SELECTOR BUSCABLE AMPLIO -->
+      <div class="ev-nurse-showcase" *ngIf="enfermeraActual">
+        <div class="ev-ns-accent"></div>
+        <div class="ev-ns-left">
+          <button type="button" class="btn-return-icon" (click)="volverAMatriz()" title="Volver al Directorio">
+            <i class="fas fa-arrow-left"></i>
+          </button>
+
+          <div class="ev-ns-avatar">{{ getIniciales(enfermeraActual.nombre_completo) }}</div>
+
+          <div class="ev-ns-info">
+            <div class="ev-ns-badges">
+              <span class="tag-index">BRIGADA {{ indiceEnfermeraActual + 1 }} DE {{ enfermeras.length }}</span>
+              <span class="tag-wine"><i class="fas fa-map-pin"></i> {{ enfermeraActual.zona }}</span>
+              <span class="tag-gold"><i class="fas fa-layer-group"></i> ZS {{ enfermeraActual.zs }}</span>
+              <span class="tag-emerald"><i class="fas fa-folder-open"></i> {{ resumenEnfermeraActual.total }} archivos</span>
+            </div>
+
+            <div class="ev-picker-row">
+              <div class="ev-picker-wrap">
+                <button type="button" class="ev-picker-trigger" (click)="togglePicker()">
+                  <span class="ev-pt-name">{{ enfermeraActual.nombre_completo }}</span>
+                  <span class="ev-pt-chip">Cambiar</span>
+                  <i class="fas fa-chevron-down" [class.rotated]="pickerAbierto"></i>
+                </button>
+
+                <div class="ev-picker-popover" *ngIf="pickerAbierto">
+                  <div class="ev-pp-search">
+                    <i class="fas fa-magnifying-glass"></i>
+                    <input type="text" [(ngModel)]="busquedaPicker" placeholder="Buscar enfermera, zona o ZS..." autofocus />
+                  </div>
+                  <div class="ev-pp-list">
+                    <button type="button" class="ev-pp-item"
+                      *ngFor="let enf of enfermerasPickerFiltradas"
+                      [class.active]="enf.id === idEnfermeraSeleccionada"
+                      (click)="seleccionarEnfermeraDetalle(enf.id)">
+                      <div class="ev-pp-av">{{ getIniciales(enf.nombre_completo) }}</div>
+                      <div class="ev-pp-info">
+                        <strong>{{ enf.nombre_completo }}</strong>
+                        <span>{{ enf.zona }} · ZS {{ enf.zs }}</span>
+                      </div>
+                      <span class="ev-pp-cnt">{{ conteoPorEnfermera[enf.id]?.total || 0 }} arch.</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ev-stepper">
+                <button type="button" (click)="navegarEnfermera(-1)" title="Enfermera anterior">
+                  <i class="fas fa-chevron-left"></i>
+                </button>
+                <button type="button" (click)="navegarEnfermera(1)" title="Siguiente enfermera">
+                  <i class="fas fa-chevron-right"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn-back-matrix" (click)="volverAMatriz()">
+          <i class="fas fa-table-cells-large"></i>
+          <span>Ver Todas las Enfermeras</span>
+        </button>
+      </div>
+
+      <!-- PESTAÑAS COLORIDAS DE LAS 5 CARPETAS OFICIALES -->
+      <nav class="folders-tabs-bar">
+        <button
+          type="button"
+          class="folder-tab"
+          *ngFor="let c of carpetasOficiales"
+          [class.active]="carpetaActiva === c"
+          (click)="cambiarCarpeta(c)">
+          <i class="fas" [ngClass]="{
+            'fa-graduation-cap': c === 'Cursos',
+            'fa-file-lines': c === 'Documentos',
+            'fa-camera': c === 'Foto de fotográfica (pacientes realizados)',
+            'fa-tablet-screen-button': c === 'Visitas (fotos y video pacientes en la tablet)',
+            'fa-triangle-exclamation': c === 'Incidencias'
+          }"></i>
+          <span class="tab-title">{{ c }}</span>
+          <span class="tab-count-chip">
+            {{ c === 'Cursos' ? resumenEnfermeraActual.cursos :
+               c === 'Documentos' ? resumenEnfermeraActual.documentos :
+               c === 'Foto de fotográfica (pacientes realizados)' ? resumenEnfermeraActual.fotos :
+               c === 'Visitas (fotos y video pacientes en la tablet)' ? resumenEnfermeraActual.visitas :
+               resumenEnfermeraActual.incidencias }}
+          </span>
+          <span class="tab-auto-chip" *ngIf="c === 'Incidencias'">Auto</span>
+        </button>
+      </nav>
+
+      <!-- PANEL DE CARGA Y CAPTURA DE FOTOS / ARCHIVOS -->
+      <section class="upload-panel-card">
+        <div class="upload-dropzone">
+          <div class="upload-icon-circle">
+            <i class="fas fa-cloud-arrow-up"></i>
+          </div>
+          <h3>Cargar Evidencias en «{{ carpetaActiva }}»</h3>
+          <p class="upload-lead">
+            Sube o toma fotografías, videos o documentos oficiales que respalden la atención de campo
+          </p>
+
+          <div class="timestamp-guarantee-pill">
+            <i class="fas fa-clock-rotate-left"></i>
+            <span>Se registrará automáticamente la <strong>fecha y hora exacta</strong> del momento de subida</span>
+          </div>
+
+          <div class="upload-buttons-row">
+            <label class="btn-take-photo" [class.disabled]="subiendo">
+              <i class="fas fa-camera"></i>
+              <span>Tomar Foto en el Momento</span>
+              <input type="file" accept="image/*" capture="environment" (change)="onFileSelected($event)" [disabled]="subiendo" style="display: none;" />
+            </label>
+
+            <label class="btn-select-file" [class.disabled]="subiendo">
+              <i class="fas" [class.fa-folder-open]="!subiendo" [class.fa-spinner]="subiendo" [class.fa-spin]="subiendo"></i>
+              <span>{{ subiendo ? 'Guardando...' : 'Seleccionar de Galería / Archivos' }}</span>
+              <input type="file" multiple (change)="onFileSelected($event)" [disabled]="subiendo" accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx" style="display: none;" />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- GALERÍA DE ARCHIVOS EN LA CARPETA SELECCIONADA -->
+      <section class="files-gallery-section">
+        <div class="gallery-header-bar">
+          <div class="gallery-title-group">
+            <div class="gallery-ico"><i class="fas fa-images"></i></div>
+            <div>
+              <h3>Archivos en «{{ carpetaActiva }}» ({{ evidenciasEnfermeraActual.length }})</h3>
+              <p>Expediente de: <strong>{{ enfermeraActual?.nombre_completo }}</strong></p>
+            </div>
+          </div>
+
+          <button type="button" class="btn-back-link" (click)="volverAMatriz()">
+            <i class="fas fa-arrow-left"></i> Volver al directorio
+          </button>
+        </div>
+
+        <div class="files-cards-grid" *ngIf="evidenciasEnfermeraActual.length > 0">
+          <div class="file-card" *ngFor="let file of evidenciasEnfermeraActual" [ngClass]="'file-type-' + file.tipoArchivo">
+
+            <div class="file-thumbnail-wrap" (click)="abrirLightbox(file)">
+              <img *ngIf="file.tipoArchivo === 'foto'" [src]="file.urlArchivo" [alt]="file.nombreArchivo" class="thumb-img" />
+
+              <div *ngIf="file.tipoArchivo === 'video'" class="thumb-video-placeholder">
+                <i class="fas fa-video video-icon"></i>
+                <span class="video-play-badge"><i class="fas fa-play"></i></span>
+              </div>
+
+              <div *ngIf="file.tipoArchivo === 'documento'" class="thumb-doc-placeholder">
+                <i class="fas fa-file-pdf doc-icon"></i>
+              </div>
+
+              <span class="type-pill" [ngClass]="'chip-' + file.tipoArchivo">
+                {{ file.tipoArchivo | uppercase }}
+              </span>
+            </div>
+
+            <div class="file-details-body">
+              <h4 class="file-title" [title]="file.nombreArchivo">{{ file.nombreArchivo }}</h4>
+
+              <div class="file-timestamp">
+                <i class="fas fa-calendar-check"></i>
+                <span>Subido: <strong>{{ file.fechaHoraSubida }}</strong></span>
+              </div>
+
+              <div class="evidence-origin-badge" *ngIf="file.tipoArchivo === 'foto'">
+                <span class="badge-demo-photo" *ngIf="file.esDemostracion">
+                  <i class="fas fa-flask"></i> Muestra Demo
+                </span>
+                <span class="badge-field-photo" *ngIf="!file.esDemostracion">
+                  <i class="fas fa-check-circle"></i> Foto de Campo Real
+                </span>
+              </div>
+
+              <div class="file-note-box">
+                <div class="note-input-row">
+                  <i class="fas fa-pen note-icon"></i>
+                  <input
+                    type="text"
+                    [(ngModel)]="file.descripcion"
+                    (blur)="guardarNotaArchivo(file)"
+                    (keyup.enter)="guardarNotaArchivo(file)"
+                    placeholder="Capturar texto o descripción..."
+                    class="input-note-text"
+                  />
+                  <button type="button" class="btn-save-note" (click)="guardarNotaArchivo(file)"
+                    [class.saved]="notaGuardadaId === file.id"
+                    [title]="notaGuardadaId === file.id ? '¡Guardada!' : 'Guardar nota'">
+                    <i class="fas" [class.fa-check]="notaGuardadaId !== file.id" [class.fa-check-double]="notaGuardadaId === file.id"></i>
+                  </button>
+                </div>
+                <span class="note-saved-chip" *ngIf="notaGuardadaId === file.id">
+                  <i class="fas fa-check-circle"></i> Nota guardada
+                </span>
+              </div>
+
+              <div class="file-footer-row">
+                <span class="file-size-badge">{{ file.tamanoFormateado }}</span>
+
+                <div class="file-action-buttons">
+                  <button type="button" class="btn-action-sm view" (click)="abrirLightbox(file)" title="Ver tamaño completo">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button type="button" class="btn-action-sm dl" (click)="descargarArchivo(file)" title="Descargar archivo">
+                    <i class="fas fa-download"></i>
+                  </button>
+                  <button type="button" class="btn-action-sm btn-delete" (click)="eliminarArchivo(file)" title="Eliminar evidencia" *ngIf="!file.origenAutomatico">
+                    <i class="fas fa-trash-can"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="empty-folder-box" *ngIf="evidenciasEnfermeraActual.length === 0">
+          <div class="empty-folder-ico"><i class="fas fa-folder-open"></i></div>
+          <h4>Carpeta sin archivos registrados</h4>
+          <p>No se han subido evidencias en esta carpeta para <strong>{{ enfermeraActual?.nombre_completo }}</strong>.</p>
+          <p class="empty-hint">
+            <i class="fas fa-circle-info"></i> Las evidencias fotográficas y documentos oficiales aparecerán aquí conforme el personal de campo o supervisión los registre.
+          </p>
+        </div>
+      </section>
+
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODAL LIGHTBOX PARA VISUALIZACIÓN A PANTALLA COMPLETA     -->
+  <!-- ========================================================= -->
+  <div class="lightbox-backdrop" *ngIf="mostrarLightbox && archivoSeleccionado" (click)="cerrarLightbox()">
+    <div class="lightbox-modal" (click)="$event.stopPropagation()">
+      <div class="lightbox-header">
+        <div class="lightbox-title-text">
+          <i class="fas" [class.fa-file-pdf]="archivoSeleccionado.tipoArchivo === 'documento'" [class.fa-image]="archivoSeleccionado.tipoArchivo === 'foto'"></i>
+          <span>{{ archivoSeleccionado.nombreArchivo }}</span>
+        </div>
+
+        <div class="lightbox-header-actions" *ngIf="archivoSeleccionado.tipoArchivo === 'documento'">
+          <div class="doc-view-mode-tabs">
+            <button type="button" class="tab-mode-btn" [class.active]="modoVisorDoc === 'certificado'" (click)="modoVisorDoc = 'certificado'">
+              <i class="fas fa-file-lines"></i>
+              <span>Vista Nítida Oficial</span>
+            </button>
+            <button type="button" class="tab-mode-btn" [class.active]="modoVisorDoc === 'pdf'" (click)="modoVisorDoc = 'pdf'">
+              <i class="fas fa-file-pdf"></i>
+              <span>Visor PDF</span>
+            </button>
+          </div>
+          <button type="button" class="btn-head-download" (click)="descargarArchivo(archivoSeleccionado)" title="Descargar PDF Oficial">
+            <i class="fas fa-download"></i>
+            <span>Descargar .PDF</span>
+          </button>
+          <button type="button" class="btn-head-newtab" (click)="abrirEnNuevaPestana(archivoSeleccionado)" title="Abrir en pestaña nueva">
+            <i class="fas fa-arrow-up-right-from-square"></i>
+          </button>
+        </div>
+
+        <button type="button" class="btn-close-lightbox" (click)="cerrarLightbox()" title="Cerrar">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="lightbox-content">
+        <img *ngIf="archivoSeleccionado.tipoArchivo === 'foto'" [src]="archivoSeleccionado.urlArchivo" [alt]="archivoSeleccionado.nombreArchivo" class="lightbox-image" />
+
+        <div *ngIf="archivoSeleccionado.tipoArchivo === 'documento'" class="lightbox-doc-view">
+          <div class="doc-cert-paper" *ngIf="modoVisorDoc === 'certificado'">
+            <div class="cert-outer-border">
+              <div class="cert-inner-border">
+                <div class="cert-header">
+                  <div class="cert-inst-title">GOBIERNO DE MÉXICO • SECRETARÍA DE BIENESTAR</div>
+                  <div class="cert-inst-sub">PROGRAMA SOCIAL SALUD CASA POR CASA</div>
+                  <div class="cert-inst-dept">DIRECCIÓN DE ENFERMERÍA Y ATENCIÓN PRIMARIA EN SALUD</div>
+                  <div class="cert-sep-line"></div>
+                </div>
+
+                <div class="cert-doc-title">
+                  {{ archivoSeleccionado.nombreArchivo.replace('.pdf', '').replace('.PDF', '').replace(/_/g, ' ') }}
+                </div>
+                <div class="cert-doc-badge">
+                  EXPEDIENTE DIGITAL DE ACREDITACIÓN INSTITUCIONAL EN SALUD
+                </div>
+
+                <div class="cert-body">
+                  <p class="cert-lead">Se hace constar que el presente documento oficial ampara y acredita a:</p>
+                  <div class="cert-nurse-name">
+                    {{ archivoSeleccionado.nombreEnfermera || enfermeraActual?.nombre_completo || 'PERSONAL DE ENFERMERÍA' }}
+                  </div>
+                  <div class="cert-meta-grid">
+                    <div class="meta-item">
+                      <span class="m-lbl">Zona de Cobertura:</span>
+                      <strong class="m-val">{{ archivoSeleccionado.zona || enfermeraActual?.zona || '11 LEÓN' }} (Distrito 03 Guanajuato)</strong>
+                    </div>
+                    <div class="meta-item">
+                      <span class="m-lbl">Fecha de Registro Oficial:</span>
+                      <strong class="m-val">{{ archivoSeleccionado.fechaEvidencia || archivoSeleccionado.fechaHoraSubida || '2026-11-05' }}</strong>
+                    </div>
+                  </div>
+
+                  <div class="cert-desc-box">
+                    <div class="desc-lbl"><i class="fas fa-clipboard-check"></i> DESCRIPCIÓN OPERATIVA / ACREDITACIÓN ACADÉMICA:</div>
+                    <div class="desc-txt">{{ archivoSeleccionado.descripcion || 'Documento oficial registrado cronológicamente en el repositorio institucional del Distrito 03 Guanajuato.' }}</div>
+                  </div>
+                </div>
+
+                <div class="cert-signatures-row">
+                  <div class="sig-block">
+                    <div class="sig-line">_______________________________________</div>
+                    <div class="sig-role">Coordinación Distrital</div>
+                    <div class="sig-zone">Distrito 03 Guanajuato</div>
+                  </div>
+                  <div class="sig-seal-block">
+                    <div class="seal-circle">
+                      <i class="fas fa-stamp"></i>
+                      <span>VALIDADO</span>
+                    </div>
+                  </div>
+                  <div class="sig-block">
+                    <div class="sig-line">_______________________________________</div>
+                    <div class="sig-role">Enfermera Titular Responsable</div>
+                    <div class="sig-name">{{ archivoSeleccionado.nombreEnfermera || enfermeraActual?.nombre_completo }}</div>
+                  </div>
+                </div>
+
+                <div class="cert-footer-box">
+                  <div class="foot-folio">
+                    <strong>Folio Único Institucional:</strong> {{ evidenciasService.obtenerFolioInstitucional(archivoSeleccionado) }}
+                  </div>
+                  <div class="foot-hash">
+                    <strong>Cadena Digital de Seguridad:</strong> {{ evidenciasService.obtenerCadenaDigital(archivoSeleccionado) }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="doc-viewer-wrapper" *ngIf="modoVisorDoc === 'pdf'">
+            <iframe *ngIf="archivoUrlSegura" [src]="archivoUrlSegura" class="embedded-pdf-iframe" title="Visor de Documento Institucional"></iframe>
+          </div>
+        </div>
+      </div>
+
+      <div class="lightbox-footer">
+        <div class="footer-meta">
+          <span><i class="fas fa-user-nurse"></i> {{ archivoSeleccionado.nombreEnfermera }}</span>
+          <span><i class="fas fa-clock"></i> {{ archivoSeleccionado.fechaHoraSubida }}</span>
+          <span><i class="fas fa-folder"></i> {{ archivoSeleccionado.carpeta }}</span>
+        </div>
+        <p class="footer-desc" *ngIf="archivoSeleccionado.descripcion">
+          <strong>Nota:</strong> {{ archivoSeleccionado.descripcion }}
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div>

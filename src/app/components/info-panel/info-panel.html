@@ -5,134 +5,163 @@
   <div class="info-section">
 
     <!-- ============================================ -->
-    <!-- ⭐ ENCABEZADO EJECUTIVO - PANEL DE COBERTURA  -->
+    <!-- ⭐ ENCABEZADO ROYAL BURGUNDY & GOLD          -->
     <!-- ============================================ -->
     <div class="operational-summary-header">
+      <div class="summary-glow"></div>
       <div class="summary-logo-box">
         <img src="cuidalia-casa-cuidados.png" alt="Cuidalia" class="summary-logo-img" />
       </div>
       <div class="summary-header-content">
         <div class="summary-title-row">
           <span class="summary-main-title">Control Territorial</span>
-          <span class="summary-badge-tag"><i class="fas fa-shield-heart"></i> Operativo</span>
+          <span class="summary-badge-tag">
+            <span class="live-pulse"></span> Operativo
+          </span>
         </div>
         <span class="summary-subtitle">Atención Médica Domiciliaria</span>
       </div>
     </div>
 
     <!-- ============================================ -->
-    <!-- ⭐ KPI - Total, Visitas, Pendientes          -->
+    <!-- ⭐ 3 KPI CARDS A TODO COLOR                  -->
     <!-- ============================================ -->
     <div class="kpi-row">
-      <div class="kpi">
+      <div class="kpi kpi-wine">
+        <div class="kpi-ico"><i class="fas fa-users"></i></div>
         <div class="kpi-n">{{ totalAsignados | number }}</div>
-        <div class="kpi-l"><i class="fas fa-users"></i> Total Asignados</div>
+        <div class="kpi-l">Total Asignados</div>
       </div>
-      <div class="kpi">
+
+      <div class="kpi kpi-emerald">
+        <div class="kpi-ico"><i class="fas fa-user-check"></i></div>
         <div class="kpi-n">{{ visitasHechas | number }}</div>
-        <div class="kpi-l"><i class="fas fa-user-check"></i> Visitas Hechas</div>
+        <div class="kpi-l">Visitas Hechas</div>
       </div>
-      <div class="kpi">
+
+      <div class="kpi kpi-amber">
+        <div class="kpi-ico"><i class="fas fa-clock"></i></div>
         <div class="kpi-n">{{ pendientes | number }}</div>
-        <div class="kpi-l"><i class="fas fa-clock"></i> Pendientes</div>
+        <div class="kpi-l">Pendientes</div>
       </div>
     </div>
-
-
 
     <!-- ============================================ -->
     <!-- ⭐ DISTRIBUCIÓN POR PERFIL                   -->
     <!-- ============================================ -->
     <div class="section">
-      <div class="sec-title"><i class="fas fa-users"></i> Distribución por Perfil</div>
-
-      <div class="risk-block" [class.checked]="perfiles.adulto" (click)="togglePerfil('adulto')">
-        <div class="risk-upper-info">
-          <span><span class="color-dot green"></span> Adulto Mayor</span>
-          <span>{{ conteoAdulto | number }}</span>
+      <div class="sec-header">
+        <div class="sec-title">
+          <span class="sec-ico"><i class="fas fa-users"></i></span>
+          <span>Distribución por Perfil</span>
         </div>
-        <div class="risk-bar-bg">
-          <div class="risk-bar-fill green-fill" [style.width.%]="perfilAdulto">
-            {{ perfilAdulto }}%
-          </div>
-        </div>
+        <span class="sec-hint">Filtrar</span>
       </div>
 
-      <div class="risk-block" [class.checked]="perfiles.discapacitado" (click)="togglePerfil('discapacitado')">
-        <div class="risk-upper-info">
-          <span><span class="color-dot purple"></span> Persona Discapacitada</span>
-          <span>{{ conteoDiscapacitado | number }}</span>
-        </div>
-        <div class="risk-bar-bg">
-          <div class="risk-bar-fill purple-fill" [style.width.%]="perfilDiscapacitado">
-            {{ perfilDiscapacitado }}%
+      <div class="section-body">
+        <div class="risk-block" [class.checked]="perfiles.adulto" (click)="togglePerfil('adulto')">
+          <div class="risk-upper-info">
+            <span class="ru-lbl"><span class="color-dot green"></span> Adulto Mayor</span>
+            <div class="ru-nums">
+              <strong class="ru-cnt">{{ conteoAdulto | number }}</strong>
+              <span class="ru-pct pct-green">{{ perfilAdulto }}%</span>
+            </div>
+          </div>
+          <div class="risk-bar-bg">
+            <div class="risk-bar-fill green-fill" [style.width.%]="perfilAdulto"></div>
           </div>
         </div>
-      </div>
 
-      <div class="risk-block" [class.checked]="perfiles.finado" (click)="togglePerfil('finado')">
-        <div class="risk-upper-info">
-          <span><span class="color-dot red"></span> Finado</span>
-          <span>{{ conteoFinado | number }}</span>
+        <div class="risk-block" [class.checked]="perfiles.discapacitado" (click)="togglePerfil('discapacitado')">
+          <div class="risk-upper-info">
+            <span class="ru-lbl"><span class="color-dot purple"></span> Persona Discapacitada</span>
+            <div class="ru-nums">
+              <strong class="ru-cnt">{{ conteoDiscapacitado | number }}</strong>
+              <span class="ru-pct pct-purple">{{ perfilDiscapacitado }}%</span>
+            </div>
+          </div>
+          <div class="risk-bar-bg">
+            <div class="risk-bar-fill purple-fill" [style.width.%]="perfilDiscapacitado"></div>
+          </div>
         </div>
-        <div class="risk-bar-bg">
-          <div class="risk-bar-fill red-fill" [style.width.%]="perfilFinado">
-            {{ perfilFinado }}%
+
+        <div class="risk-block" [class.checked]="perfiles.finado" (click)="togglePerfil('finado')">
+          <div class="risk-upper-info">
+            <span class="ru-lbl"><span class="color-dot red"></span> Finado</span>
+            <div class="ru-nums">
+              <strong class="ru-cnt">{{ conteoFinado | number }}</strong>
+              <span class="ru-pct pct-red">{{ perfilFinado }}%</span>
+            </div>
+          </div>
+          <div class="risk-bar-bg">
+            <div class="risk-bar-fill red-fill" [style.width.%]="perfilFinado"></div>
           </div>
         </div>
       </div>
     </div>
 
     <!-- ============================================ -->
-    <!-- ⭐ DISTRIBUCIÓN DE RIESGO                   -->
+    <!-- ⭐ DISTRIBUCIÓN DE RIESGO                    -->
     <!-- ============================================ -->
     <div class="section">
-      <div class="sec-title"><i class="fas fa-chart-line"></i> Distribución de Riesgo</div>
-
-      <div class="risk-block" [class.checked]="riesgosSeleccionados.g1" (click)="toggleRiesgo('g1')">
-        <div class="risk-upper-info">
-          <span><span class="color-dot green"></span> Grupo 1 (Bajo)</span>
-          <span>{{ riesgoG1 | number }}</span>
+      <div class="sec-header">
+        <div class="sec-title">
+          <span class="sec-ico"><i class="fas fa-chart-line"></i></span>
+          <span>Distribución de Riesgo</span>
         </div>
-        <div class="risk-bar-bg">
-          <div class="risk-bar-fill green-fill" [style.width.%]="pctRiesgoG1">
-            {{ pctRiesgoG1 }}%
-          </div>
-        </div>
+        <span class="sec-hint">Filtrar</span>
       </div>
 
-      <div class="risk-block" [class.checked]="riesgosSeleccionados.g2" (click)="toggleRiesgo('g2')">
-        <div class="risk-upper-info">
-          <span><span class="color-dot yellow"></span> Grupo 2 (Medio)</span>
-          <span>{{ riesgoG2 | number }}</span>
-        </div>
-        <div class="risk-bar-bg">
-          <div class="risk-bar-fill yellow-fill" [style.width.%]="pctRiesgoG2">
-            {{ pctRiesgoG2 }}%
+      <div class="section-body">
+        <div class="risk-block" [class.checked]="riesgosSeleccionados.g1" (click)="toggleRiesgo('g1')">
+          <div class="risk-upper-info">
+            <span class="ru-lbl"><span class="color-dot green"></span> Grupo 1 (Bajo)</span>
+            <div class="ru-nums">
+              <strong class="ru-cnt">{{ riesgoG1 | number }}</strong>
+              <span class="ru-pct pct-green">{{ pctRiesgoG1 }}%</span>
+            </div>
+          </div>
+          <div class="risk-bar-bg">
+            <div class="risk-bar-fill green-fill" [style.width.%]="pctRiesgoG1"></div>
           </div>
         </div>
-      </div>
 
-      <div class="risk-block" [class.checked]="riesgosSeleccionados.g3" (click)="toggleRiesgo('g3')">
-        <div class="risk-upper-info">
-          <span><span class="color-dot orange"></span> Grupo 3 (Alto)</span>
-          <span>{{ riesgoG3 | number }}</span>
-        </div>
-        <div class="risk-bar-bg">
-          <div class="risk-bar-fill orange-fill" [style.width.%]="pctRiesgoG3">
-            {{ pctRiesgoG3 }}%
+        <div class="risk-block" [class.checked]="riesgosSeleccionados.g2" (click)="toggleRiesgo('g2')">
+          <div class="risk-upper-info">
+            <span class="ru-lbl"><span class="color-dot yellow"></span> Grupo 2 (Medio)</span>
+            <div class="ru-nums">
+              <strong class="ru-cnt">{{ riesgoG2 | number }}</strong>
+              <span class="ru-pct pct-yellow">{{ pctRiesgoG2 }}%</span>
+            </div>
+          </div>
+          <div class="risk-bar-bg">
+            <div class="risk-bar-fill yellow-fill" [style.width.%]="pctRiesgoG2"></div>
           </div>
         </div>
-      </div>
 
-      <div class="risk-block" [class.checked]="riesgosSeleccionados.g4" (click)="toggleRiesgo('g4')">
-        <div class="risk-upper-info">
-          <span><span class="color-dot red"></span> Grupo 4 (Crítico)</span>
-          <span>{{ riesgoG4 | number }}</span>
+        <div class="risk-block" [class.checked]="riesgosSeleccionados.g3" (click)="toggleRiesgo('g3')">
+          <div class="risk-upper-info">
+            <span class="ru-lbl"><span class="color-dot orange"></span> Grupo 3 (Alto)</span>
+            <div class="ru-nums">
+              <strong class="ru-cnt">{{ riesgoG3 | number }}</strong>
+              <span class="ru-pct pct-orange">{{ pctRiesgoG3 }}%</span>
+            </div>
+          </div>
+          <div class="risk-bar-bg">
+            <div class="risk-bar-fill orange-fill" [style.width.%]="pctRiesgoG3"></div>
+          </div>
         </div>
-        <div class="risk-bar-bg">
-          <div class="risk-bar-fill red-fill" [style.width.%]="pctRiesgoG4">
-            {{ pctRiesgoG4 }}%
+
+        <div class="risk-block" [class.checked]="riesgosSeleccionados.g4" (click)="toggleRiesgo('g4')">
+          <div class="risk-upper-info">
+            <span class="ru-lbl"><span class="color-dot red"></span> Grupo 4 (Crítico)</span>
+            <div class="ru-nums">
+              <strong class="ru-cnt">{{ riesgoG4 | number }}</strong>
+              <span class="ru-pct pct-red">{{ pctRiesgoG4 }}%</span>
+            </div>
+          </div>
+          <div class="risk-bar-bg">
+            <div class="risk-bar-fill red-fill" [style.width.%]="pctRiesgoG4"></div>
           </div>
         </div>
       </div>
@@ -143,7 +172,7 @@
   <!-- Mensaje cuando no hay datos -->
   <div class="info-section" *ngIf="currentData.total === 0">
     <div class="empty-state">
-      <i class="fas fa-info-circle"></i>
+      <i class="fas fa-circle-notch fa-spin"></i>
       <p>Cargando datos generales de pacientes...</p>
     </div>
   </div>

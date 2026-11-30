@@ -1,0 +1,438 @@
+<!-- src/app/pages/evidencias/evidencias.component.html -->
+
+<div class="evidencias-page">
+
+  <!-- ⭐ HEADER INSTITUCIONAL -->
+  <header class="page-header">
+    <div class="header-main-row">
+      <div class="header-title-box">
+        <app-page-header-nav></app-page-header-nav>
+        <div class="header-icon-wrapper">
+          <i class="fas fa-folder-open"></i>
+        </div>
+        <div>
+          <h1>Módulo de Evidencias Digitales</h1>
+          <p class="header-subtitle">
+            Carga y consulta de cursos, documentos, fotografías clínicas, visitas en tablet e incidencias • Sustituto
+            oficial de Google Drive
+          </p>
+        </div>
+      </div>
+
+      <div class="header-badges-and-actions">
+        <div class="header-quick-badges">
+          <span class="header-pill pill-user">
+            <i class="fas fa-user-circle"></i>
+            <span>{{ usuarioActual?.nombreCompleto || usuarioActual?.nombre || 'Personal de Salud' }}</span>
+          </span>
+          <span class="header-pill pill-distrito">
+            <i class="fas fa-map-location-dot"></i>
+            <span>DISTRITO 03 • LEÓN</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="content-wrapper">
+
+    <!-- ⭐ SELECTOR DE ENFERMERA (SOLO VISIBLE PARA DISTRITAL Y ENLACE) ⭐ -->
+    <div class="nurse-selector-card" *ngIf="esSupervisor">
+      <div class="selector-left">
+        <div class="icon-bubble"><i class="fas fa-users-viewfinder"></i></div>
+        <div class="selector-texts">
+          <label>Supervisión y Padrón de Evidencias de:</label>
+          <select [(ngModel)]="idEnfermeraSeleccionada" (change)="cambiarEnfermera()" class="select-nurse">
+            <option *ngFor="let e of catalogoEnfermeras; let idx = index" [value]="e.id">
+              {{ idx + 1 }}. {{ e.nombre_completo }} — Zona: {{ e.zona }} (ZS {{ e.zs }})
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <div class="selector-right-info" *ngIf="enfermeraSeleccionada">
+        <span class="pill-zs-badge"><i class="fas fa-layer-group"></i> ZS {{ enfermeraSeleccionada.zs }}</span>
+        <span class="pill-zone-badge"><i class="fas fa-location-dot"></i> {{ enfermeraSeleccionada.zona }}</span>
+      </div>
+    </div>
+
+    <!-- ⭐ PERFIL PROPIO (VISIBLE PARA ENFERMERAS REGULARES: SOLO SU USUARIO) ⭐ -->
+    <div class="nurse-own-profile-card" *ngIf="!esSupervisor">
+      <div class="own-profile-left">
+        <div class="icon-bubble"><i class="fas fa-user-nurse"></i></div>
+        <div class="own-profile-texts">
+          <span class="own-profile-badge"><i class="fas fa-id-badge"></i> Mi Carpeta de Evidencias Digitales</span>
+          <h3>{{ enfermeraSeleccionada?.nombre_completo || usuarioActual?.nombreCompleto || usuarioActual?.nombre || 'Mi
+            Perfil de Enfermería' }}</h3>
+          <p class="own-profile-zone">
+            <i class="fas fa-location-dot"></i> Zona Asignada: <strong>{{ enfermeraSeleccionada?.zona ||
+              usuarioActual?.zona || '11 LEON' }}</strong>
+            <span *ngIf="enfermeraSeleccionada?.zs || usuarioActual?.zs">• ZS {{ enfermeraSeleccionada?.zs ||
+              usuarioActual?.zs }}</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="own-profile-right">
+        <span class="active-session-pill">
+          <i class="fas fa-circle-check"></i> Sesión Activa
+        </span>
+      </div>
+    </div>
+
+    <!-- PESTAÑAS DE CARPETAS OFICIALES -->
+    <nav class="folders-tabs-bar">
+      <button class="folder-tab" *ngFor="let c of carpetas" [class.active]="carpetaActiva === c"
+        (click)="seleccionarCarpeta(c)">
+        <i class="fas" [ngClass]="{
+          'fa-graduation-cap': c === 'Cursos',
+          'fa-file-lines': c === 'Documentos',
+          'fa-camera': c === 'Foto de fotográfica (pacientes realizados)',
+          'fa-tablet-screen-button': c === 'Visitas (fotos y video pacientes en la tablet)',
+          'fa-triangle-exclamation': c === 'Incidencias'
+        }"></i>
+        <span class="tab-title">{{ c }}</span>
+        <span class="tab-auto-chip" *ngIf="c === 'Incidencias'">Auto</span>
+      </button>
+    </nav>
+
+    <!-- ⭐ ZONA DE CARGA DE ARCHIVOS (HABILITADA SIEMPRE, REGISTRA FECHA Y HORA EXACTA) ⭐ -->
+    <section class="upload-section-card">
+      <div class="upload-dropzone" [class.drag-active]="arrastrandoArchivo"
+        (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)">
+        <div class="upload-icon-circle">
+          <i class="fas" [class.fa-cloud-arrow-up]="!subiendo" [class.fa-spinner]="subiendo" [class.fa-spin]="subiendo"></i>
+        </div>
+        <h3>{{ arrastrandoArchivo ? 'Suelta aquí tus archivos para subirlos' : 'Subir Evidencias a "' + carpetaActiva + '"' }}</h3>
+        <p class="upload-lead">Selecciona o arrastra tus fotografías, videos o documentos (PDF, Word, Excel) para respaldar tus actividades en campo</p>
+
+        <div class="timestamp-guarantee-pill">
+          <i class="fas fa-clock-rotate-left"></i>
+          <span>Registro cronológico automático: Se capturará la <strong>fecha y hora exacta</strong> al momento de la
+            entrega</span>
+        </div>
+
+        <div class="upload-buttons-row">
+          <!-- BOTÓN 1: SELECCIONAR ARCHIVOS O VIDEOS DE GALERÍA (ACCIÓN PRINCIPAL) -->
+          <label class="btn-select-file" [class.disabled]="subiendo">
+            <i class="fas" [class.fa-folder-open]="!subiendo" [class.fa-spinner]="subiendo"
+              [class.fa-spin]="subiendo"></i>
+            <span>{{ subiendo ? (progresoSubida || 'Guardando...') : 'Seleccionar de Galería / Archivos' }}</span>
+            <input type="file" multiple (change)="onFileSelected($event)" [disabled]="subiendo"
+              accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx" style="display: none;" />
+          </label>
+
+          <!-- BOTÓN 2: CÁMARA EN VIVO (CON RESPALDO NATIVO MÓVIL) -->
+          <button type="button" class="btn-take-photo" (click)="abrirCamaraEnVivo()" [disabled]="subiendo">
+            <i class="fas fa-camera"></i>
+            <span>Tomar Foto con Cámara</span>
+          </button>
+          <input #inputCamaraNativa type="file" accept="image/*" capture="environment" (change)="onFileSelected($event)"
+            [disabled]="subiendo" style="display: none;" />
+        </div>
+      </div>
+    </section>
+
+    <!-- GALERÍA / LISTADO DE EVIDENCIAS -->
+    <section class="gallery-section">
+      <div class="gallery-header">
+        <div class="gallery-title-box">
+          <i class="fas fa-images"></i>
+          <div>
+            <h3>Archivos de Evidencia ({{ evidencias.length }})</h3>
+            <p>Carpeta "{{ carpetaActiva }}" • Mostrando todos los archivos entregados</p>
+          </div>
+        </div>
+
+        <span class="nurse-owner-tag">
+          Enfermera: <strong>{{ enfermeraSeleccionada?.nombre_completo || 'Personal Asignado' }}</strong>
+        </span>
+      </div>
+
+      <!-- GRID DE ARCHIVOS -->
+      <div class="files-grid" *ngIf="evidencias.length > 0">
+        <div class="file-card" *ngFor="let file of evidencias" [ngClass]="'file-type-' + file.tipoArchivo">
+
+          <!-- THUMBNAIL / PREVIEW -->
+          <div class="file-thumb-wrap" (click)="abrirLightbox(file)">
+            <!-- FOTO -->
+            <img *ngIf="file.tipoArchivo === 'foto'" [src]="file.urlArchivo" [alt]="file.nombreArchivo"
+              class="thumb-img" />
+
+            <!-- VIDEO -->
+            <div *ngIf="file.tipoArchivo === 'video'" class="thumb-video-placeholder">
+              <i class="fas fa-video video-icon"></i>
+              <span class="video-play-btn"><i class="fas fa-play"></i></span>
+            </div>
+
+            <!-- DOCUMENTO -->
+            <div *ngIf="file.tipoArchivo === 'documento'" class="thumb-doc-placeholder">
+              <i class="fas fa-file-lines doc-icon"></i>
+            </div>
+
+            <span class="type-corner-chip" [ngClass]="'chip-' + file.tipoArchivo">
+              {{ file.tipoArchivo | uppercase }}
+            </span>
+          </div>
+
+          <!-- META -->
+          <div class="file-card-details">
+            <h4 class="file-name" [title]="file.nombreArchivo">{{ file.nombreArchivo }}</h4>
+
+            <div class="file-time-stamp" title="Momento exacto en que se subió">
+              <i class="fas fa-calendar-check"></i>
+              <span>Subido: <strong>{{ file.fechaHoraSubida }}</strong></span>
+            </div>
+
+            <!-- ⭐ CAPTURA DIRECTA DE TEXTO / NOTA BAJO CADA FOTO O VIDEO ⭐ -->
+            <div class="file-note-capture-box">
+              <div class="note-input-row">
+                <i class="fas fa-pen note-icon"></i>
+                <input type="text" [(ngModel)]="file.descripcion" (blur)="guardarNotaArchivo(file)"
+                  (keyup.enter)="guardarNotaArchivo(file)" placeholder="Escribir nota o descripción..."
+                  class="input-file-note" />
+                <button type="button" class="btn-save-note" (click)="guardarNotaArchivo(file)"
+                  [class.saved]="notaGuardadaId === file.id"
+                  [title]="notaGuardadaId === file.id ? '¡Guardada!' : 'Guardar nota'">
+                  <i class="fas" [class.fa-check]="notaGuardadaId !== file.id"
+                    [class.fa-check-double]="notaGuardadaId === file.id"></i>
+                </button>
+              </div>
+              <span class="note-saved-badge" *ngIf="notaGuardadaId === file.id">
+                <i class="fas fa-check-circle"></i> Nota guardada
+              </span>
+            </div>
+
+            <div class="file-card-footer">
+              <span class="file-size">{{ file.tamanoFormateado }}</span>
+
+              <div class="file-action-btns">
+                <button class="btn-file-icon" (click)="abrirLightbox(file)" title="Ver / Reproducir">
+                  <i class="fas fa-eye"></i>
+                </button>
+                <button class="btn-file-icon" (click)="descargarArchivo(file)" title="Descargar">
+                  <i class="fas fa-download"></i>
+                </button>
+                <button class="btn-file-icon btn-del" (click)="eliminarArchivo(file)" title="Eliminar"
+                  *ngIf="!file.origenAutomatico">
+                  <i class="fas fa-trash-can"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- EMPTY STATE -->
+      <div class="empty-gallery-state" *ngIf="evidencias.length === 0">
+        <i class="fas fa-folder-open empty-icon"></i>
+        <h4>No hay evidencias en esta carpeta</h4>
+        <p>Puedes subir tus fotos, videos o documentos en cualquier momento utilizando el panel de carga superior.</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ⭐ MODAL LIGHTBOX / VISOR MULTIMEDIA ⭐ -->
+<div class="lightbox-backdrop" *ngIf="mostrarModalLightbox && archivoSeleccionado" (click)="cerrarLightbox()">
+  <div class="lightbox-modal-container" (click)="$event.stopPropagation()">
+
+    <div class="lightbox-header">
+      <div class="lightbox-title-info">
+        <h3>{{ archivoSeleccionado.nombreArchivo }}</h3>
+        <span class="lb-sub">Subido por {{ archivoSeleccionado.nombreEnfermera }} • {{
+          archivoSeleccionado.fechaHoraSubida }}</span>
+      </div>
+
+      <div class="lightbox-header-actions" *ngIf="archivoSeleccionado.tipoArchivo === 'documento'">
+        <div class="doc-view-mode-tabs">
+          <button type="button" class="tab-mode-btn" [class.active]="modoVisorDoc === 'certificado'"
+            (click)="modoVisorDoc = 'certificado'">
+            <i class="fas fa-file-lines"></i>
+            <span>Vista Nítida Oficial</span>
+          </button>
+          <button type="button" class="tab-mode-btn" [class.active]="modoVisorDoc === 'pdf'"
+            (click)="modoVisorDoc = 'pdf'">
+            <i class="fas fa-file-pdf"></i>
+            <span>Visor PDF</span>
+          </button>
+        </div>
+        <button type="button" class="btn-head-download" (click)="descargarArchivo(archivoSeleccionado!)"
+          title="Descargar PDF Oficial">
+          <i class="fas fa-download"></i>
+          <span>Descargar .PDF</span>
+        </button>
+        <button type="button" class="btn-head-newtab" (click)="abrirEnNuevaPestana(archivoSeleccionado!)"
+          title="Abrir en pestaña nueva">
+          <i class="fas fa-arrow-up-right-from-square"></i>
+        </button>
+      </div>
+
+      <button class="btn-close-lb" (click)="cerrarLightbox()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div class="lightbox-body">
+      <!-- FOTO EN GRANDE -->
+      <img *ngIf="archivoSeleccionado.tipoArchivo === 'foto'" [src]="archivoSeleccionado.urlArchivo"
+        [alt]="archivoSeleccionado.nombreArchivo" class="lightbox-full-img" />
+
+      <!-- VIDEO EN GRANDE CON CONTROLES -->
+      <video *ngIf="archivoSeleccionado.tipoArchivo === 'video'" [src]="archivoSeleccionado.urlArchivo" controls
+        autoplay class="lightbox-full-video"></video>
+
+      <!-- DOCUMENTO O CURSO -->
+      <div *ngIf="archivoSeleccionado.tipoArchivo === 'documento'" class="lightbox-doc-view">
+
+        <!-- MODO 1: HOJA INSTITUCIONAL VECTORIAL (LETRA GRANDE, 100% LEGIBLE) -->
+        <div class="doc-cert-paper" *ngIf="modoVisorDoc === 'certificado'">
+          <div class="cert-outer-border">
+            <div class="cert-inner-border">
+
+              <!-- ENCABEZADO INSTITUCIONAL -->
+              <div class="cert-header">
+                <div class="cert-inst-title">GOBIERNO DE MÉXICO • SECRETARÍA DE BIENESTAR</div>
+                <div class="cert-inst-sub">PROGRAMA SOCIAL SALUD CASA POR CASA</div>
+                <div class="cert-inst-dept">DIRECCIÓN DE ENFERMERÍA Y ATENCIÓN PRIMARIA EN SALUD</div>
+                <div class="cert-sep-line"></div>
+              </div>
+
+              <!-- TÍTULO DEL DOCUMENTO -->
+              <div class="cert-doc-title">
+                {{ archivoSeleccionado.nombreArchivo.replace('.pdf', '').replace('.PDF', '').replace(/_/g, ' ') }}
+              </div>
+              <div class="cert-doc-badge">
+                EXPEDIENTE DIGITAL DE ACREDITACIÓN INSTITUCIONAL EN SALUD
+              </div>
+
+              <!-- CUERPO DE ACREDITACIÓN -->
+              <div class="cert-body">
+                <p class="cert-lead">Se hace constar que el presente documento oficial ampara y acredita a:</p>
+                <div class="cert-nurse-name">
+                  {{ archivoSeleccionado.nombreEnfermera || 'PERSONAL DE ENFERMERÍA' }}
+                </div>
+                <div class="cert-meta-grid">
+                  <div class="meta-item">
+                    <span class="m-lbl">Zona de Cobertura:</span>
+                    <strong class="m-val">{{ archivoSeleccionado.zona || '11 LEÓN' }} (Distrito 03 Guanajuato)</strong>
+                  </div>
+                  <div class="meta-item">
+                    <span class="m-lbl">Fecha de Registro Oficial:</span>
+                    <strong class="m-val">{{ archivoSeleccionado.fechaEvidencia || archivoSeleccionado.fechaHoraSubida
+                      || '2026-11-05' }}</strong>
+                  </div>
+                </div>
+
+                <div class="cert-desc-box">
+                  <div class="desc-lbl"><i class="fas fa-clipboard-check"></i> DESCRIPCIÓN OPERATIVA / ACREDITACIÓN
+                    ACADÉMICA:</div>
+                  <div class="desc-txt">{{ archivoSeleccionado.descripcion || 'Documento oficial registrado
+                    cronológicamente en el repositorio institucional del Distrito 03 Guanajuato.' }}</div>
+                </div>
+              </div>
+
+              <!-- FIRMAS INSTITUCIONALES -->
+              <div class="cert-signatures-row">
+                <div class="sig-block">
+                  <div class="sig-line">_______________________________________</div>
+                  <div class="sig-role">Coordinación Distrital</div>
+                  <div class="sig-zone">Distrito 03 Guanajuato</div>
+                </div>
+                <div class="sig-seal-block">
+                  <div class="seal-circle">
+                    <i class="fas fa-stamp"></i>
+                    <span>VALIDADO</span>
+                  </div>
+                </div>
+                <div class="sig-block">
+                  <div class="sig-line">_______________________________________</div>
+                  <div class="sig-role">Enfermera Titular Responsable</div>
+                  <div class="sig-name">{{ archivoSeleccionado.nombreEnfermera }}</div>
+                </div>
+              </div>
+
+              <!-- PIE DIGITAL CON FOLIO -->
+              <div class="cert-footer-box">
+                <div class="foot-folio">
+                  <strong>Folio Único Institucional:</strong> {{ evidenciasService.obtenerFolioInstitucional(archivoSeleccionado) }}
+                </div>
+                <div class="foot-hash">
+                  <strong>Cadena Digital de Seguridad:</strong> {{ evidenciasService.obtenerCadenaDigital(archivoSeleccionado) }}
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- MODO 2: VISOR PDF NATIVO A TAMAÑO COMPLETO -->
+        <div class="doc-viewer-wrapper" *ngIf="modoVisorDoc === 'pdf'">
+          <iframe *ngIf="archivoUrlSegura" [src]="archivoUrlSegura" class="embedded-pdf-iframe"
+            title="Visor Documento"></iframe>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="lightbox-footer" *ngIf="archivoSeleccionado.descripcion">
+      <p class="lb-desc"><strong>Observaciones:</strong> {{ archivoSeleccionado.descripcion }}</p>
+    </div>
+
+  </div>
+</div>
+
+<!-- ⭐ MODAL: CÁMARA EN VIVO PARA EVIDENCIAS ⭐ -->
+<div class="camera-modal-backdrop" *ngIf="mostrarModalCamara" (click)="cerrarCamaraEnVivo()">
+  <div class="camera-modal-card" (click)="$event.stopPropagation()">
+    <div class="camera-modal-header">
+      <div class="cam-title-group">
+        <div class="cam-icon-badge"><i class="fas fa-camera"></i></div>
+        <div>
+          <h3>Cámara de Evidencias</h3>
+          <span>Carpeta: {{ carpetaActiva }}</span>
+        </div>
+      </div>
+      <button type="button" class="btn-cam-close" (click)="cerrarCamaraEnVivo()" title="Cerrar cámara">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="camera-viewport">
+      <div class="camera-loading-overlay" *ngIf="camaraCargando">
+        <i class="fas fa-spinner fa-spin"></i>
+        <span>Iniciando cámara...</span>
+      </div>
+
+      <video #videoCamara *ngIf="!fotoCapturadaPreview" autoplay playsinline muted class="camera-video-feed"></video>
+      <img *ngIf="fotoCapturadaPreview" [src]="fotoCapturadaPreview" alt="Vista previa de captura" class="camera-photo-preview" />
+    </div>
+
+    <div class="camera-modal-footer">
+      <ng-container *ngIf="!fotoCapturadaPreview">
+        <button type="button" class="btn-cam-secondary" (click)="cambiarCamara()" [disabled]="camaraCargando" title="Cambiar entre cámara trasera y frontal">
+          <i class="fas fa-camera-rotate"></i>
+          <span>Cambiar cámara</span>
+        </button>
+        <button type="button" class="btn-cam-shutter" (click)="capturarFotoEnVivo()" [disabled]="camaraCargando" title="Capturar foto">
+          <span class="shutter-inner"></span>
+        </button>
+        <button type="button" class="btn-cam-secondary" (click)="cerrarCamaraEnVivo()">
+          <i class="fas fa-xmark"></i>
+          <span>Cancelar</span>
+        </button>
+      </ng-container>
+
+      <ng-container *ngIf="fotoCapturadaPreview">
+        <button type="button" class="btn-cam-secondary" (click)="repetirFoto()">
+          <i class="fas fa-rotate-left"></i>
+          <span>Repetir Foto</span>
+        </button>
+        <button type="button" class="btn-cam-save" (click)="guardarFotoCapturada()">
+          <i class="fas fa-check-circle"></i>
+          <span>Guardar Evidencia</span>
+        </button>
+      </ng-container>
+    </div>
+  </div>
+</div>

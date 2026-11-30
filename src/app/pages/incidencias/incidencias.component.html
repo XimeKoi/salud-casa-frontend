@@ -46,11 +46,46 @@
   <!-- ⭐ CONTENIDO PRINCIPAL -->
   <main class="content-wrapper">
 
+    <!-- ⭐ RESUMEN RÁPIDO DE INCIDENCIAS (4 KPIs CLICKEABLES) -->
+    <section class="incidencias-kpi-strip" aria-label="Resumen de incidencias">
+      <button type="button" class="kpi-inc-card kpi-total" [class.active]="filtroActual === 'todas'" (click)="cambiarFiltro('todas')">
+        <div class="kpi-inc-icon"><i class="fas fa-layer-group"></i></div>
+        <div class="kpi-inc-body">
+          <span class="kpi-inc-val">{{ incidencias.length }}</span>
+          <span class="kpi-inc-lbl">Total Reportes</span>
+        </div>
+      </button>
+
+      <button type="button" class="kpi-inc-card kpi-recibidas" [class.active]="filtroActual === 'recibidas'" (click)="cambiarFiltro('recibidas')">
+        <div class="kpi-inc-icon"><i class="fas fa-inbox"></i></div>
+        <div class="kpi-inc-body">
+          <span class="kpi-inc-val">{{ incidenciasRecibidas }}</span>
+          <span class="kpi-inc-lbl">Recibidas</span>
+        </div>
+      </button>
+
+      <button type="button" class="kpi-inc-card kpi-proceso" [class.active]="filtroActual === 'en_proceso'" (click)="cambiarFiltro('en_proceso')">
+        <div class="kpi-inc-icon"><i class="fas fa-arrows-rotate"></i></div>
+        <div class="kpi-inc-body">
+          <span class="kpi-inc-val">{{ incidenciasEnProceso }}</span>
+          <span class="kpi-inc-lbl">En Proceso</span>
+        </div>
+      </button>
+
+      <button type="button" class="kpi-inc-card kpi-resueltas" [class.active]="filtroActual === 'resueltas'" (click)="cambiarFiltro('resueltas')">
+        <div class="kpi-inc-icon"><i class="fas fa-circle-check"></i></div>
+        <div class="kpi-inc-body">
+          <span class="kpi-inc-val">{{ incidenciasResueltas }}</span>
+          <span class="kpi-inc-lbl">Resueltas</span>
+        </div>
+      </button>
+    </section>
+
     <!-- ============================================ -->
     <!-- ⭐ FORMULARIO DE REGISTRO ELEVADO            -->
     <!-- ============================================ -->
     <div class="formulario-card" *ngIf="mostrarFormulario">
-      <div class="formulario-header">
+      <div class="formulario-header formulario-header-hero">
         <div class="form-header-title">
           <div class="form-header-icon-badge">
             <i class="fas fa-clipboard-list"></i>
@@ -65,6 +100,7 @@
         </button>
       </div>
 
+      <div class="formulario-inner-body">
       <!-- PACIENTE SELECCIONADO: TARJETA DE IDENTIDAD TERRITORIAL -->
       <div class="datos-paciente-card" *ngIf="datosPaciente">
         <div class="datos-paciente-banner">
@@ -113,37 +149,34 @@
       </div>
 
       <div class="form-grid">
-        <!-- 1. TIPO DE INCIDENCIA: SELECT ELEGANTE CON ICONO DINÁMICO -->
-        <div class="form-group form-col-half">
+        <!-- 1. TIPO DE INCIDENCIA: SELECTOR VISUAL DE TARJETAS -->
+        <div class="form-group full-span">
           <div class="label-with-hint">
-            <label for="selectTipoIncidencia">Tipo de Incidencia Operativa <span class="required">*</span></label>
+            <label>Tipo de Incidencia Operativa <span class="required">*</span></label>
+            <span class="label-hint">{{ obtenerTipoSeleccionado().desc }}</span>
           </div>
 
-          <div class="custom-select-wrapper">
-            <div class="select-icon-box" [style.color]="obtenerTipoSeleccionado().color" [style.background]="obtenerTipoSeleccionado().color + '18'">
-              <i [class]="obtenerTipoSeleccionado().icono"></i>
-            </div>
-            <select id="selectTipoIncidencia"
-                    [(ngModel)]="nuevaIncidencia.tipo"
-                    (change)="onTipoIncidenciaChange()"
-                    class="form-control-select">
-              <option *ngFor="let tipo of tiposIncidencias" [value]="tipo.valor">
-                {{ tipo.label }}
-              </option>
-            </select>
-            <div class="select-caret">
-              <i class="fas fa-chevron-down"></i>
-            </div>
-          </div>
-
-          <div class="select-condition-hint" *ngIf="obtenerTipoSeleccionado()">
-            <i class="fas fa-circle-info" [style.color]="obtenerTipoSeleccionado().color"></i>
-            <span>{{ obtenerTipoSeleccionado().desc }}</span>
+          <div class="incident-type-grid">
+            <button type="button" class="type-option-card" *ngFor="let tipo of tiposIncidencias"
+              [class.active]="nuevaIncidencia.tipo === tipo.valor"
+              [style.--type-color]="tipo.color"
+              (click)="seleccionarTipoIncidencia(tipo.valor)">
+              <span class="type-opt-icon" [style.color]="tipo.color" [style.background]="tipo.color + '18'">
+                <i [class]="tipo.icono"></i>
+              </span>
+              <span class="type-opt-texts">
+                <strong>{{ tipo.label }}</strong>
+                <small>{{ tipo.desc }}</small>
+              </span>
+              <span class="type-opt-check" *ngIf="nuevaIncidencia.tipo === tipo.valor">
+                <i class="fas fa-circle-check"></i>
+              </span>
+            </button>
           </div>
         </div>
 
         <!-- 2. UBICACIÓN / DIRECCIÓN -->
-        <div class="form-group form-col-half">
+        <div class="form-group full-span" *ngIf="datosPaciente">
           <div class="label-with-hint">
             <label>Ubicación / Dirección en Campo <span class="required">*</span></label>
           </div>
@@ -154,11 +187,6 @@
             <span class="address-status-badge">
               <i class="fas fa-shield-check"></i> Georreferenciada
             </span>
-          </div>
-
-          <div class="field-subtext">
-            <i class="fas fa-location-crosshairs"></i>
-            <span>Punto geocodificado de atención domiciliaria</span>
           </div>
         </div>
 
@@ -304,6 +332,7 @@
           </button>
         </div>
       </div>
+      </div>
     </div>
 
     <!-- ============================================ -->
@@ -335,53 +364,69 @@
           <span class="tab-count success" *ngIf="incidenciasResueltas > 0">{{ incidenciasResueltas }}</span>
         </button>
       </div>
+
+      <div class="controls-search-box">
+        <i class="fas fa-magnifying-glass"></i>
+        <input type="text" [(ngModel)]="busquedaTexto" (input)="aplicarFiltro()"
+          placeholder="Buscar por paciente, colonia, motivo o descripción..." />
+        <button type="button" class="btn-clear-inc-search" *ngIf="busquedaTexto"
+          (click)="busquedaTexto = ''; aplicarFiltro()" title="Limpiar búsqueda">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
     </div>
 
     <!-- ============================================ -->
     <!-- ⭐ LISTA / FEED DE INCIDENCIAS               -->
     <!-- ============================================ -->
-    <div class="incidencias-feed">
+    <div class="incidencias-feed" [class.has-items]="incidenciasFiltradas.length > 0">
 
       <!-- Estado vacío -->
       <div *ngIf="incidenciasFiltradas.length === 0" class="empty-state-card">
         <div class="empty-icon-circle">
           <i class="fas fa-clipboard-check"></i>
         </div>
-        <h3>No hay incidencias en esta categoría</h3>
-        <p *ngIf="filtroActual === 'recibidas'">
+        <h3>{{ busquedaTexto ? 'Sin resultados para tu búsqueda' : 'No hay incidencias en esta categoría' }}</h3>
+        <p *ngIf="busquedaTexto">
+          No encontramos reportes que coincidan con "{{ busquedaTexto }}".
+        </p>
+        <p *ngIf="!busquedaTexto && filtroActual === 'recibidas'">
           No hay incidencias en estado recibida.
         </p>
-        <p *ngIf="filtroActual === 'en_proceso'">
+        <p *ngIf="!busquedaTexto && filtroActual === 'en_proceso'">
           No hay incidencias en proceso de atención en este momento.
         </p>
-        <p *ngIf="filtroActual === 'pendientes'">
+        <p *ngIf="!busquedaTexto && filtroActual === 'pendientes'">
           ¡Excelente! Todas las incidencias registradas han sido resueltas oportunamente.
         </p>
-        <p *ngIf="filtroActual === 'resueltas'">
+        <p *ngIf="!busquedaTexto && filtroActual === 'resueltas'">
           Aún no se han marcado incidencias como resueltas.
         </p>
-        <p *ngIf="filtroActual === 'todas'">
+        <p *ngIf="!busquedaTexto && filtroActual === 'todas'">
           No se registran incidencias actualmente en la zona operativa.
         </p>
       </div>
 
       <!-- Tarjetas de incidencia -->
       <div class="incident-card" *ngFor="let incidencia of incidenciasFiltradas"
-        [class.is-resolved]="incidencia.resuelta">
+        [class.is-resolved]="incidencia.resuelta"
+        [ngClass]="'state-' + obtenerEstadoNormalizado(incidencia).replace(' ', '-')">
 
         <div class="incident-card-top">
           <div class="incident-type-header">
-            <div class="incident-icon-box" [class.is-resolved]="incidencia.resuelta">
+            <div class="incident-icon-box" [class.is-resolved]="incidencia.resuelta"
+              [style.color]="incidencia.resuelta ? null : getTipoColor(incidencia.tipo)"
+              [style.background]="incidencia.resuelta ? null : (getTipoColor(incidencia.tipo) + '18')">
               <i [class]="getTipoIcono(incidencia.tipo)"></i>
             </div>
-            <div>
+            <div class="incident-head-texts">
               <div class="incident-title-row">
                 <h4>{{ getTipoLabel(incidencia.tipo) }}</h4>
                 <span class="incident-id-badge" *ngIf="incidencia.id">#{{ incidencia.id }}</span>
               </div>
               <span class="incident-date">
                 <i class="fas fa-calendar-day"></i>
-                {{ incidencia.fecha | date:'dd/MM/yyyy HH:mm' }}
+                {{ incidencia.fecha | date:'dd/MM/yyyy HH:mm' }} hrs
               </span>
             </div>
           </div>
@@ -394,17 +439,17 @@
 
         <!-- Mini resumen del paciente vinculado -->
         <div class="patient-strip-mini" *ngIf="incidencia.datosPaciente">
-          <div class="patient-strip-item">
-            <i class="fas fa-user"></i>
+          <span class="mini-patient-avatar">{{ obtenerIniciales(incidencia.datosPaciente.nombre) }}</span>
+          <div class="mini-patient-meta">
             <strong>{{ incidencia.datosPaciente.nombre }}</strong>
-          </div>
-          <div class="patient-strip-item" *ngIf="incidencia.datosPaciente.telefono">
-            <i class="fas fa-phone"></i>
-            <span>{{ incidencia.datosPaciente.telefono }}</span>
-          </div>
-          <div class="patient-strip-item" *ngIf="incidencia.datosPaciente.colonia">
-            <i class="fas fa-building"></i>
-            <span>{{ incidencia.datosPaciente.colonia }}</span>
+            <div class="mini-patient-sub">
+              <span class="patient-strip-item" *ngIf="incidencia.datosPaciente.telefono">
+                <i class="fas fa-phone"></i> {{ incidencia.datosPaciente.telefono }}
+              </span>
+              <span class="patient-strip-item" *ngIf="esColoniaValida(incidencia.datosPaciente.colonia)">
+                <i class="fas fa-building"></i> {{ incidencia.datosPaciente.colonia }}
+              </span>
+            </div>
           </div>
         </div>
 
@@ -416,9 +461,11 @@
 
         <!-- Sello de metadatos de evidencia -->
         <div class="incident-meta-strip" *ngIf="incidencia.metadatosEvidencia">
-          <span class="meta-strip-pill">
+          <a class="meta-strip-pill meta-gps-link"
+            [href]="'https://www.google.com/maps?q=' + incidencia.metadatosEvidencia.lat + ',' + incidencia.metadatosEvidencia.lng"
+            target="_blank" rel="noopener noreferrer" title="Abrir ubicación en Google Maps">
             <i class="fas fa-location-crosshairs"></i> GPS: {{ incidencia.metadatosEvidencia.coordenadas }}
-          </span>
+          </a>
           <span class="meta-strip-pill" *ngIf="incidencia.metadatosEvidencia.hora">
             <i class="fas fa-clock"></i> {{ incidencia.metadatosEvidencia.hora }}
           </span>
@@ -436,18 +483,18 @@
         <div class="incident-photos-strip" *ngIf="incidencia.fotos && incidencia.fotos.length > 0">
           <span class="photos-label"><i class="fas fa-camera"></i> Evidencias fotográficas ({{ incidencia.fotos.length }}):</span>
           <div class="photos-thumbnails">
-            <div class="thumb-wrap" *ngFor="let foto of incidencia.fotos">
-              <img [src]="foto" alt="Evidencia en campo" (click)="openModal(foto)">
+            <div class="thumb-wrap" *ngFor="let foto of incidencia.fotos" (click)="openModal(foto)">
+              <img [src]="foto" alt="Evidencia en campo">
+              <span class="thumb-zoom-hint"><i class="fas fa-magnifying-glass-plus"></i></span>
             </div>
           </div>
         </div>
 
         <!-- Footer de la tarjeta -->
-        <div class="incident-card-footer">
-          <span class="resolved-note" *ngIf="incidencia.resuelta">
+        <div class="incident-card-footer" *ngIf="incidencia.resuelta">
+          <span class="resolved-note">
             <i class="fas fa-shield-check"></i> Registro completado y archivado
           </span>
-
         </div>
 
       </div>

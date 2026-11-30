@@ -7,9 +7,6 @@ $accent-gold: #D4AF37;
 $success-emerald: #059669;
 $border-color: #E2E8F0;
 
-// ============================================
-// ⭐ PASTILLA FLOTANTE EN EL MAPA (TABLET ERGONÓMICO)
-// ============================================
 .floating-pill-container {
   position: absolute;
   bottom: 24px;
@@ -136,8 +133,13 @@ $border-color: #E2E8F0;
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 // ============================================
@@ -163,8 +165,8 @@ $border-color: #E2E8F0;
   visibility: hidden;
   pointer-events: none;
   transition: opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
-              visibility 0.24s;
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0.24s;
   overflow: hidden;
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 
@@ -401,6 +403,7 @@ $border-color: #E2E8F0;
     &::-webkit-scrollbar {
       width: 6px;
     }
+
     &::-webkit-scrollbar-thumb {
       background: #CBD5E1;
       border-radius: 4px;
@@ -657,10 +660,25 @@ $border-color: #E2E8F0;
           padding: 2px 7px;
           border-radius: 6px;
 
-          &.badge-risk-g1 { background: #DCFCE7; color: #166534; }
-          &.badge-risk-g2 { background: #FEF3C7; color: #92400E; }
-          &.badge-risk-g3 { background: #FFEDD5; color: #9A3412; }
-          &.badge-risk-g4 { background: #FEE2E2; color: #991B1B; }
+          &.badge-risk-g1 {
+            background: #DCFCE7;
+            color: #166534;
+          }
+
+          &.badge-risk-g2 {
+            background: #FEF3C7;
+            color: #92400E;
+          }
+
+          &.badge-risk-g3 {
+            background: #FFEDD5;
+            color: #9A3412;
+          }
+
+          &.badge-risk-g4 {
+            background: #FEE2E2;
+            color: #991B1B;
+          }
         }
 
         .badge-colonia {
@@ -1212,10 +1230,25 @@ $border-color: #E2E8F0;
         border-radius: 6px;
         flex-shrink: 0;
 
-        &.badge-risk-g1 { background: #DCFCE7; color: #166534; }
-        &.badge-risk-g2 { background: #FEF3C7; color: #92400E; }
-        &.badge-risk-g3 { background: #FFEDD5; color: #9A3412; }
-        &.badge-risk-g4 { background: #FEE2E2; color: #991B1B; }
+        &.badge-risk-g1 {
+          background: #DCFCE7;
+          color: #166534;
+        }
+
+        &.badge-risk-g2 {
+          background: #FEF3C7;
+          color: #92400E;
+        }
+
+        &.badge-risk-g3 {
+          background: #FFEDD5;
+          color: #9A3412;
+        }
+
+        &.badge-risk-g4 {
+          background: #FEE2E2;
+          color: #991B1B;
+        }
       }
 
       .badge-colonia-sm {

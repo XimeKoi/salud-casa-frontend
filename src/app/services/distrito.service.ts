@@ -34,17 +34,39 @@ export class DistritoService {
     }
 
     getDistritoActual(): Distrito {
-        const userStr = localStorage.getItem('userData');
-        if (userStr) {
-            try {
-                const userObj = JSON.parse(userStr);
-                const id = userObj.id_personal_enfermeria || userObj.id || 1;
-                this.distritoActual.idEnfermera = id;
-            } catch (e) {
-                console.error('Error parsing userData in DistritoService', e);
+        try {
+            const rol = (localStorage.getItem('rol') || '').toLowerCase();
+            const userStr = localStorage.getItem('userData');
+            let userObj: any = null;
+            if (userStr) {
+                userObj = JSON.parse(userStr);
             }
+            const uRole = (userObj?.role || '').toLowerCase();
+            const esEnlace = rol === 'enlace' || rol === 'distrital' || uRole === 'enlace' || uRole === 'distrital';
+
+            if (esEnlace) {
+                const saved = sessionStorage.getItem('enlace_enfermera_mapa');
+                if (saved && !isNaN(Number(saved)) && Number(saved) > 0) {
+                    this.distritoActual.idEnfermera = Number(saved);
+                } else {
+                    this.distritoActual.idEnfermera = 1;
+                }
+                return this.distritoActual;
+            }
+
+            if (userObj) {
+                const id = userObj.id_personal_enfermeria || userObj.id || 1;
+                this.distritoActual.idEnfermera = Number(id);
+            }
+        } catch (e) {
+            console.error('Error parsing userData in DistritoService', e);
         }
         return this.distritoActual;
+    }
+
+    setEnfermeraId(id: number): void {
+        this.distritoActual.idEnfermera = Number(id);
+        this.distritoSubject.next({ ...this.distritoActual });
     }
 
     getDistritos(): Distrito[] {

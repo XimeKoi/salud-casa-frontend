@@ -205,8 +205,7 @@ export class CalendarioPageComponent implements OnInit {
                     console.log('📋 Pacientes cargados para búsqueda:', this.todosLosPacientes.length);
                 }
             },
-            error: (error) => {
-                console.error('Error cargando pacientes para búsqueda:', error);
+            error: () => {
                 this.cargarPacientesDesdeStorage();
             }
         });
@@ -335,17 +334,35 @@ export class CalendarioPageComponent implements OnInit {
 
     private cargarPacientesDesdeStorage() {
         try {
-            const cached = localStorage.getItem('pacientesCache');
+            let idEnfermera = 1;
+            try {
+                const userStr = localStorage.getItem('userData');
+                if (userStr) {
+                    const userObj = JSON.parse(userStr);
+                    idEnfermera = userObj.id_personal_enfermeria || userObj.id || 1;
+                }
+            } catch (e) { }
+
+            const cached = localStorage.getItem('pacientesCache') ||
+                           localStorage.getItem('cuidalia_pacientes_raw_' + idEnfermera) ||
+                           localStorage.getItem('cuidalia_map_pacientes_' + idEnfermera);
             if (cached) {
                 const data = JSON.parse(cached);
-                if (data && data.length > 0) {
-                    this.todosLosPacientes = data;
-                    console.log('📋 Pacientes cargados desde localStorage:', this.todosLosPacientes.length);
+                if (data && Array.isArray(data) && data.length > 0) {
+                    this.todosLosPacientes = data.map((p: any) => ({
+                        id: p.id,
+                        nombreCompleto: this.construirNombreCompleto(p),
+                        nombre: p.nombre || '',
+                        curp: p.curp || '',
+                        colonia: this.extraerColonia(p.direccion, p.zonaTrabajo || p.colonia),
+                        direccion: p.direccion || '',
+                        telefono: p.telefonoCelular || p.telefonoFijo || p.telefono || '',
+                        estatus: p.estatus || 'PENDIENTE',
+                        finado: p.estatus === 'FINADO'
+                    }));
                 }
             }
-        } catch (e) {
-            console.error('Error cargando pacientes desde storage:', e);
-        }
+        } catch (e) { }
     }
 
 
@@ -363,6 +380,43 @@ export class CalendarioPageComponent implements OnInit {
         return { usuarioId, enfermeraId };
     }
 
+    private sanitizarFecha(fechaStr: string): string {
+        if (!fechaStr) return '';
+        let f = String(fechaStr).trim();
+        if (f.includes('T')) f = f.split('T')[0];
+        // Corregir bug histórico donde mesActual era string ("11" + 1 = "111" en lugar de "12")
+        const mCorrupt = f.match(/^(\d{4})-(\d{3})-(\d{2})$/);
+        if (mCorrupt) {
+            const anio = mCorrupt[1];
+            const mesRaw = mCorrupt[2];
+            const dia = mCorrupt[3];
+            // Ej: "111" venía de "11" + 1 (Diciembre = 12), "101" venía de "10" + 1 (Noviembre = 11)
+            const baseMes = parseInt(mesRaw.slice(0, 2), 10);
+            const mesReal = Math.min(12, Math.max(1, baseMes + 1));
+            return `${anio}-${String(mesReal).padStart(2, '0')}-${dia}`;
+        }
+        return f;
+    }
+
+    private sanitizarVisitas(lista: VisitaProgramada[]): VisitaProgramada[] {
+        let huboCambio = false;
+        const limpias = (lista || []).map(v => {
+            const fLimpia = this.sanitizarFecha(v.fecha);
+            if (fLimpia !== v.fecha) {
+                huboCambio = true;
+                return { ...v, fecha: fLimpia };
+            }
+            return v;
+        });
+        if (huboCambio) {
+            try {
+                const { usuarioId } = this.obtenerUsuarioActual();
+                localStorage.setItem(`visitasProgramadas_${usuarioId}`, JSON.stringify(limpias));
+            } catch {}
+        }
+        return limpias;
+    }
+
     cargarVisitasDesdeStorage() {
         const { usuarioId } = this.obtenerUsuarioActual();
         const clave = `visitasProgramadas_${usuarioId}`;
@@ -374,7 +428,7 @@ export class CalendarioPageComponent implements OnInit {
             try {
                 const data = JSON.parse(visitasGuardadas);
                 if (Array.isArray(data) && data.length > 0) {
-                    this.visitasProgramadas = data;
+                    this.visitasProgramadas = this.sanitizarVisitas(data);
                     console.log('📅 Visitas cargadas desde localStorage para usuario', usuarioId, ':', this.visitasProgramadas.length);
                     this.generarCalendario();
                     this.cdr.detectChanges();
@@ -390,9 +444,9 @@ export class CalendarioPageComponent implements OnInit {
         this.http.get<VisitaProgramada[]>(`${this.apiUrl}/calendario/visitas?usuarioId=${usuarioId}&enfermeraId=${enfermeraId}`).subscribe({
             next: (data) => {
                 if (data && data.length > 0) {
-                    this.visitasProgramadas = data;
+                    this.visitasProgramadas = this.sanitizarVisitas(data);
                     const clave = `visitasProgramadas_${usuarioId}`;
-                    localStorage.setItem(clave, JSON.stringify(data));
+                    localStorage.setItem(clave, JSON.stringify(this.visitasProgramadas));
                     this.generarCalendario();
                     this.cdr.detectChanges();
                 }
@@ -417,11 +471,7 @@ export class CalendarioPageComponent implements OnInit {
     private compararFechas(fechaStr: string, dia: number, mes: number, anio: number): boolean {
         if (!fechaStr) return false;
 
-        let fechaLimpia = fechaStr;
-
-        if (fechaLimpia.includes('T')) {
-            fechaLimpia = fechaLimpia.split('T')[0];
-        }
+        let fechaLimpia = this.sanitizarFecha(fechaStr);
 
         if (fechaLimpia.includes('/')) {
             const parts = fechaLimpia.split('/');
@@ -432,14 +482,18 @@ export class CalendarioPageComponent implements OnInit {
             }
         }
 
-        const mesStr = String(mes + 1).padStart(2, '0');
-        const diaStr = String(dia).padStart(2, '0');
-        const fechaEsperada = `${anio}-${mesStr}-${diaStr}`;
+        const mesNum = Number(mes);
+        const anioNum = Number(anio);
+        const mesStr = String(mesNum + 1).padStart(2, '0');
+        const diaStr = String(Number(dia)).padStart(2, '0');
+        const fechaEsperada = `${anioNum}-${mesStr}-${diaStr}`;
 
         return fechaLimpia === fechaEsperada;
     }
 
     generarCalendario() {
+        this.mesActual = Number(this.mesActual);
+        this.anioActual = Number(this.anioActual);
         console.log('📅 Generando calendario para:', this.nombreMeses[this.mesActual], this.anioActual);
 
         const primerDia = new Date(this.anioActual, this.mesActual, 1).getDay();
@@ -451,13 +505,16 @@ export class CalendarioPageComponent implements OnInit {
 
         for (let i = primerDia - 1; i >= 0; i--) {
             const dia = diasEnMesAnterior - i;
+            const fechaAnterior = new Date(this.anioActual, this.mesActual - 1, dia);
             this.diasCalendario.push({
                 dia: dia,
                 esMesActual: false,
                 esHoy: false,
+                esFinDeSemana: fechaAnterior.getDay() === 0 || fechaAnterior.getDay() === 6,
                 tieneVisitas: false,
                 totalVisitas: 0,
-                fecha: new Date(this.anioActual, this.mesActual - 1, dia)
+                visitas: [],
+                fecha: fechaAnterior
             });
         }
 
@@ -476,8 +533,10 @@ export class CalendarioPageComponent implements OnInit {
                 dia: i,
                 esMesActual: true,
                 esHoy: esHoy,
+                esFinDeSemana: fecha.getDay() === 0 || fecha.getDay() === 6,
                 tieneVisitas: visitasDelDia.length > 0,
                 totalVisitas: visitasDelDia.length,
+                visitas: visitasDelDia,
                 fecha: fecha
             });
         }
@@ -485,13 +544,16 @@ export class CalendarioPageComponent implements OnInit {
         const totalDiasMostrados = this.diasCalendario.length;
         const diasFaltantes = (7 - (totalDiasMostrados % 7)) % 7;
         for (let i = 1; i <= diasFaltantes; i++) {
+            const fechaSiguiente = new Date(this.anioActual, this.mesActual + 1, i);
             this.diasCalendario.push({
                 dia: i,
                 esMesActual: false,
                 esHoy: false,
+                esFinDeSemana: fechaSiguiente.getDay() === 0 || fechaSiguiente.getDay() === 6,
                 tieneVisitas: false,
                 totalVisitas: 0,
-                fecha: new Date(this.anioActual, this.mesActual + 1, i)
+                visitas: [],
+                fecha: fechaSiguiente
             });
         }
     }
@@ -534,6 +596,8 @@ export class CalendarioPageComponent implements OnInit {
     }
 
     cambiarMesAnio() {
+        this.mesActual = Number(this.mesActual);
+        this.anioActual = Number(this.anioActual);
         this.generarCalendario();
     }
 
@@ -784,30 +848,49 @@ export class CalendarioPageComponent implements OnInit {
     }
 
     // ⭐⭐⭐ NUEVO: Formatear fecha para mensajes ⭐⭐⭐
-    private formatearFechaLegible(fechaStr: string): string {
+    public formatearFechaLegible(fechaStr: string): string {
         if (!fechaStr) return 'Fecha no especificada';
-        const parts = fechaStr.split('-');
+        const limpia = this.sanitizarFecha(fechaStr);
+        const parts = limpia.split('-');
         if (parts.length === 3) {
             const meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
                 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-            const mes = meses[parseInt(parts[1]) - 1];
-            return `${parseInt(parts[2])} de ${mes} de ${parts[0]}`;
+            const mesIdx = parseInt(parts[1], 10) - 1;
+            const mes = meses[mesIdx] || '';
+            const diaNum = parseInt(parts[2], 10);
+            if (mes && !isNaN(diaNum)) {
+                return `${diaNum} de ${mes} de ${parts[0]}`;
+            }
         }
-        return fechaStr;
+        return limpia;
+    }
+
+    private obtenerUsuarioIdActual(): number {
+        try {
+            const rawU = localStorage.getItem('userData') || localStorage.getItem('usuario');
+            if (rawU) {
+                const u = JSON.parse(rawU);
+                const id = Number(u.id_usuario || u.id_personal_enfermeria || u.id || 0);
+                if (!isNaN(id) && id > 0) return id;
+            }
+        } catch {}
+        return 1;
     }
 
     private enviarNotificacionVisitaProgramada(visita: VisitaProgramada) {
+        const uidActual = this.obtenerUsuarioIdActual();
         const notificacion = {
             titulo: `📅 Visita programada - ${visita.pacienteNombre}`,
             mensaje: `Se ha programado una visita para ${visita.pacienteNombre} el ${this.formatearFecha(visita.fecha)} a las ${visita.hora}`,
             tipo: 'calendario',
             prioridad: 'media',
-            usuarioId: 1,
+            usuarioId: uidActual,
             metadata: {
                 visitaId: visita.id,
                 pacienteId: visita.pacienteId,
                 fecha: visita.fecha,
-                hora: visita.hora
+                hora: visita.hora,
+                usuarioId: uidActual
             },
             url: `/calendario`
         };
@@ -843,19 +926,22 @@ export class CalendarioPageComponent implements OnInit {
 
     private guardarNotificacionLocal(notificacion: any) {
         try {
-            const notificaciones = JSON.parse(localStorage.getItem('notificacionesCache') || '[]');
+            const uidActual = this.obtenerUsuarioIdActual();
+            const cacheKey = `notificacionesCache_u_${uidActual}`;
+            const notificaciones = JSON.parse(localStorage.getItem(cacheKey) || '[]');
             const existe = notificaciones.some((n: any) =>
                 n.metadata?.visitaId === notificacion.metadata?.visitaId
             );
             if (!existe) {
                 notificaciones.unshift({
                     ...notificacion,
+                    usuarioId: uidActual,
                     id: Date.now(),
                     leida: false,
                     createdAt: new Date().toISOString()
                 });
-                localStorage.setItem('notificacionesCache', JSON.stringify(notificaciones));
-                console.log('📌 Notificación de calendario guardada localmente');
+                localStorage.setItem(cacheKey, JSON.stringify(notificaciones));
+                console.log('📌 Notificación de calendario guardada localmente para usuario', uidActual);
 
                 window.dispatchEvent(new CustomEvent('nuevaNotificacion', {
                     detail: notificacion
@@ -957,64 +1043,20 @@ export class CalendarioPageComponent implements OnInit {
 
         this.visitasProgramadas = [...this.visitasProgramadas, ...nuevasVisitas];
         this.guardarVisitasEnStorage();
+        this.pacientesParaMensajes = [];
 
-        // ⭐⭐⭐ ENVIAR CONFIRMACIÓN POR WHATSAPP - LLAMADA DIRECTA ⭐⭐⭐
         nuevasVisitas.forEach(visita => {
-            console.log('🔴 [CALENDARIO] Procesando visita para:', visita.pacienteNombre);
-            console.log('🔴 [CALENDARIO] Teléfono:', visita.pacienteTelefono);
-
-            // Enviar notificación (esto funciona)
             this.enviarNotificacionVisitaProgramada(visita);
-
-            // ⭐ LLAMADA DIRECTA AL ENDPOINT DE WHATSAPP / SMS ⭐
-            if (visita.pacienteTelefono) {
-                let telLimpio = (visita.pacienteTelefono || '').replace(/\D/g, '');
-                if (telLimpio.length === 10) {
-                    telLimpio = `+52${telLimpio}`;
-                }
-                const fechaFormateada = this.formatearFechaLegible(visita.fecha);
-                const mensajeLimpio = `Cuidalia: Le confirmamos su visita médica para ${visita.pacienteNombre} el día ${fechaFormateada} a las ${visita.hora}.`;
-
-                const payload = {
-                    telefono: telLimpio,
-                    nombrePaciente: visita.pacienteNombre,
-                    fecha: fechaFormateada,
-                    hora: visita.hora,
-                    direccion: '', // Se elimina la dirección
-                    mensaje: mensajeLimpio,
-                    texto: mensajeLimpio,
-                    omitirDireccion: true,
-                    omitirRecordatorio: true
-                };
-
-                console.log('📤 ENVIANDO SMS DIRECTAMENTE:', payload);
-
-                this.http.post(`${this.apiUrl}/whatsapp/confirmacion`, payload).subscribe({
-                    next: (response: any) => {
-                        console.log('✅ RESPUESTA SMS:', response);
-                        if (response.success) {
-                            this.mostrarToast(
-                                '📱 SMS enviado',
-                                `Confirmación enviada a ${visita.pacienteNombre}`,
-                                'success'
-                            );
-                        }
-                    },
-                    error: (error) => {
-                        console.error('❌ Error enviando SMS:', error);
-                    }
-                });
-            } else {
-                console.warn(`⚠️ No hay teléfono para ${visita.pacienteNombre}`);
-            }
         });
 
         this.generarCalendario();
-        this.mostrarToast(
-            '✅ Visitas programadas',
-            `${nuevasVisitas.length} visita(s) programada(s) correctamente.`,
-            'success'
-        );
+
+        if (this.mostrarModalDetalle && this.diaSeleccionado !== null) {
+            this.visitasDelDia = this.visitasProgramadas.filter(v =>
+                v.fecha && this.compararFechas(v.fecha, this.diaSeleccionado!, this.mesActual, this.anioActual)
+            );
+            this.totalVisitasDelDia = this.visitasDelDia.length;
+        }
 
         this.cerrarModalProgramar();
         this.cdr.detectChanges();
@@ -1024,13 +1066,28 @@ export class CalendarioPageComponent implements OnInit {
                 next: () => {
                     console.log('✅ Visitas guardadas en el backend');
                 },
-                error: (error) => {
+                error: () => {
                     console.log('ℹ️ El backend no tiene la ruta /calendario/visitas, las visitas están guardadas localmente');
                 }
             });
         } catch (e) {
             console.log('ℹ️ No se pudo conectar con el backend, las visitas están guardadas localmente');
         }
+
+        Swal.fire({
+            icon: 'success',
+            title: nuevasVisitas.length === 1 ? '¡Visita Programada!' : `¡${nuevasVisitas.length} Visitas Programadas!`,
+            text: '¿Deseas enviar recordatorios por WhatsApp o SMS a estos pacientes ahora?',
+            showCancelButton: true,
+            confirmButtonText: '<i class="fas fa-paper-plane"></i> Enviar Mensajes',
+            cancelButtonText: 'Solo Guardar',
+            confirmButtonColor: '#059669',
+            cancelButtonColor: '#64748b'
+        }).then((res) => {
+            if (res.isConfirmed) {
+                this.abrirMensajeriaConVisitas(nuevasVisitas);
+            }
+        });
     }
 
     private ultimoCambioId: number | null = null;
@@ -1086,6 +1143,9 @@ export class CalendarioPageComponent implements OnInit {
         this.confirmacionDetalle = 'Esta acción no se puede deshacer.';
         this.confirmacionAction = () => {
             this.visitasProgramadas = this.visitasProgramadas.filter(v => v.id !== id);
+            this.visitasDelDia = this.visitasDelDia.filter(v => v.id !== id);
+            this.totalVisitasDelDia = this.visitasDelDia.length;
+            this.pacientesParaMensajes = [];
             this.guardarVisitasEnStorage();
             this.generarCalendario();
             this.mostrarToast('Visita eliminada', 'La visita fue eliminada correctamente', 'success');
@@ -1160,14 +1220,19 @@ export class CalendarioPageComponent implements OnInit {
     }
 
     obtenerClaveFecha(dia: number, mes: number, anio: number): string {
-        const mesStr = String(mes + 1).padStart(2, '0');
-        const diaStr = String(dia).padStart(2, '0');
-        return `${anio}-${mesStr}-${diaStr}`;
+        const mesNum = Number(mes);
+        const diaNum = Number(dia);
+        const anioNum = Number(anio);
+        const mesStr = String(mesNum + 1).padStart(2, '0');
+        const diaStr = String(diaNum).padStart(2, '0');
+        return `${anioNum}-${mesStr}-${diaStr}`;
     }
 
     toggleDiaEnModoSeleccion(dia: any) {
         if (!dia.esMesActual) return;
-        const clave = this.obtenerClaveFecha(dia.dia, this.mesActual, this.anioActual);
+        const mesNum = Number(this.mesActual);
+        const anioNum = Number(this.anioActual);
+        const clave = this.obtenerClaveFecha(dia.dia, mesNum, anioNum);
         if (this.diasSeleccionadosMap[clave]) {
             if (this.diasSeleccionadosMap[clave].color === this.colorSeleccionActivo) {
                 delete this.diasSeleccionadosMap[clave];
@@ -1175,7 +1240,7 @@ export class CalendarioPageComponent implements OnInit {
                 this.diasSeleccionadosMap[clave].color = this.colorSeleccionActivo;
             }
         } else {
-            const fechaObj = new Date(this.anioActual, this.mesActual, dia.dia);
+            const fechaObj = new Date(anioNum, mesNum, dia.dia);
             this.diasSeleccionadosMap[clave] = {
                 fecha: fechaObj,
                 fechaStr: clave,
@@ -1183,6 +1248,7 @@ export class CalendarioPageComponent implements OnInit {
                 diaNum: dia.dia
             };
         }
+        this.pacientesParaMensajes = [];
         this.cdr.detectChanges();
     }
 
@@ -1209,27 +1275,32 @@ export class CalendarioPageComponent implements OnInit {
                 diaNum: d.getDate()
             };
         }
+        this.pacientesParaMensajes = [];
         this.mostrarToast('Semana Seleccionada', 'Se marcaron los 7 días de la semana con el color activo', 'info');
         this.cdr.detectChanges();
     }
 
     seleccionarTodoElMes() {
-        const diasEnMes = new Date(this.anioActual, this.mesActual + 1, 0).getDate();
+        const mesNum = Number(this.mesActual);
+        const anioNum = Number(this.anioActual);
+        const diasEnMes = new Date(anioNum, mesNum + 1, 0).getDate();
         for (let i = 1; i <= diasEnMes; i++) {
-            const clave = this.obtenerClaveFecha(i, this.mesActual, this.anioActual);
+            const clave = this.obtenerClaveFecha(i, mesNum, anioNum);
             this.diasSeleccionadosMap[clave] = {
-                fecha: new Date(this.anioActual, this.mesActual, i),
+                fecha: new Date(anioNum, mesNum, i),
                 fechaStr: clave,
                 color: this.colorSeleccionActivo,
                 diaNum: i
             };
         }
-        this.mostrarToast('Mes Seleccionado', `Se marcaron todos los días de ${this.nombreMeses[this.mesActual]}`, 'info');
+        this.pacientesParaMensajes = [];
+        this.mostrarToast('Mes Seleccionado', `Se marcaron todos los días de ${this.nombreMeses[mesNum]}`, 'info');
         this.cdr.detectChanges();
     }
 
     limpiarDiasSeleccionados() {
         this.diasSeleccionadosMap = {};
+        this.pacientesParaMensajes = [];
         this.cdr.detectChanges();
     }
 
@@ -1244,8 +1315,7 @@ export class CalendarioPageComponent implements OnInit {
         const res: any[] = [];
         for (const v of this.visitasProgramadas) {
             if (!v.fecha) continue;
-            let fechaLimpia = v.fecha;
-            if (fechaLimpia.includes('T')) fechaLimpia = fechaLimpia.split('T')[0];
+            let fechaLimpia = this.sanitizarFecha(v.fecha);
             if (fechaLimpia.includes('/')) {
                 const parts = fechaLimpia.split('/');
                 if (parts.length === 3 && parts[2].length === 4) {
@@ -1262,6 +1332,13 @@ export class CalendarioPageComponent implements OnInit {
             }
         }
         return res;
+    }
+
+    contarDiasUnicosMensajeria(): number {
+        const lista = this.pacientesUnicosParaMensaje;
+        if (lista.length === 0) return this.totalDiasSeleccionados;
+        const set = new Set(lista.map(p => this.sanitizarFecha(p.fechaStr || p.fecha)).filter(Boolean));
+        return set.size || this.totalDiasSeleccionados || 1;
     }
 
     
@@ -1386,6 +1463,54 @@ export class CalendarioPageComponent implements OnInit {
 
     cerrarModalMensajeria() {
         this.mostrarModalMensajeria = false;
+        this.pacientesParaMensajes = [];
+    }
+
+    abrirModalMensajeriaDelDia() {
+        if (!this.visitasDelDia || this.visitasDelDia.length === 0) return;
+        this.cerrarModalDetalle();
+        this.abrirMensajeriaConVisitas(this.visitasDelDia);
+    }
+
+    abrirMensajeriaConVisitas(visitas: any[]) {
+        if (!visitas || visitas.length === 0) return;
+        this.inicializarNombreEnfermera();
+        const map = new Map<number, any>();
+
+        for (const v of visitas) {
+            if (!map.has(v.pacienteId)) {
+                const pCat = this.todosLosPacientes.find(p => p.id === v.pacienteId);
+                let telBruto = v.pacienteTelefono || pCat?.telefono || '';
+                let telLimpio = telBruto.replace(/\D/g, '');
+                if (telLimpio.startsWith('52') && telLimpio.length === 12) {
+                    telLimpio = telLimpio.substring(2);
+                }
+                const fechaLimpia = this.sanitizarFecha(v.fecha);
+                map.set(v.pacienteId, {
+                    pacienteId: v.pacienteId,
+                    nombre: v.pacienteNombre || pCat?.nombreCompleto || 'Paciente',
+                    curp: v.pacienteCurp || pCat?.curp || '',
+                    telefono: telBruto,
+                    telefonoLimpio: telLimpio,
+                    tieneCelularValido: telLimpio.length === 10,
+                    direccion: v.pacienteDireccion || pCat?.direccion || '',
+                    colonia: v.colonia || pCat?.colonia || '',
+                    fecha: fechaLimpia,
+                    fechaStr: fechaLimpia,
+                    hora: v.horaOriginal || (v.hora && v.hora !== '09:00' ? v.hora : ''),
+                    color: this.diasSeleccionadosMap[fechaLimpia]?.color || '#7e101f',
+                    prioridad: v.prioridad || '',
+                    notas: v.notas && v.notas !== 'Visita programada' ? v.notas : '',
+                    mensajePersonalizado: '',
+                    editandoMensaje: false,
+                    estadoMensaje: 'pendiente'
+                });
+            }
+        }
+
+        this.pacientesParaMensajes = Array.from(map.values());
+        this.mostrarModalMensajeria = true;
+        this.cdr.detectChanges();
     }
 
     inicializarNombreEnfermera() {
@@ -1488,15 +1613,19 @@ export class CalendarioPageComponent implements OnInit {
     }
 
     generarTextoMensaje(paciente: any): string {
+        if (paciente?.mensajePersonalizado && paciente.mensajePersonalizado.trim()) {
+            return paciente.mensajePersonalizado.trim();
+        }
         const p = paciente.paciente ? paciente.paciente : paciente;
         const nombrePaciente = this.obtenerNombrePaciente(paciente);
         const coloniaPaciente = p.colonia || paciente.colonia || '';
         const direccionPaciente = p.direccion || paciente.direccion || '';
-        const fechaVal = (paciente.fechaStr !== undefined)
+        const fechaRaw = (paciente.fechaStr !== undefined)
             ? paciente.fechaStr
             : (paciente.fecha || p.fechaStr || p.fecha || '');
+        const fechaVal = this.sanitizarFecha(fechaRaw);
         const horaVal = paciente.hora || p.hora || '';
-        const notaVal = paciente.notas || paciente.mensajePersonalizado || '';
+        const notaVal = paciente.notas || '';
 
         const nombreEnf = (this.nombreEnfermera && this.nombreEnfermera.trim()) 
             ? this.nombreEnfermera.trim() 
@@ -1945,14 +2074,13 @@ export class CalendarioPageComponent implements OnInit {
 
         return this.todosLosPacientes.filter(p => {
             if (p.finado) return false;
-            if (this.pacientesParaAsignarSeleccionados.some(sel => sel.id === p.id)) return false;
-
             if (!q) return true;
             const nom = (p.nombreCompleto || p.nombre || '').toLowerCase();
+            const idStr = String(p.id || '');
             const curp = (p.curp || '').toLowerCase();
             const col = (p.colonia || '').toLowerCase();
             const dir = (p.direccion || '').toLowerCase();
-            return nom.includes(q) || curp.includes(q) || col.includes(q) || dir.includes(q);
+            return nom.includes(q) || idStr.includes(q) || curp.includes(q) || col.includes(q) || dir.includes(q);
         }).slice(0, 15);
     }
 
@@ -1978,6 +2106,7 @@ export class CalendarioPageComponent implements OnInit {
             estadoMensaje: ''
         });
 
+        this.busquedaPacienteAsignar = '';
         this.cdr.detectChanges();
     }
 
@@ -2044,7 +2173,7 @@ export class CalendarioPageComponent implements OnInit {
 
         const nuevasVisitas: any[] = this.pacientesParaAsignarSeleccionados.map((item, index) => {
             const p = item.paciente;
-            const fechaFinal = item.fechaStr || fechaFallback;
+            const fechaFinal = this.sanitizarFecha(item.fechaStr || fechaFallback);
             return {
                 id: Date.now() + index,
                 pacienteId: p.id,
@@ -2064,6 +2193,7 @@ export class CalendarioPageComponent implements OnInit {
         });
 
         this.visitasProgramadas = [...this.visitasProgramadas, ...nuevasVisitas];
+        this.pacientesParaMensajes = [];
         this.guardarVisitasEnStorage();
         this.generarCalendario();
 
@@ -2071,9 +2201,7 @@ export class CalendarioPageComponent implements OnInit {
             next: () => {
                 console.log('✅ Visitas guardadas en el backend');
             },
-            error: (err) => {
-                console.warn('ℹ️ Guardado localmente, backend no disponible o error:', err);
-            }
+            error: () => {}
         });
 
         this.guardandoAsignacion = false;
@@ -2083,15 +2211,50 @@ export class CalendarioPageComponent implements OnInit {
         Swal.fire({
             icon: 'success',
             title: '¡Visitas Programadas!',
-            text: `Se agendaron con éxito ${nuevasVisitas.length} visita(s).`,
-            confirmButtonColor: '#7e101f',
-            timer: 3500,
-            timerProgressBar: true
+            text: `Se agendaron ${nuevasVisitas.length} visita(s). ¿Deseas enviar los recordatorios por WhatsApp o SMS ahora?`,
+            showCancelButton: true,
+            confirmButtonText: '<i class="fas fa-paper-plane"></i> Enviar Mensajes',
+            cancelButtonText: 'Listo',
+            confirmButtonColor: '#059669',
+            cancelButtonColor: '#64748b'
+        }).then((res) => {
+            if (res.isConfirmed) {
+                this.abrirMensajeriaConVisitas(nuevasVisitas);
+            }
         });
     }
 
     actualizarMensajeIndividual(paciente: any, nuevoTexto: string) {
         paciente.mensajePersonalizado = nuevoTexto;
+    }
+
+    get visitasMesActualCount(): number {
+        return this.diasCalendario
+            .filter(d => d.esMesActual)
+            .reduce((acc, d) => acc + (d.totalVisitas || 0), 0);
+    }
+
+    get visitasHoyCount(): number {
+        const hoy = new Date();
+        return this.visitasProgramadas.filter(v =>
+            this.compararFechas(v.fecha, hoy.getDate(), hoy.getMonth(), hoy.getFullYear())
+        ).length;
+    }
+
+    get visitasPendientesCount(): number {
+        return this.visitasProgramadas.filter(v => v.estado === 'pendiente').length;
+    }
+
+    get visitasCompletadasCount(): number {
+        return this.visitasProgramadas.filter(v => v.estado === 'completada').length;
+    }
+
+    obtenerNombreCorto(nombre: string): string {
+        const limpio = (nombre || 'Paciente').trim();
+        const partes = limpio.split(/\s+/).filter(Boolean);
+        if (partes.length === 0) return 'Paciente';
+        if (partes.length === 1) return partes[0];
+        return `${partes[0]} ${partes[1].charAt(0)}.`;
     }
 
 }

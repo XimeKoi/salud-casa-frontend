@@ -1,3 +1,4 @@
+import { PACIENTES_YATANA_DEFAULT } from '../../data/pacientes-yatana';
 // src/app/pages/pacientes/pacientes.component.ts
 
 import { Component, OnInit, AfterViewInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
@@ -8,6 +9,9 @@ import { HttpClient } from '@angular/common/http';
 import { filter } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { DistritalService, EnfermeraDistrital } from '../../services/distrital.service';
+import { PacientesMapService } from '../../services/pacientes-map.service';
+import { exportarAExcelProfesional } from '../../utils/excel-exporter.util';
 import Swal from 'sweetalert2';
 
 interface VisitaCompletada {
@@ -53,6 +57,14 @@ interface Paciente {
     intelectual: boolean;
     psicosocial: boolean;
   };
+  ref1?: string;
+  ref2?: string;
+  modificado_por?: string;
+  modificadoPor?: string;
+  fecha_modificacion?: string;
+  fechaModificacion?: string;
+  detalles_modificacion?: string;
+  detallesModificacion?: string;
 }
 
 interface Visita {
@@ -87,6 +99,12 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   Math = Math;
 
+
+  catalogoEnfermeras: EnfermeraDistrital[] = [];
+  idEnfermeraSeleccionada: number = 1;
+  idEnfermeraLogueada: number = 0;
+  rolUsuarioActual: string = '';
+  nombreUsuarioActual: string = '';
   pacientes: Paciente[] = [];
   pacientesFiltrados: Paciente[] = [];
   filtroBusqueda = '';
@@ -126,6 +144,8 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
     calleNumero: '',
     colonia: '',
     referencias: '',
+    ref1: '',
+    ref2: '',
     telefonoCelular: '',
     telefonoFijo: '',
     estatus: 'PENDIENTE',
@@ -163,12 +183,44 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
     private router: Router,
     private route: ActivatedRoute,
     private http: HttpClient,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private distritalService: DistritalService,
+    private pacientesMapService: PacientesMapService
   ) {
     console.log('🌍 [Pacientes] API URL:', this.apiUrl);
   }
 
   ngOnInit() {
+    // Detectar usuario en sesión y cargar catálogo completo de enfermeras
+    try {
+      const uStr = localStorage.getItem('userData');
+      if (uStr) {
+        const u = JSON.parse(uStr);
+        this.nombreUsuarioActual = (u.nombreCompleto || `${u.nombre || ''} ${u.apellidoPaterno || ''}`.trim() || u.username || 'ENFERMERA').toUpperCase();
+        this.rolUsuarioActual = (u.role || u.rol || localStorage.getItem('rol') || 'enfermera').toLowerCase();
+        this.idEnfermeraLogueada = Number(u.id_personal_enfermeria || u.id || 0);
+        this.idEnfermeraSeleccionada = this.idEnfermeraLogueada || 1;
+      } else {
+        this.rolUsuarioActual = (localStorage.getItem('rol') || 'enfermera').toLowerCase();
+      }
+    } catch(e) {}
+
+    this.distritalService.getEnfermeras().subscribe(enfs => {
+      this.catalogoEnfermeras = enfs;
+      if (!this.idEnfermeraLogueada && enfs && enfs.length > 0) {
+        const match = enfs.find(e =>
+          (e.nombre_completo && this.nombreUsuarioActual && (
+            e.nombre_completo.toUpperCase().includes(this.nombreUsuarioActual) ||
+            this.nombreUsuarioActual.includes(e.nombre_completo.toUpperCase())
+          ))
+        );
+        if (match) {
+          this.idEnfermeraLogueada = match.id;
+          this.idEnfermeraSeleccionada = match.id;
+        }
+      }
+    });
+
     this.cargarPacientes();
     this.generarDiasSemana();
     this.initialLoadDone = true;
@@ -359,15 +411,28 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
   // ⭐ CARGAR PACIENTES
   // ⭐ ============================================
 
+  cambiarEnfermeraSeleccionada(): void {
+    this.paginaActual = 1;
+    this.cargarPacientes();
+  }
+
+  get enfermeraActualObj(): EnfermeraDistrital | undefined {
+    return this.catalogoEnfermeras.find(e => Number(e.id) === Number(this.idEnfermeraSeleccionada));
+  }
+
+  get esSupervisor(): boolean {
+    const rol = (this.rolUsuarioActual || '').toLowerCase();
+    return ['distrital', 'enlace', 'admin', 'coordinador'].includes(rol);
+  }
+
+  get puedeEditarCompleto(): boolean {
+    if (this.esSupervisor) return true;
+    if (!this.idEnfermeraLogueada) return true;
+    return Number(this.idEnfermeraSeleccionada) === Number(this.idEnfermeraLogueada);
+  }
+
   private obtenerIdEnfermeraActual(): number {
-    try {
-      const userStr = localStorage.getItem('userData');
-      if (userStr) {
-        const userObj = JSON.parse(userStr);
-        return userObj.id_personal_enfermeria || userObj.id || 1;
-      }
-    } catch (e) { }
-    return 1;
+    return Number(this.idEnfermeraSeleccionada) || 1;
   }
 
   cargarPacientes() {
@@ -421,10 +486,38 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
                   psicosocial: discPsicosocial
                 }
               };
+
+              // Aplicar auditoría y referencias personalizadas si existen
+              try {
+                const rawAudit = localStorage.getItem('cuidalia_auditoria_pacientes');
+                if (rawAudit) {
+                  const aMap = JSON.parse(rawAudit);
+                  if (aMap[p.id]) {
+                    const aud = aMap[p.id];
+                    paciente.ref1 = aud.ref1 || p.ref1;
+                    paciente.ref2 = aud.ref2 || p.ref2;
+                    paciente.modificado_por = aud.modificado_por || p.modificado_por;
+                    paciente.modificadoPor = aud.modificado_por || p.modificado_por;
+                    paciente.fecha_modificacion = aud.fecha_modificacion || p.fecha_modificacion;
+                    paciente.fechaModificacion = aud.fecha_modificacion || p.fecha_modificacion;
+                    paciente.detalles_modificacion = aud.detalles_modificacion;
+                    if (aud.direccion) paciente.direccion = aud.direccion;
+                    if (aud.telefono) paciente.telefono = aud.telefono;
+                  }
+                }
+              } catch(e) {}
+              if (!paciente.ref1 && (p.ref1 || p.ref2)) {
+                paciente.ref1 = p.ref1;
+                paciente.ref2 = p.ref2;
+                paciente.modificado_por = p.modificado_por;
+                paciente.fecha_modificacion = p.fecha_modificacion;
+              }
+
               return paciente;
             });
           } else {
             this.cargarPacientesSinNiveles();
+            return;
           }
           try {
             if (this.pacientes && this.pacientes.length > 0) {
@@ -437,8 +530,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
           this.loading = false;
           this.cdr.detectChanges();
         },
-        error: (err: any) => {
-          console.error('Error al cargar pacientes con niveles:', err);
+        error: () => {
           this.cargarPacientesSinNiveles();
           this.loading = false;
         }
@@ -463,8 +555,8 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
                 id: p.id,
                 nombre: this.construirNombreCompleto(p),
                 direccion: p.direccion || '',
-                telefono: p.telefonoCelular || p.telefonoFijo || '',
-                colonia: this.extraerColonia(p.direccion, p.zonaTrabajo),
+                telefono: p.telefonoCelular || p.telefonoFijo || p.telefono || '',
+                colonia: p.colonia || this.extraerColonia(p.direccion, p.zonaTrabajo),
                 seccion: p.zonaTrabajo?.split('-').pop() || '',
                 estadoVisita: this.mapearEstatus(p.estatus),
                 fechaProgramada: p.fechaProgramada ? new Date(p.fechaProgramada) : new Date(),
@@ -496,17 +588,197 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
                 }
               };
             });
+            this.cargarHistorialDesdeLocalStorage();
+            this.cargarPendientesDesdeLocalStorage();
+            this.aplicarFiltros();
+            this.loading = false;
+            this.cdr.detectChanges();
+          } else {
+            this.cargarPacientesLocal();
           }
-          this.cargarHistorialDesdeLocalStorage();
-          this.cargarPendientesDesdeLocalStorage();
-          this.aplicarFiltros();
-          this.cdr.detectChanges();
         },
-        error: (err: any) => {
-          console.error('Error en fallback:', err);
+        error: () => {
           this.cargarPacientesLocal();
         }
       });
+  }
+
+  descargarCsvCompletoPacientes() {
+    // Determinar la identidad del usuario en sesión ("yo")
+    const idYo = this.idEnfermeraLogueada || Number(this.idEnfermeraSeleccionada) || 1;
+    const enfYo = this.catalogoEnfermeras.find(e => Number(e.id) === Number(idYo)) || this.enfermeraActualObj;
+
+    // Si ya estamos viendo el padrón propio en pantalla, exportamos directamente
+    if (Number(this.idEnfermeraSeleccionada) === Number(idYo) && this.pacientes && this.pacientes.length > 0) {
+      this.procesarDescargaCsv(this.pacientes, enfYo);
+      return;
+    }
+
+    // Si el usuario está viendo el padrón de un compañero, descargamos EXCLUSIVAMENTE el padrón propio ("yo")
+    Swal.fire({
+      title: 'Generando tu Padrón...',
+      text: `Obteniendo exclusivamente tus pacientes asignados (${enfYo?.nombre_completo || this.nombreUsuarioActual})...`,
+      allowOutsideClick: false,
+      didOpen: () => {
+        Swal.showLoading();
+      }
+    });
+
+    this.http.get<any[]>(`${this.apiUrl}/pacientes/enfermera/${idYo}/con-riesgo`).subscribe({
+      next: (data: any[]) => {
+        Swal.close();
+        if (!data || data.length === 0) {
+          Swal.fire({
+            icon: 'info',
+            title: 'Sin pacientes',
+            text: 'No tienes pacientes asignados en tu padrón actualmente.',
+            timer: 2500,
+            showConfirmButton: false
+          });
+          return;
+        }
+
+        const misPacientes: Paciente[] = data.map((p: any) => {
+          const discMotriz = !!(p.discapacidadMotriz || p.discapacidades?.motriz);
+          const discVisual = !!(p.discapacidadVisual || p.discapacidades?.visual);
+          const discAuditiva = !!(p.discapacidadAuditiva || p.discapacidades?.auditiva);
+          const discIntelectual = !!(p.discapacidadIntelectual || p.discapacidades?.intelectual);
+          const discPsicosocial = !!(p.discapacidadPsicosocial || p.discapacidades?.psicosocial);
+          const esFinado = p.finado === true || (p.estatus || '').toUpperCase() === 'FINADO';
+
+          return {
+            id: p.id,
+            nombre: this.construirNombreCompleto(p),
+            direccion: p.direccion || '',
+            telefono: p.telefonoCelular || p.telefonoFijo || p.telefono || '',
+            colonia: this.extraerColonia(p.direccion, p.zonaTrabajo),
+            seccion: p.zonaTrabajo?.split('-').pop() || '',
+            estadoVisita: this.mapearEstatus(p.estatus),
+            tieneIncidencia: ['INCIDENCIA', 'CAMBIO DE DOMICILIO'].includes((p.estatus || '').toUpperCase()),
+            apellidoPaterno: p.apellidoPaterno || '',
+            apellidoMaterno: p.apellidoMaterno || '',
+            nombres: p.nombre || '',
+            programa: p.programa || (discMotriz || discVisual || discAuditiva || discIntelectual || discPsicosocial ? 'DISCAPACIDAD' : 'PAM'),
+            curp: p.curp || '',
+            nivelRiesgo: p.nivelRiesgo || this.obtenerNivelRiesgoPorEstatus(p.estatus),
+            fechaPendiente: null,
+            diasPendiente: p.diasPendiente ?? null,
+            visitasCompletadas: p.visitasCompletadas || 0,
+            estatus: p.estatus || 'PENDIENTE',
+            finado: esFinado,
+            fechaFinado: p.fechaFinado || (esFinado ? new Date().toISOString().split('T')[0] : null),
+            discapacidadMotriz: discMotriz,
+            discapacidadVisual: discVisual,
+            discapacidadAuditiva: discAuditiva,
+            discapacidadIntelectual: discIntelectual,
+            discapacidadPsicosocial: discPsicosocial,
+            ref1: p.ref1 || '',
+            ref2: p.ref2 || '',
+            modificado_por: p.modificado_por || p.modificadoPor || '',
+            modificadoPor: p.modificado_por || p.modificadoPor || '',
+            fecha_modificacion: p.fecha_modificacion || p.fechaModificacion || '',
+            detalles_modificacion: p.detalles_modificacion || p.detallesModificacion || ''
+          };
+        });
+
+        this.procesarDescargaCsv(misPacientes, enfYo);
+      },
+      error: (err) => {
+        Swal.close();
+        console.error('Error al descargar padrón propio:', err);
+        // Si falla con con-riesgo, intentamos endpoint regular
+        this.http.get<any[]>(`${this.apiUrl}/pacientes/enfermera/${idYo}`).subscribe({
+          next: (data2: any[]) => {
+            if (data2 && data2.length > 0) {
+              const fallbackPacientes: Paciente[] = data2.map((p: any) => ({
+                id: p.id,
+                nombre: this.construirNombreCompleto(p),
+                direccion: p.direccion || '',
+                telefono: p.telefonoCelular || p.telefonoFijo || p.telefono || '',
+                colonia: this.extraerColonia(p.direccion, p.zonaTrabajo),
+                seccion: p.zonaTrabajo?.split('-').pop() || '',
+                estadoVisita: this.mapearEstatus(p.estatus),
+                tieneIncidencia: false,
+                programa: p.programa || 'PAM',
+                curp: p.curp || '',
+                nivelRiesgo: null,
+                estatus: p.estatus || 'PENDIENTE'
+              }));
+              this.procesarDescargaCsv(fallbackPacientes, enfYo);
+            } else {
+              Swal.fire({
+                icon: 'warning',
+                title: 'Sin datos',
+                text: 'No se encontraron pacientes asignados para exportar.',
+                timer: 2500,
+                showConfirmButton: false
+              });
+            }
+          },
+          error: () => {
+            // Último recurso: usar los pacientes cargados en memoria
+            this.procesarDescargaCsv(this.pacientes, enfYo);
+          }
+        });
+      }
+    });
+  }
+
+  private procesarDescargaCsv(listaPacientes: Paciente[], enfInfo: any) {
+    if (!listaPacientes || listaPacientes.length === 0) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Sin pacientes',
+        text: 'No hay pacientes para exportar en este momento.',
+        timer: 2500,
+        showConfirmButton: false
+      });
+      return;
+    }
+
+    const enfId = enfInfo?.id || this.idEnfermeraLogueada || this.idEnfermeraSeleccionada || '';
+    const enfNombre = enfInfo?.nombre_completo || this.nombreUsuarioActual || 'Personal de Salud';
+    const enfZona = enfInfo?.zona || '';
+    const enfZs = enfInfo?.zs || '';
+
+    const datosExcel = listaPacientes.map((p, index) => {
+      const direccionLimpia = this.limpiarDireccion ? this.limpiarDireccion(p.direccion) : (p.direccion || '');
+      const estadoVisitaTexto = this.getEstadoTexto ? this.getEstadoTexto(p.estadoVisita) : (p.estadoVisita || '');
+      const condicionVital = p.finado === true || (p.estatus || '').toUpperCase() === 'FINADO' ? 'FINADO' : 'VIVO';
+      const nivelRiesgoTexto = p.nivelRiesgo ? p.nivelRiesgo.toUpperCase() : 'SIN ASIGNAR';
+
+      return {
+        'No.': index + 1,
+        'ID Paciente': p.id,
+        'Nombre Completo': p.nombre || '',
+        'CURP': p.curp || '',
+        'Programa': p.programa || 'PAM',
+        'Teléfono de Contacto': p.telefono || '',
+        'Calle y Número': direccionLimpia,
+        'Colonia / Fraccionamiento': p.colonia || '',
+        'Referencias': [p.ref1, p.ref2].filter(Boolean).join(' / '),
+        'Estado de Visita': estadoVisitaTexto,
+        'Estatus en Sistema': p.estatus || '',
+        'Condición Vital': condicionVital,
+        'Nivel de Riesgo': nivelRiesgoTexto,
+        'Enfermera Titular': enfNombre,
+        'Zona Territorial': enfZona,
+        'Zona Supervisión (ZS)': enfZs ? `ZS ${enfZs}` : '',
+        'Discapacidad Motriz': p.discapacidadMotriz ? 'SÍ' : 'NO',
+        'Discapacidad Visual': p.discapacidadVisual ? 'SÍ' : 'NO',
+        'Discapacidad Auditiva': p.discapacidadAuditiva ? 'SÍ' : 'NO',
+        'Discapacidad Intelectual': p.discapacidadIntelectual ? 'SÍ' : 'NO',
+        'Discapacidad Psicosocial': p.discapacidadPsicosocial ? 'SÍ' : 'NO'
+      };
+    });
+
+    const enfSlug = enfNombre
+      .toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '');
+
+    exportarAExcelProfesional(datosExcel, `Padron_Pacientes_${enfSlug}`, 'Padrón Pacientes');
   }
 
   private construirNombreCompleto(paciente: any): string {
@@ -957,7 +1229,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
         const parsed = JSON.parse(listCache);
         if (Array.isArray(parsed) && parsed.length > 0) {
           console.log(`📶 [Offline Pacientes] Cargados ${parsed.length} pacientes reales desde caché local para enfermera ${idEnfermera}`);
-          this.pacientes = parsed.map((p: any) => ({
+          this.pacientes = parsed.map((p: any) => this.aplicarAuditoriaLocal({
             ...p,
             fechaProgramada: p.fechaProgramada ? new Date(p.fechaProgramada) : new Date(),
             fechaPendiente: p.fechaPendiente ? new Date(p.fechaPendiente) : null
@@ -977,27 +1249,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
         const raw = JSON.parse(rawCache);
         if (Array.isArray(raw) && raw.length > 0) {
           console.log(`📶 [Offline Pacientes] Mapeando ${raw.length} pacientes desde raw caché local`);
-          this.pacientes = raw.map((p: any) => ({
-            id: p.id,
-            nombre: this.construirNombreCompleto(p),
-            direccion: p.direccion || '',
-            telefono: p.telefonoCelular || p.telefonoFijo || '',
-            colonia: this.extraerColonia(p.direccion, p.zonaTrabajo),
-            seccion: p.zonaTrabajo?.split('-').pop() || '',
-            estadoVisita: this.mapearEstatus(p.estatus),
-            fechaProgramada: p.fechaProgramada ? new Date(p.fechaProgramada) : new Date(),
-            tieneIncidencia: ['INCIDENCIA', 'CAMBIO DE DOMICILIO'].includes((p.estatus || '').toUpperCase()),
-            historialVisitas: [],
-            apellidoPaterno: p.apellidoPaterno || '',
-            apellidoMaterno: p.apellidoMaterno || '',
-            nombres: p.nombre || '',
-            programa: p.programa,
-            curp: p.curp,
-            nivelRiesgo: this.obtenerNivelRiesgoPorEstatus(p.estatus),
-            fechaPendiente: null,
-            diasPendiente: null,
-            visitasCompletadas: 0
-          }));
+          this.pacientes = raw.map((p: any) => this.mapearPacienteLocal(p));
           this.cargarHistorialDesdeLocalStorage();
           this.cargarPendientesDesdeLocalStorage();
           this.aplicarFiltros();
@@ -1006,14 +1258,110 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
           return;
         }
       }
-    } catch (e) {
-      console.error('Error recuperando pacientes offline:', e);
+    } catch {}
+
+    // ⭐ 3. Fallback directo a PacientesMapService para todas las enfermeras
+    const offlineData = this.pacientesMapService.obtenerPacientesOfflineDirecto(idEnfermera);
+    if (offlineData && Array.isArray(offlineData) && offlineData.length > 0) {
+      try {
+        localStorage.setItem('cuidalia_pacientes_raw_' + idEnfermera, JSON.stringify(offlineData));
+        localStorage.setItem('cuidalia_map_pacientes_' + idEnfermera, JSON.stringify(offlineData));
+      } catch (e) {}
+      this.pacientes = offlineData.map((p: any) => this.mapearPacienteLocal(p));
+      this.cargarHistorialDesdeLocalStorage();
+      this.cargarPendientesDesdeLocalStorage();
+      this.aplicarFiltros();
+      this.loading = false;
+      this.cdr.detectChanges();
+      return;
     }
 
-    console.warn('⚠️ No hay pacientes en caché local para mostrar offline.');
     this.loading = false;
     this.aplicarFiltros();
     this.cdr.detectChanges();
+  }
+
+  private aplicarAuditoriaLocal(paciente: Paciente): Paciente {
+    try {
+      const rawAudit = localStorage.getItem('cuidalia_auditoria_pacientes');
+      if (rawAudit) {
+        const aMap = JSON.parse(rawAudit);
+        const aud = aMap?.[paciente.id];
+        if (aud) {
+          if (aud.direccion) paciente.direccion = aud.direccion;
+          if (aud.colonia) paciente.colonia = aud.colonia;
+          if (aud.telefono) paciente.telefono = aud.telefono;
+          if (aud.ref1 !== undefined) paciente.ref1 = aud.ref1;
+          if (aud.ref2 !== undefined) paciente.ref2 = aud.ref2;
+          if (aud.estatus) {
+            paciente.estatus = aud.estatus;
+            paciente.estadoVisita = this.mapearEstatus(aud.estatus);
+          }
+          if (aud.finado !== undefined) {
+            paciente.finado = Boolean(aud.finado);
+          }
+          if (aud.modificado_por) {
+            paciente.modificado_por = aud.modificado_por;
+            paciente.modificadoPor = aud.modificado_por;
+          }
+          if (aud.fecha_modificacion) {
+            paciente.fecha_modificacion = aud.fecha_modificacion;
+            paciente.fechaModificacion = aud.fecha_modificacion;
+          }
+          if (aud.detalles_modificacion) {
+            paciente.detalles_modificacion = aud.detalles_modificacion;
+            paciente.detallesModificacion = aud.detalles_modificacion;
+          }
+        }
+      }
+    } catch {}
+    return paciente;
+  }
+
+  private mapearPacienteLocal(p: any): Paciente {
+    const discMotriz = !!(p.discapacidadMotriz || p.discapacidades?.motriz);
+    const discVisual = !!(p.discapacidadVisual || p.discapacidades?.visual);
+    const discAuditiva = !!(p.discapacidadAuditiva || p.discapacidades?.auditiva);
+    const discIntelectual = !!(p.discapacidadIntelectual || p.discapacidades?.intelectual);
+    const discPsicosocial = !!(p.discapacidadPsicosocial || p.discapacidades?.psicosocial);
+    const esFinado = p.finado === true || (p.estatus || '').toUpperCase() === 'FINADO';
+
+    return this.aplicarAuditoriaLocal({
+      id: p.id,
+      nombre: this.construirNombreCompleto(p),
+      direccion: p.direccion || '',
+      telefono: p.telefonoCelular || p.telefonoFijo || p.telefono || '',
+      colonia: p.colonia || this.extraerColonia(p.direccion, p.zonaTrabajo),
+      seccion: p.zonaTrabajo?.split('-').pop() || '',
+      estadoVisita: this.mapearEstatus(p.estatus),
+      fechaProgramada: p.fechaProgramada ? new Date(p.fechaProgramada) : new Date(),
+      tieneIncidencia: ['INCIDENCIA', 'CAMBIO DE DOMICILIO'].includes((p.estatus || '').toUpperCase()),
+      historialVisitas: [],
+      apellidoPaterno: p.apellidoPaterno || '',
+      apellidoMaterno: p.apellidoMaterno || '',
+      nombres: p.nombre || '',
+      programa: p.programa || (discMotriz || discVisual || discAuditiva || discIntelectual || discPsicosocial ? 'DISCAPACIDAD' : 'PAM'),
+      curp: p.curp || '',
+      nivelRiesgo: p.nivelRiesgo || this.obtenerNivelRiesgoPorEstatus(p.estatus),
+      fechaPendiente: null,
+      diasPendiente: null,
+      visitasCompletadas: 0,
+      estatus: p.estatus || 'PENDIENTE',
+      finado: esFinado,
+      fechaFinado: p.fechaFinado || (esFinado ? new Date().toISOString().split('T')[0] : null),
+      discapacidadMotriz: discMotriz,
+      discapacidadVisual: discVisual,
+      discapacidadAuditiva: discAuditiva,
+      discapacidadIntelectual: discIntelectual,
+      discapacidadPsicosocial: discPsicosocial,
+      discapacidades: {
+        motriz: discMotriz,
+        visual: discVisual,
+        auditiva: discAuditiva,
+        intelectual: discIntelectual,
+        psicosocial: discPsicosocial
+      }
+    });
   }
 
   cargarHistorialDesdeLocalStorage() {
@@ -1250,6 +1598,16 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // ⭐ MARCAR PENDIENTE - CON SWEETALERT2 Y ICONOS
   marcarPendiente(paciente: Paciente) {
+    if (!this.puedeEditarCompleto) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Acción Restringida',
+        text: 'Solo puedes cambiar el estado de visita o registrar atenciones en tu propio padrón nominal asignado. En padrones de colegas solo puedes colaborar editando ubicación, teléfonos y condición vital (vivo/finado).',
+        confirmButtonColor: '#7e101f'
+      });
+      return;
+    }
+
     // ⭐ SI YA ESTÁ PENDIENTE, MOSTRAR TOAST CON ICONOS
     if (paciente.estadoVisita === 'pendiente') {
       const dias = paciente.diasPendiente ?? 0;
@@ -1479,6 +1837,16 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // ⭐ ABRIR MODAL COMPLETADA - CON VALIDACIÓN DE 20 DÍAS
   abrirModalCompletada(paciente: Paciente) {
+    if (!this.puedeEditarCompleto) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Acción Restringida',
+        text: 'Solo puedes completar visitas médicas en tu propio padrón nominal asignado. En padrones de colegas solo puedes colaborar editando ubicación, teléfonos y condición vital (vivo/finado).',
+        confirmButtonColor: '#7e101f'
+      });
+      return;
+    }
+
     if (paciente.estadoVisita === 'pendiente' &&
       paciente.diasPendiente !== null &&
       (paciente.diasPendiente ?? 0) < 20) {
@@ -1747,6 +2115,16 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   abrirIncidencia(paciente: Paciente) {
+    if (!this.puedeEditarCompleto) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Acción Restringida',
+        text: 'Solo puedes reportar incidencias en tu propio padrón nominal asignado. En padrones de colegas solo puedes colaborar editando ubicación, teléfonos y condición vital (vivo/finado).',
+        confirmButtonColor: '#7e101f'
+      });
+      return;
+    }
+
     this.http.patch(`${this.apiUrl}/pacientes/${paciente.id}/estatus`, {
       estatus: 'incidencia',
       usuarioId: 1
@@ -1874,6 +2252,18 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
       .replace(/,\s*GTO$/i, '')
       .trim();
 
+    let r1 = paciente.ref1 || '';
+    let r2 = paciente.ref2 || '';
+    if (!r1 && refs) {
+      const m1 = refs.match(/REF\s*1\s*:\s*([^-\n|]+)/i);
+      const m2 = refs.match(/REF\s*2\s*:\s*([^-\n|]+)/i);
+      if (m1) r1 = m1[1].trim();
+      if (m2) r2 = m2[1].trim();
+      if (!r1 && !r2) {
+        r1 = refs;
+      }
+    }
+
     if (col && calleNum.toLowerCase().includes(col.toLowerCase())) {
       const safeCol = col.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const regexCol = new RegExp(`,?\\s*(?:COLONIA|COL\\.)?\\s*` + safeCol, 'i');
@@ -1913,6 +2303,8 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
       calleNumero: calleNum,
       colonia: col,
       referencias: refs,
+      ref1: r1,
+      ref2: r2,
       telefonoCelular: telCel,
       telefonoFijo: telFijo,
       estatus: esFinado ? 'FINADO' : st,
@@ -1999,11 +2391,41 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
 
     const cNum = this.formEdicion.calleNumero.trim();
     const col = this.formEdicion.colonia.trim();
-    const refs = this.formEdicion.referencias.trim();
-    let nuevaDireccion = `${cNum}, ${col}, LEON, GUANAJUATO`;
-    if (refs) {
-      nuevaDireccion += ` | Refs.: ${refs}`;
+    const r1 = (this.formEdicion.ref1 || '').trim().toUpperCase();
+    const r2 = (this.formEdicion.ref2 || '').trim().toUpperCase();
+    
+    let refsArray: string[] = [];
+    if (r1) refsArray.push(`REF 1: ${r1}`);
+    if (r2) refsArray.push(`REF 2: ${r2}`);
+    if (refsArray.length === 0 && this.formEdicion.referencias?.trim()) {
+      refsArray.push(this.formEdicion.referencias.trim());
     }
+
+    let nuevaDireccion = `${cNum}, ${col}, LEON, GUANAJUATO`;
+    if (refsArray.length > 0) {
+      nuevaDireccion += ` | Refs.: ${refsArray.join(' - ')}`;
+    }
+
+    // Registro de Auditoría de Quién Modificó
+    let editorNombre = this.nombreUsuarioActual || 'ENFERMERA';
+    let editorRol = 'ENFERMERA';
+    try {
+      const uStr = localStorage.getItem('userData');
+      if (uStr) {
+        const u = JSON.parse(uStr);
+        editorNombre = (u.nombreCompleto || `${u.nombre || ''} ${u.apellidoPaterno || ''}`.trim() || u.username || 'ENFERMERA').toUpperCase();
+        editorRol = (u.role || localStorage.getItem('rol') || 'enfermera').toUpperCase();
+      }
+    } catch (e) {}
+
+    const fechaModIso = new Date().toISOString();
+    const camposCambiados: string[] = [];
+    camposCambiados.push('Domicilio / Calle');
+    if (r1) camposCambiados.push('REF 1');
+    if (r2) camposCambiados.push('REF 2');
+    if (this.formEdicion.telefonoCelular || this.formEdicion.telefonoFijo) camposCambiados.push('Teléfonos');
+    if (this.formEdicion.estatusVital === 'finado' || this.formEdicion.finado) camposCambiados.push('Condición: FINADO');
+    const resumenCambios = camposCambiados.join(', ');
 
     const tieneAlgunaDiscapacidad = !!(
       this.formEdicion.discapacidades?.motriz ||
@@ -2014,13 +2436,21 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
     );
 
     const esFinado = this.formEdicion.estatusVital === 'finado' || this.formEdicion.estatus === 'FINADO' || !!this.formEdicion.finado;
-    const estatusFinal = esFinado ? 'FINADO' : (this.formEdicion.estatus || 'PENDIENTE');
-    const programaFinal = tieneAlgunaDiscapacidad ? 'DISCAPACIDAD' : (this.formEdicion.programa || 'PAM');
+    let estatusFinal = esFinado ? 'FINADO' : (this.formEdicion.estatus || 'PENDIENTE');
+    if (!this.puedeEditarCompleto && !esFinado) {
+      estatusFinal = this.pacienteEditando.estatus || 'PENDIENTE';
+    }
+    const programaFinal = !this.puedeEditarCompleto ? (this.pacienteEditando.programa || 'PAM') : (tieneAlgunaDiscapacidad ? 'DISCAPACIDAD' : (this.formEdicion.programa || 'PAM'));
     const fechaFinadoFinal = esFinado ? (this.formEdicion.fechaFinado || new Date().toISOString().split('T')[0]) : null;
 
     const payload: any = {
       direccion: nuevaDireccion,
       zonaTrabajo: col,
+      ref1: r1,
+      ref2: r2,
+      modificado_por: editorNombre,
+      fecha_modificacion: fechaModIso,
+      detalles_modificacion: resumenCambios,
       telefonoCelular: this.formEdicion.telefonoCelular.trim(),
       telefonoFijo: this.formEdicion.telefonoFijo.trim(),
       estatus: estatusFinal,
@@ -2047,6 +2477,13 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
 
         this.pacienteEditando.direccion = nuevaDireccion;
         this.pacienteEditando.colonia = col;
+        this.pacienteEditando.ref1 = r1;
+        this.pacienteEditando.ref2 = r2;
+        this.pacienteEditando.modificado_por = editorNombre;
+        this.pacienteEditando.modificadoPor = editorNombre;
+        this.pacienteEditando.fecha_modificacion = fechaModIso;
+        this.pacienteEditando.fechaModificacion = fechaModIso;
+        this.pacienteEditando.detalles_modificacion = resumenCambios;
         this.pacienteEditando.telefono = this.formEdicion.telefonoCelular || this.formEdicion.telefonoFijo;
         this.pacienteEditando.estadoVisita = this.mapearEstatus(estatusFinal);
         this.pacienteEditando.estatus = estatusFinal;

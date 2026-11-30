@@ -38,10 +38,10 @@
       <span class="status-dot"></span>
       <span class="status-text">{{ isOnline ? 'En línea' : 'Sin conexión' }}</span>
     </div>
-    <!-- Acceso al Panel de Enlace cuando el rol es Enlace -->
-    <button class="btn-nav btn-enlace" *ngIf="isEnlace" (click)="navigateTo('enlace-dashboard')" title="Panel de Supervisión Enlace">
-      <i class="fas fa-user-shield"></i>
-      <span class="btn-text">Panel Enlace</span>
+    <!-- Acceso al Panel Distrital cuando el rol es Distrital -->
+    <button class="btn-nav btn-distrital" *ngIf="isDistrital" (click)="navigateTo('distrital-dashboard')" title="Tablero Distrital">
+      <i class="fas fa-building-shield"></i>
+      <span class="btn-text">Tablero Distrital</span>
     </button>
 
     <button class="btn-nav btn-mapa" (click)="irAlMapa()" title="Mapa Operativo">
@@ -57,7 +57,7 @@
 
     <button class="btn-nav btn-perfil" (click)="irAPerfil()" title="Mi Perfil Profesional">
       <i class="fas fa-user-doctor"></i>
-      <span class="btn-text">Mi Perfil</span>
+      <span class="btn-text">{{ nombreUsuario }}</span>
     </button>
   </div>
 </header>
@@ -69,7 +69,10 @@
       <div class="sidebar-icon-wrap">
         <i class="fas fa-layer-group"></i>
       </div>
-      <span class="sidebar-nav-title">Navegación Principal</span>
+      <div class="sidebar-title-texts">
+        <span class="sidebar-nav-title">Navegación Principal</span>
+        <span class="sidebar-nav-sub">DISTRITO 03 · CUIDALIA</span>
+      </div>
     </div>
     <button class="btn-close-side" (click)="closeSidebar()" title="Cerrar menú">
       <i class="fas fa-times"></i>
@@ -79,10 +82,137 @@
   <div class="sidebar-modules-list">
     <ul class="modules-nav-list">
       <!-- ============================================ -->
+      <!-- ⭐ VISTA EXCLUSIVA PARA ROL DISTRITAL (JEFE) -->
+      <!-- ============================================ -->
+      <ng-container *ngIf="isDistrital">
+        <!-- 1. MAPA OPERATIVO -->
+        <li (click)="navigateTo('dashboard')" class="nav-module-item item-map-first" [class.active]="isRutaActiva('/dashboard')">
+          <div class="icon-bubble icon-map">
+            <i class="fas fa-map-location-dot"></i>
+          </div>
+          <div class="module-text-wrap">
+            <span class="module-title">Mapa Operativo</span>
+            <span class="module-desc">Georreferenciación y rutas de campo</span>
+          </div>
+          <i class="fas fa-chevron-right arrow-icon"></i>
+        </li>
+
+        <!-- 2. TABLERO DISTRITAL -->
+        <li (click)="navigateTo('distrital-dashboard')" class="nav-module-item item-distrital" [class.active]="isRutaActiva('/distrital/dashboard')">
+          <div class="icon-bubble icon-distrital">
+            <i class="fas fa-building-shield"></i>
+          </div>
+          <div class="module-text-wrap">
+            <span class="module-title">Tablero Distrital</span>
+            <span class="module-desc">Mando y supervisión general Distrito 03</span>
+          </div>
+          <i class="fas fa-chevron-right arrow-icon"></i>
+        </li>
+
+        <!-- 3. DIRECTORIO DE PERSONAL & ZS -->
+        <li (click)="navigateTo('distrital-enfermeras')" class="nav-module-item item-distrital" [class.active]="isRutaActiva('/distrital/enfermeras')">
+          <div class="icon-bubble icon-nurses">
+            <i class="fas fa-user-nurse"></i>
+          </div>
+          <div class="module-text-wrap">
+            <span class="module-title">Supervisión ZS & Enfermeras</span>
+            <span class="module-desc">Control nominal de personal y zonas ZS</span>
+          </div>
+          <i class="fas fa-chevron-right arrow-icon"></i>
+        </li>
+
+        <!-- 4. PADRÓN MAESTRO DISTRITAL -->
+        <li (click)="navigateTo('distrital-pacientes')" class="nav-module-item item-distrital" [class.active]="isRutaActiva('/distrital/pacientes')">
+          <div class="icon-bubble icon-patients">
+            <i class="fas fa-hospital-user"></i>
+          </div>
+          <div class="module-text-wrap">
+            <span class="module-title">Padrón Maestro Distrital</span>
+            <span class="module-desc">Auditoría nominal ~13,500 pacientes PAM/PCD</span>
+          </div>
+          <i class="fas fa-chevron-right arrow-icon"></i>
+        </li>
+
+        <!-- 5. ANALÍTICA & METAS -->
+        <li (click)="navigateTo('distrital-rendimiento')" class="nav-module-item item-distrital" [class.active]="isRutaActiva('/distrital/rendimiento')">
+          <div class="icon-bubble icon-perf">
+            <i class="fas fa-chart-pie"></i>
+          </div>
+          <div class="module-text-wrap">
+            <span class="module-title">Analítica & Cumplimiento</span>
+            <span class="module-desc">Metas, ranking de avance y efectividad</span>
+          </div>
+          <i class="fas fa-chevron-right arrow-icon"></i>
+        </li>
+
+        <!-- EVIDENCIAS DIGITALES DISTRITALES -->
+        <li (click)="navigateTo('distrital-evidencias')" class="nav-module-item item-distrital" [class.active]="isRutaActiva('/distrital/evidencias')">
+          <div class="icon-bubble icon-docs">
+            <i class="fas fa-folder-open"></i>
+          </div>
+          <div class="module-text-wrap">
+            <span class="module-title">Evidencias Digitales</span>
+            <span class="module-desc">Fotos, videos, docs y cursos de campo</span>
+          </div>
+          <i class="fas fa-chevron-right arrow-icon"></i>
+        </li>
+
+        <!-- 6. CENTRO DE INCIDENCIAS -->
+        <li (click)="navigateTo('distrital-incidencias')" class="nav-module-item item-distrital" [class.active]="isRutaActiva('/distrital/incidencias')">
+          <div class="icon-bubble icon-incidents">
+            <i class="fas fa-triangle-exclamation"></i>
+          </div>
+          <div class="module-text-wrap">
+            <span class="module-title">Centro de Incidencias Distrital</span>
+            <span class="module-desc">Resolución de alertas y novedades en campo</span>
+          </div>
+          <span class="badge-side" *ngIf="totalIncidenciasPendientes > 0">{{ totalIncidenciasPendientes }}</span>
+          <i class="fas fa-chevron-right arrow-icon" *ngIf="!totalIncidenciasPendientes"></i>
+        </li>
+
+        <!-- 7. SUPERVISIÓN ENLACE (MANDO DIRECTO SOBRE ENLACE) -->
+        <li (click)="navigateTo('enlace-dashboard')" class="nav-module-item item-enlace" [class.active]="isRutaActiva('/enlace/dashboard')">
+          <div class="icon-bubble icon-enlace">
+            <i class="fas fa-user-shield"></i>
+          </div>
+          <div class="module-text-wrap">
+            <span class="module-title">Supervisión Enlace</span>
+            <span class="module-desc">Panel operativo de Enlace (Alma Montiel)</span>
+          </div>
+          <i class="fas fa-chevron-right arrow-icon"></i>
+        </li>
+
+        <!-- 8. NOTIFICACIONES -->
+        <li (click)="navigateTo('notificaciones')" class="nav-module-item" [class.active]="isRutaActiva('/notificaciones')">
+          <div class="icon-bubble icon-notif">
+            <i class="fas fa-bell"></i>
+          </div>
+          <div class="module-text-wrap">
+            <span class="module-title">Notificaciones</span>
+            <span class="module-desc">Alertas y avisos del distrito</span>
+          </div>
+          <span class="badge-side" *ngIf="totalNotificaciones > 0">{{ totalNotificaciones }}</span>
+          <i class="fas fa-chevron-right arrow-icon" *ngIf="!totalNotificaciones"></i>
+        </li>
+
+        <!-- 9. MI PERFIL DISTRITAL -->
+        <li (click)="navigateTo('perfil')" class="nav-module-item" [class.active]="isRutaActiva('/perfil')">
+          <div class="icon-bubble icon-user">
+            <i class="fas fa-user-tie"></i>
+          </div>
+          <div class="module-text-wrap">
+            <span class="module-title">Mi Perfil Distrital</span>
+            <span class="module-desc">RAFAEL GOMEZ MORENO • Jefe Distrital</span>
+          </div>
+          <i class="fas fa-chevron-right arrow-icon"></i>
+        </li>
+      </ng-container>
+
+      <!-- ============================================ -->
       <!-- ⭐ VISTA EXCLUSIVA PARA ROL ENLACE (SUPERVISOR) -->
       <!-- ============================================ -->
-      <ng-container *ngIf="isEnlace">
-        <!-- 1. MAPA OPERATIVO (HASTA ARRIBA DE LA NAVEGACIÓN) -->
+      <ng-container *ngIf="isEnlace && !isDistrital">
+        <!-- 1. MAPA OPERATIVO -->
         <li (click)="navigateTo('dashboard')" class="nav-module-item item-map-first" [class.active]="isRutaActiva('/dashboard')">
           <div class="icon-bubble icon-map">
             <i class="fas fa-map-location-dot"></i>
@@ -151,11 +281,23 @@
             <span class="module-title">Incidencias y Reportes</span>
             <span class="module-desc">Dictamen y atención de campo</span>
           </div>
-          <span class="badge-side" style="background: #e11d48; color: white; padding: 2px 8px; border-radius: 9999px; font-weight: 800; font-size: 11px;">6</span>
+          <span class="badge-side" *ngIf="totalIncidenciasPendientes > 0">{{ totalIncidenciasPendientes }}</span>
+          <i class="fas fa-chevron-right arrow-icon" *ngIf="!totalIncidenciasPendientes"></i>
+        </li>
+
+        <!-- 7. EVIDENCIAS DEL PERSONAL -->
+        <li (click)="navigateTo('enlace-evidencias')" class="nav-module-item item-enlace" [class.active]="isRutaActiva('/enlace/evidencias')">
+          <div class="icon-bubble icon-docs">
+            <i class="fas fa-folder-open"></i>
+          </div>
+          <div class="module-text-wrap">
+            <span class="module-title">Evidencias del Personal</span>
+            <span class="module-desc">Carpetas, fotos y cursos de enfermeras</span>
+          </div>
           <i class="fas fa-chevron-right arrow-icon"></i>
         </li>
 
-        <!-- 7. NOTIFICACIONES -->
+        <!-- 8. NOTIFICACIONES -->
         <li (click)="navigateTo('notificaciones')" class="nav-module-item" [class.active]="isRutaActiva('/notificaciones')">
           <div class="icon-bubble icon-notif">
             <i class="fas fa-bell"></i>
@@ -168,7 +310,7 @@
           <i class="fas fa-chevron-right arrow-icon" *ngIf="!totalNotificaciones"></i>
         </li>
 
-        <!-- 8. MI PERFIL ENLACE -->
+        <!-- 9. MI PERFIL ENLACE -->
         <li (click)="navigateTo('perfil')" class="nav-module-item" [class.active]="isRutaActiva('/perfil')">
           <div class="icon-bubble icon-user">
             <i class="fas fa-user-shield"></i>
@@ -184,7 +326,7 @@
       <!-- ============================================ -->
       <!-- ⭐ VISTA EXCLUSIVA PARA ENFERMERA (OPERATIVO COMPLETO) -->
       <!-- ============================================ -->
-      <ng-container *ngIf="!isEnlace">
+      <ng-container *ngIf="!isDistrital && !isEnlace">
         <li (click)="navigateTo('dashboard')" class="nav-module-item" [class.active]="isRutaActiva('/dashboard')">
           <div class="icon-bubble icon-map">
             <i class="fas fa-map-location-dot"></i>
@@ -214,6 +356,17 @@
           <div class="module-text-wrap">
             <span class="module-title">Control de Pacientes</span>
             <span class="module-desc">Expedientes y visitas</span>
+          </div>
+          <i class="fas fa-chevron-right arrow-icon"></i>
+        </li>
+
+        <li (click)="navigateTo('evidencias')" class="nav-module-item" [class.active]="isRutaActiva('/evidencias')">
+          <div class="icon-bubble icon-docs">
+            <i class="fas fa-folder-open"></i>
+          </div>
+          <div class="module-text-wrap">
+            <span class="module-title">Mis Evidencias Digitales</span>
+            <span class="module-desc">Carga de fotos, videos, cursos y documentos</span>
           </div>
           <i class="fas fa-chevron-right arrow-icon"></i>
         </li>
@@ -269,10 +422,10 @@
   <div class="sidebar-footer">
     <button class="btn-instalar-sidebar" (click)="instalarApp()" *ngIf="!isStandalone">
       <i class="fas fa-mobile-screen-button"></i>
-      <span>📲 Instalar App en Celular</span>
+      <span>Instalar App en Celular</span>
     </button>
     <button class="btn-cerrar-sesion-sidebar" (click)="logout()">
-      <i class="fas fa-sign-out-alt"></i>
+      <i class="fas fa-right-from-bracket"></i>
       <span>Cerrar Sesión</span>
     </button>
   </div>

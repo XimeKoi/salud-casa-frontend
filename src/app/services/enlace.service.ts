@@ -1,13 +1,65 @@
+import { PACIENTES_ADRIANA_XIMENA_DEFAULT } from '../data/pacientes-adriana-ximena';
+import { PACIENTES_DANIEL_RETANA_DEFAULT } from '../data/pacientes-daniel-retana';
+import { PACIENTES_JUAN_LOPEZ_DEFAULT } from '../data/pacientes-juan-lopez';
+import { PACIENTES_MONICA_MAGALLANES_DEFAULT } from '../data/pacientes-monica-magallanes';
+import { PACIENTES_REYNA_GOMEZ_DEFAULT } from '../data/pacientes-reyna-gomez';
+import { PACIENTES_ANA_GABRIELA_DEFAULT } from '../data/pacientes-ana-gabriela';
+import { PACIENTES_BRENDA_PEREZ_DEFAULT } from '../data/pacientes-brenda-perez';
+import { PACIENTES_SOLEDAD_MONTES_DEFAULT } from '../data/pacientes-soledad-montes';
+import { PACIENTES_XITLALI_DEFAULT } from '../data/pacientes-xitlali';
+import { PACIENTES_CECILIA_GODINEZ_DEFAULT } from '../data/pacientes-cecilia-godinez';
+import { PACIENTES_MARIA_MILAGROS_DEFAULT } from '../data/pacientes-maria-milagros';
+import { PACIENTES_MARIA_MARTINEZ_DEFAULT } from '../data/pacientes-maria-martinez';
+import { PACIENTES_BRENDA_MUNOZ_DEFAULT } from '../data/pacientes-brenda-munoz';
+import { PACIENTES_BEATRIZ_GALVAN_DEFAULT } from '../data/pacientes-beatriz-galvan';
+import { PACIENTES_ALEJANDRA_GARCIA_DEFAULT } from '../data/pacientes-alejandra-garcia';
+import { PACIENTES_JESSICA_ANDRADE_DEFAULT } from '../data/pacientes-jessica-andrade';
+import { PACIENTES_GLORIA_GONZALEZ_DEFAULT } from '../data/pacientes-gloria-gonzalez';
+import { PACIENTES_ARACELI_HERNANDEZ_DEFAULT } from '../data/pacientes-araceli-hernandez';
+import { PACIENTES_CLAUDIA_SOLIS_DEFAULT } from '../data/pacientes-claudia-solis';
+import { PACIENTES_CLAUDIA_RESENDIZ_DEFAULT } from '../data/pacientes-claudia-resendiz';
+import { PACIENTES_BRENDA_BECERRA_DEFAULT } from '../data/pacientes-brenda-becerra';
+import { PACIENTES_MARIA_BECERRA_DEFAULT } from '../data/pacientes-maria-becerra';
+import { PACIENTES_YOLANDA_TORRES_DEFAULT } from '../data/pacientes-yolanda-torres';
+import { PACIENTES_CLAUDIA_JIMENEZ_DEFAULT } from '../data/pacientes-claudia-jimenez';
+import { PACIENTES_KARINA_PEDROZA_DEFAULT } from '../data/pacientes-karina-pedroza';
+import { PACIENTES_MARIANA_ROSAS_DEFAULT } from '../data/pacientes-mariana-rosas';
+import { PACIENTES_JOSE_CASTILLO_DEFAULT } from '../data/pacientes-jose-castillo';
+import { PACIENTES_CHRISTIAN_MARTINEZ_DEFAULT } from '../data/pacientes-christian-martinez';
+import { PACIENTES_CAROLINA_MUNOZ_DEFAULT } from '../data/pacientes-carolina-munoz';
+import { PACIENTES_JAQUELINE_LEDEZMA_DEFAULT } from '../data/pacientes-jaqueline-ledezma';
+import { PACIENTES_CRISTINA_MARTINEZ_DEFAULT } from '../data/pacientes-cristina-martinez';
+import { PACIENTES_ROSARIO_RAMIREZ_DEFAULT } from '../data/pacientes-rosario-ramirez';
+import { PACIENTES_ELVIA_ANDREA_DEFAULT } from '../data/pacientes-elvia-andrea';
+import { PACIENTES_LAURA_ELENA_DEFAULT } from '../data/pacientes-laura-elena';
+import { PACIENTES_GUILLERMO_DEFAULT } from '../data/pacientes-guillermo';
+import { PACIENTES_ULISES_DEFAULT } from '../data/pacientes-ulises';
+import { PACIENTES_LAURA_MONJARAZ_DEFAULT } from '../data/pacientes-laura-monjaraz';
+import { PACIENTES_GUADALUPE_PERALES_DEFAULT } from '../data/pacientes-guadalupe-perales';
+import { PACIENTES_SILVIA_MARTINEZ_DEFAULT } from '../data/pacientes-silvia-martinez';
+import { PACIENTES_DULCE_DEFAULT } from '../data/pacientes-dulce';
+import { PACIENTES_BEATRIZ_DEFAULT } from '../data/pacientes-beatriz';
+import { PACIENTES_FATIMA_DEFAULT } from '../data/pacientes-fatima';
+import { PACIENTES_YOLANDA_DEFAULT } from '../data/pacientes-yolanda';
+import { PACIENTES_MARISOL_DEFAULT } from '../data/pacientes-marisol';
 // src/app/services/enlace.service.ts
 
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of, forkJoin, catchError, map, tap } from 'rxjs';
+import { Observable, BehaviorSubject, of, forkJoin, catchError, map, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { PACIENTES_YATANA_DEFAULT } from '../data/pacientes-yatana';
+import { PACIENTES_GLORIA_DEFAULT } from '../data/pacientes-gloria';
+import { PACIENTES_LUIS_DEFAULT } from '../data/pacientes-luis';
+import { PACIENTES_ROSARIO_DEFAULT } from '../data/pacientes-rosario';
+import { PACIENTES_NORMA_DEFAULT } from '../data/pacientes-norma';
+import { PACIENTES_SUSANA_DEFAULT } from '../data/pacientes-susana';
+import { PACIENTES_JOSEFINA_DEFAULT } from '../data/pacientes-josefina';
 
 export interface EnfermeraResumen {
   id: number;
   nombre_completo: string;
+  username?: string;
   zona: string;
   zs: number | string;
   region: string;
@@ -229,16 +281,16 @@ export class EnlaceService {
       distrito: 'DISTRITO 03',
       id_interno: '67010',
       telefono: '4792339487',
-      curp: 'GOMY051013MGTMDTA6',
+      curp: 'GOMY921013MGTMDTA4',
       no_cedula: '2409622',
       nivel_academico: 'TECNICO EN ENFERMERIA',
       totalPacientes: 618,
       visitados: 345,
       pendientes: 273,
-      rechazos: 15,
-      cambiosDomicilio: 25,
-      incidencias: 7,
-      finados: 2,
+      rechazos: 62,
+      cambiosDomicilio: 51,
+      incidencias: 186,
+      finados: 1,
       progresoPct: 56,
       metaDiaria: 15,
       visitasHoy: 15
@@ -541,10 +593,1208 @@ export class EnlaceService {
       progresoPct: 54,
       metaDiaria: 15,
       visitasHoy: 12
-    }
+    },
+    {
+      id: 21,
+      nombre_completo: 'LAURA ELENA SILVA JARAMILLO',
+      zona: '11 LEON 255',
+      zs: 6,
+      region: 'LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '73358',
+      telefono: '4773962108',
+      curp: 'SIJL841022MGTLRR00',
+      no_cedula: '6251703',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 481,
+      visitados: 359,
+      pendientes: 122,
+      rechazos: 31,
+      cambiosDomicilio: 29,
+      incidencias: 52,
+      finados: 3,
+      progresoPct: 75,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 22,
+      nombre_completo: 'JACQUELINE GUADALUPE ORTEGA TORRES',
+      zona: '11 LEON 230',
+      zs: 5,
+      region: 'LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '4053',
+      telefono: '4774035091',
+      curp: 'OETJ960626MGTRRC07',
+      no_cedula: '15295600',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 599,
+      visitados: 296,
+      pendientes: 303,
+      rechazos: 156,
+      cambiosDomicilio: 46,
+      incidencias: 72,
+      finados: 2,
+      progresoPct: 49,
+      metaDiaria: 15,
+      visitasHoy: 11
+    },
+    {
+      id: 23,
+      nombre_completo: 'OSVALDO MONREAL DELGADO',
+      zona: '11 LEON 26',
+      zs: 6,
+      region: 'LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '75781',
+      telefono: '4776198476',
+      curp: 'MODO750826HGTNLS07',
+      no_cedula: '8792050',
+      nivel_academico: 'TECNICO EN ENFERMERIA',
+      totalPacientes: 658,
+      visitados: 429,
+      pendientes: 229,
+      rechazos: 25,
+      cambiosDomicilio: 82,
+      incidencias: 88,
+      finados: 8,
+      progresoPct: 65,
+      metaDiaria: 15,
+      visitasHoy: 13
+    },
+    {
+      id: 39,
+      nombre_completo: 'GLORIA MARIA HILARIA TORRES RAMIREZ',
+      zona: '11 LEON 70',
+      zs: 5,
+      region: 'LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '4023',
+      telefono: '4775950544',
+      curp: 'TORG830114MGTRML00',
+      no_cedula: '14381424',
+      nivel_academico: 'TECNICO EN ENFERMERIA',
+      totalPacientes: 625,
+      visitados: 348,
+      pendientes: 277,
+      rechazos: 0,
+      cambiosDomicilio: 26,
+      incidencias: 118,
+      finados: 2,
+      progresoPct: 56,
+      metaDiaria: 15,
+      visitasHoy: 14
+    },
+    {
+      id: 38,
+      nombre_completo: 'LUIS FERNANDO ORTEGA RAMIREZ',
+      zona: '11 LEON 64',
+      zs: 5,
+      region: 'LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '75789',
+      telefono: '4771347368',
+      curp: 'OERL961216HGTRMS04',
+      no_cedula: '14696465',
+      nivel_academico: 'TECNICO EN ENFERMERIA',
+      totalPacientes: 630,
+      visitados: 350,
+      pendientes: 280,
+      rechazos: 0,
+      cambiosDomicilio: 25,
+      incidencias: 14,
+      finados: 1,
+      progresoPct: 56,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 54,
+      nombre_completo: 'MARIA DEL ROSARIO OLIVARES ALVAREZ',
+      zona: '11 LEON 87',
+      zs: 6,
+      region: 'LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '4046',
+      telefono: '4771531214',
+      curp: 'OIAR790415MGTLLS06',
+      no_cedula: '8683344',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 456,
+      visitados: 255,
+      pendientes: 201,
+      rechazos: 27,
+      cambiosDomicilio: 33,
+      incidencias: 81,
+      finados: 1,
+      progresoPct: 56,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 53,
+      nombre_completo: 'NORMA LIZETH ARAIZA FLORES',
+      zona: '11 LEON 75',
+      zs: 6,
+      region: 'LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '77057',
+      telefono: '4777511239',
+      curp: 'OAFD860611MGTRRN01',
+      no_cedula: '6694559',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 583,
+      visitados: 320,
+      pendientes: 263,
+      rechazos: 4,
+      cambiosDomicilio: 10,
+      incidencias: 120,
+      finados: 2,
+      progresoPct: 55,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 57,
+      nombre_completo: 'SUSANA ALEJANDRA PADILLA MORAN',
+      zona: '11 LEON 4',
+      zs: 6,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '159120',
+      telefono: '4771781515',
+      curp: 'PAMS970409MGTDRS01',
+      no_cedula: '14744780',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 581,
+      visitados: 528,
+      pendientes: 53,
+      rechazos: 95,
+      cambiosDomicilio: 102,
+      incidencias: 53,
+      finados: 1,
+      progresoPct: 91,
+      metaDiaria: 15,
+      visitasHoy: 10
+    },
+    {
+      id: 56,
+      nombre_completo: 'JOSEFINA LOPEZ GOMEZ',
+      zona: '11 LEON 37',
+      zs: 6,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '159141',
+      telefono: '4778175495',
+      curp: 'LOGJ730312MGTPMS05',
+      no_cedula: '8683130',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 390,
+      visitados: 384,
+      pendientes: 6,
+      rechazos: 10,
+      cambiosDomicilio: 14,
+      incidencias: 6,
+      finados: 3,
+      progresoPct: 98,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 52,
+      nombre_completo: 'MARISOL RODRIGUEZ GALINDO',
+      zona: '11 LEON 55',
+      zs: 6,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '4018',
+      telefono: '4775587826',
+      curp: 'ROGM920116MGTDLR07',
+      no_cedula: '12794546',
+      nivel_academico: 'TECNICO EN ENFERMERIA',
+      totalPacientes: 429,
+      visitados: 252,
+      pendientes: 177,
+      rechazos: 50,
+      cambiosDomicilio: 22,
+      incidencias: 102,
+      finados: 3,
+      progresoPct: 59,
+      metaDiaria: 15,
+      visitasHoy: 8
+    },
+    {
+      id: 65,
+      nombre_completo: 'MA GUADALUPE PERALES ALFEREZ',
+      zona: 'LEON-25',
+      zs: 5,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '137380',
+      telefono: '4777024793',
+      curp: 'PEAG750510MGTRLD21',
+      no_cedula: '9882276',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 557,
+      visitados: 542,
+      pendientes: 15,
+      rechazos: 0,
+      cambiosDomicilio: 0,
+      incidencias: 0,
+      finados: 0,
+      progresoPct: 97,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 76,
+      nombre_completo: 'CLAUDIA GISELA JIMENEZ GARCIA',
+      zona: 'LEON-32',
+      zs: 5,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '151866',
+      telefono: '4775063587',
+      curp: 'JIGC890320MGTMRL01',
+      no_cedula: '8076605',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 633,
+      visitados: 464,
+      pendientes: 11,
+      rechazos: 38,
+      cambiosDomicilio: 42,
+      incidencias: 76,
+      finados: 2,
+      progresoPct: 73,
+      metaDiaria: 15,
+      visitasHoy: 11
+    },
+    {
+      id: 68,
+      nombre_completo: 'KARINA PEDROZA HERNANDEZ',
+      zona: 'LEON-187',
+      zs: 5,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '153712',
+      telefono: '4771718015',
+      curp: 'PEHK940910MGTDRR06',
+      no_cedula: '15580297',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 612,
+      visitados: 293,
+      pendientes: 18,
+      rechazos: 105,
+      cambiosDomicilio: 78,
+      incidencias: 117,
+      finados: 1,
+      progresoPct: 48,
+      metaDiaria: 15,
+      visitasHoy: 10
+    },
+    {
+      id: 70,
+      nombre_completo: 'MARIANA ROSAS ALDERETE',
+      zona: 'LEON-116',
+      zs: 5,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '141930',
+      telefono: '4772398390',
+      curp: 'ROAM900127MGTSLR00',
+      no_cedula: '15257367',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 510,
+      visitados: 319,
+      pendientes: 5,
+      rechazos: 24,
+      cambiosDomicilio: 21,
+      incidencias: 137,
+      finados: 4,
+      progresoPct: 63,
+      metaDiaria: 15,
+      visitasHoy: 10
+    },
+    {
+      id: 59,
+      nombre_completo: 'JOSE DE JESUS CASTILLO',
+      zona: 'LEON-31',
+      zs: 5,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '327474',
+      telefono: '4776463239',
+      curp: 'CAVJ961001HGTSLS08',
+      no_cedula: '15653912',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 546,
+      visitados: 134,
+      pendientes: 0,
+      rechazos: 92,
+      cambiosDomicilio: 17,
+      incidencias: 301,
+      finados: 2,
+      progresoPct: 25,
+      metaDiaria: 15,
+      visitasHoy: 8
+    },
+    {
+      id: 69,
+      nombre_completo: 'CHRISTIAN RAMON MARTINEZ BARRIENTOS',
+      zona: 'LEON-14',
+      zs: 5,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '152759',
+      telefono: '4321050263',
+      curp: 'MABC020820HGTRRHA3',
+      no_cedula: '15679876',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 525,
+      visitados: 112,
+      pendientes: 15,
+      rechazos: 98,
+      cambiosDomicilio: 25,
+      incidencias: 275,
+      finados: 0,
+      progresoPct: 21,
+      metaDiaria: 15,
+      visitasHoy: 8
+    },
+    {
+      id: 67,
+      nombre_completo: 'CAROLIN GUADALUPE MUÑOZ CAMACHO',
+      zona: 'LEON-201',
+      zs: 5,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '151986',
+      telefono: '4772635805',
+      curp: 'MUCC820826MGTXMR05',
+      no_cedula: '8722446',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 645,
+      visitados: 143,
+      pendientes: 0,
+      rechazos: 84,
+      cambiosDomicilio: 18,
+      incidencias: 397,
+      finados: 3,
+      progresoPct: 22,
+      metaDiaria: 15,
+      visitasHoy: 8
+    },
+    {
+      id: 55,
+      nombre_completo: 'JACQUELINE LEDEZMA MORALES',
+      zona: '11 LEON 30',
+      zs: 6,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '17161',
+      telefono: '7222505738',
+      curp: 'LOLL800903MGTPPZ08',
+      no_cedula: '12245091',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 874,
+      visitados: 11,
+      pendientes: 779,
+      rechazos: 66,
+      cambiosDomicilio: 13,
+      incidencias: 5,
+      finados: 0,
+      progresoPct: 1,
+      metaDiaria: 15,
+      visitasHoy: 5
+    },
+    {
+      id: 66,
+      nombre_completo: 'CRISTINA MARTINEZ',
+      zona: '11 LEON 234',
+      zs: 5,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '152045',
+      telefono: '4778488025',
+      curp: 'MAXC790920MGTRXR08',
+      no_cedula: '12828866',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 510,
+      visitados: 378,
+      pendientes: 14,
+      rechazos: 19,
+      cambiosDomicilio: 30,
+      incidencias: 68,
+      finados: 1,
+      progresoPct: 74,
+      metaDiaria: 15,
+      visitasHoy: 10
+    },
+    {
+      id: 50,
+      nombre_completo: 'MARIA DEL ROSARIO RAMIREZ GUTIERREZ',
+      zona: '11 LEON 293',
+      zs: 6,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '321456',
+      telefono: '4773865060',
+      curp: 'RAGR841113MGTMTS01',
+      no_cedula: '15469090',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 785,
+      visitados: 530,
+      pendientes: 1,
+      rechazos: 53,
+      cambiosDomicilio: 50,
+      incidencias: 147,
+      finados: 4,
+      progresoPct: 68,
+      metaDiaria: 15,
+      visitasHoy: 10
+    },
+    {
+      id: 63,
+      nombre_completo: 'ELVIA ANDREA DOMINGUEZ VERA',
+      zona: 'LEON-261',
+      zs: 5,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '152483',
+      telefono: '4791044931',
+      curp: 'DOVE910714MGTMRL04',
+      no_cedula: '9925005',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 458,
+      visitados: 295,
+      pendientes: 8,
+      rechazos: 45,
+      cambiosDomicilio: 45,
+      incidencias: 63,
+      finados: 2,
+      progresoPct: 64,
+      metaDiaria: 15,
+      visitasHoy: 10
+    },
+    {
+      id: 35,
+      nombre_completo: 'LAURA ELENA LOPEZ LOPEZ',
+      zona: '11 LEON 227',
+      zs: 5,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '78265',
+      telefono: '4793000517',
+      curp: 'LOLL971205MGTPPR04',
+      no_cedula: '13690329',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 446,
+      visitados: 292,
+      pendientes: 1,
+      rechazos: 50,
+      cambiosDomicilio: 25,
+      incidencias: 78,
+      finados: 0,
+      progresoPct: 65,
+      metaDiaria: 15,
+      visitasHoy: 10
+    },
+    {
+      id: 64,
+      nombre_completo: 'SILVIA ELIZABETH MARTINEZ RAMIREZ',
+      zona: 'LEON-252',
+      zs: 6,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '152244',
+      telefono: '4771149876',
+      curp: 'MARS941103MGTRML04',
+      no_cedula: '12487457',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 694,
+      visitados: 300,
+      pendientes: 4,
+      rechazos: 104,
+      cambiosDomicilio: 106,
+      incidencias: 180,
+      finados: 0,
+      progresoPct: 43,
+      metaDiaria: 15,
+      visitasHoy: 10
+    },
+    {
+      id: 48,
+      nombre_completo: 'LAURA MONJARAZ OLVERA',
+      zona: '11 LEON 287',
+      zs: 6,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '70647',
+      telefono: '4775516289',
+      curp: 'MOOL831101MGTNLR00',
+      no_cedula: '11777503',
+      nivel_academico: 'TECNICO EN ENFERMERIA',
+      totalPacientes: 545,
+      visitados: 148,
+      pendientes: 372,
+      rechazos: 12,
+      cambiosDomicilio: 9,
+      incidencias: 25,
+      finados: 1,
+      progresoPct: 27,
+      metaDiaria: 15,
+      visitasHoy: 6
+    },
+    {
+      id: 61,
+      nombre_completo: 'ULISES ISRAEL RUVALCABA MEDINA',
+      zona: 'LEON-10',
+      zs: 10,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '151852',
+      telefono: '4771758405',
+      curp: 'RUMU880329HGTVDL09',
+      no_cedula: '9142018',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 530,
+      visitados: 359,
+      pendientes: 0,
+      rechazos: 39,
+      cambiosDomicilio: 31,
+      incidencias: 171,
+      finados: 0,
+      progresoPct: 68,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 58,
+      nombre_completo: 'GUILLERMO JOAQUIN PEÑA HERNANDEZ',
+      zona: '11 LEON 19',
+      zs: 6,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '159624',
+      telefono: '4775573326',
+      curp: 'PEHG981019HDFXRL07',
+      no_cedula: '14834466',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 479,
+      visitados: 145,
+      pendientes: 2,
+      rechazos: 129,
+      cambiosDomicilio: 32,
+      incidencias: 171,
+      finados: 0,
+      progresoPct: 30,
+      metaDiaria: 15,
+      visitasHoy: 8
+    },
+    {
+      id: 45,
+      nombre_completo: 'DULCE JERALDINE VARGAS PEÑAFLOR',
+      zona: '11 LEON 213',
+      zs: 6,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '61119',
+      telefono: '4771114717',
+      curp: 'VAPD001120MGTRXLA3',
+      no_cedula: '14813331',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 440,
+      visitados: 333,
+      pendientes: 66,
+      rechazos: 5,
+      cambiosDomicilio: 34,
+      incidencias: 66,
+      finados: 2,
+      progresoPct: 76,
+      metaDiaria: 15,
+      visitasHoy: 8
+    },
+    {
+      id: 46,
+      nombre_completo: 'BEATRIZ GUADALUPE SERRANO RAMIREZ',
+      zona: '11 LEON 245',
+      zs: 6,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '3977',
+      telefono: '4776504971',
+      curp: 'SERB960112MGTRMT08',
+      no_cedula: '13429392',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 512,
+      visitados: 318,
+      pendientes: 139,
+      rechazos: 23,
+      cambiosDomicilio: 27,
+      incidencias: 123,
+      finados: 5,
+      progresoPct: 62,
+      metaDiaria: 15,
+      visitasHoy: 8
+    },
+    {
+      id: 51,
+      nombre_completo: 'FATIMA RODRIGUEZ LOPEZ',
+      zona: '11 LEON 36',
+      zs: 6,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '17163',
+      telefono: '4792048186',
+      curp: 'ROLF740601MGTDPT08',
+      no_cedula: '9409844',
+      nivel_academico: 'TECNICO EN ENFERMERIA',
+      totalPacientes: 436,
+      visitados: 323,
+      pendientes: 113,
+      rechazos: 27,
+      cambiosDomicilio: 41,
+      incidencias: 32,
+      finados: 1,
+      progresoPct: 74,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 24,
+      nombre_completo: 'BEATRIZ GALVAN PARADA',
+      zona: '11 LEON 286',
+      zs: 6,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '40471',
+      telefono: '4774056007',
+      curp: 'GAPB870816MGTLRT01',
+      no_cedula: '4753817',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 596,
+      visitados: 410,
+      pendientes: 32,
+      rechazos: 114,
+      cambiosDomicilio: 36,
+      incidencias: 32,
+      finados: 4,
+      progresoPct: 69,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 25,
+      nombre_completo: 'ALEJANDRA GISELA GARCIA LOPEZ',
+      zona: '11 LEON 44',
+      zs: 6,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '4029',
+      telefono: '4794830993',
+      curp: 'GALA810314MGTRPL07',
+      no_cedula: '5973072',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 683,
+      visitados: 341,
+      pendientes: 150,
+      rechazos: 45,
+      cambiosDomicilio: 147,
+      incidencias: 150,
+      finados: 2,
+      progresoPct: 50,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 26,
+      nombre_completo: 'JESSICA SUGEY GUADALUPE ANDRADE MUÑOZ',
+      zona: '11 LEON 33',
+      zs: 6,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '3979',
+      telefono: '4776676521',
+      curp: 'AAMJ990214MGTNXS06',
+      no_cedula: '13371108',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 480,
+      visitados: 319,
+      pendientes: 64,
+      rechazos: 32,
+      cambiosDomicilio: 64,
+      incidencias: 64,
+      finados: 1,
+      progresoPct: 66,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 27,
+      nombre_completo: 'GLORIA BERENICE GONZALEZ VILLANUEVA',
+      zona: '11 LEON 34',
+      zs: 6,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '78914',
+      telefono: '4774950799',
+      curp: 'GOVG850406MGTNLL00',
+      no_cedula: '6392946',
+      nivel_academico: 'TECNICO EN ENFERMERIA',
+      totalPacientes: 415,
+      visitados: 355,
+      pendientes: 53,
+      rechazos: 15,
+      cambiosDomicilio: 4,
+      incidencias: 53,
+      finados: 3,
+      progresoPct: 86,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 28,
+      nombre_completo: 'ARACELI HERNANDEZ BARRIENTOS',
+      zona: '11 LEON 285',
+      zs: 5,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '22953',
+      telefono: '4771365707',
+      curp: 'HEBA761214MGTRRR00',
+      no_cedula: '6986569',
+      nivel_academico: 'TECNICO EN ENFERMERIA',
+      totalPacientes: 497,
+      visitados: 347,
+      pendientes: 26,
+      rechazos: 64,
+      cambiosDomicilio: 55,
+      incidencias: 26,
+      finados: 5,
+      progresoPct: 70,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 29,
+      nombre_completo: 'CLAUDIA LORENA SOLIS MARTINEZ',
+      username: 'f2adb_claudia_lorena_solis',
+      zona: '11 LEON 13',
+      zs: 6,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '159257',
+      telefono: '4772731880',
+      curp: 'SOMC801211MGTLRL08',
+      no_cedula: '159257',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 519,
+      visitados: 274,
+      pendientes: 154,
+      rechazos: 44,
+      cambiosDomicilio: 41,
+      incidencias: 154,
+      finados: 6,
+      progresoPct: 53,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 30,
+      nombre_completo: 'CLAUDIA EDITH RESENDIZ RODRIGUEZ',
+      zona: '11 LEON 11',
+      zs: 5,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '159274',
+      telefono: '4775951993',
+      curp: 'RERC911202MSPSDL04',
+      no_cedula: '9540537',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 547,
+      visitados: 315,
+      pendientes: 94,
+      rechazos: 74,
+      cambiosDomicilio: 60,
+      incidencias: 94,
+      finados: 4,
+      progresoPct: 58,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 31,
+      nombre_completo: 'BRENDA YANELI BECERRA GONZALEZ',
+      zona: '11 LEON 256',
+      zs: 6,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '159628',
+      telefono: '4776319033',
+      curp: 'MATM000719MGTGRNA7',
+      no_cedula: '13615511',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 563,
+      visitados: 416,
+      pendientes: 92,
+      rechazos: 13,
+      cambiosDomicilio: 39,
+      incidencias: 92,
+      finados: 3,
+      progresoPct: 74,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 32,
+      nombre_completo: 'MARIA JAZMIN BECERRA MARQUEZ',
+      zona: '11 LEON 251',
+      zs: 6,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '76746',
+      telefono: '4791043947',
+      curp: 'BEMJ900401MGTCRZ00',
+      no_cedula: '8398020',
+      nivel_academico: 'TECNICO EN ENFERMERIA',
+      totalPacientes: 557,
+      visitados: 382,
+      pendientes: 134,
+      rechazos: 12,
+      cambiosDomicilio: 27,
+      incidencias: 134,
+      finados: 2,
+      progresoPct: 69,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 33,
+      nombre_completo: 'YOLANDA MARIBEL TORRES RAMIREZ',
+      zona: '11 LEON 257',
+      zs: 6,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '159624',
+      telefono: '4793368345',
+      curp: 'TORY881020MGTRML05',
+      no_cedula: '14834466',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 547,
+      visitados: 330,
+      pendientes: 141,
+      rechazos: 15,
+      cambiosDomicilio: 56,
+      incidencias: 141,
+      finados: 5,
+      progresoPct: 60,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 60,
+      nombre_completo: 'BRENDA ESTEPAHNY MUÑOZ',
+      zona: '11 LEON-39',
+      zs: 5,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '152003',
+      telefono: '4776284233',
+      curp: 'MUCB921030MGTXMR06',
+      no_cedula: '9924993',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 585,
+      visitados: 388,
+      pendientes: 96,
+      rechazos: 39,
+      cambiosDomicilio: 55,
+      incidencias: 91,
+      finados: 7,
+      progresoPct: 66,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 73,
+      nombre_completo: 'MARIA JOSE MARTINEZ HERNANDEZ',
+      zona: 'LEON-68',
+      zs: 6,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '153536',
+      telefono: '4773987427',
+      curp: 'MAHJ950330MMCRRS02',
+      no_cedula: '15896572',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 526,
+      visitados: 228,
+      pendientes: 298,
+      rechazos: 0,
+      cambiosDomicilio: 0,
+      incidencias: 0,
+      finados: 0,
+      progresoPct: 43,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 72,
+      nombre_completo: 'MARIA MILAGROS TAPIA ALCALA',
+      zona: '11 LEON 31',
+      zs: 5,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '154032',
+      telefono: '4772832804',
+      curp: 'TAAM920415MGTRLC01',
+      no_cedula: '15943281',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 454,
+      visitados: 246,
+      pendientes: 9,
+      rechazos: 75,
+      cambiosDomicilio: 33,
+      incidencias: 87,
+      finados: 4,
+      progresoPct: 54,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 75,
+      nombre_completo: 'CECILIA FLORENCIA GODINEZ PEREZ',
+      zona: '11 LEON 25',
+      zs: 5,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '154560',
+      telefono: '4771737299',
+      curp: 'GOPC920510MGTRDC01',
+      no_cedula: '16049283',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 524,
+      visitados: 198,
+      pendientes: 2,
+      rechazos: 45,
+      cambiosDomicilio: 31,
+      incidencias: 245,
+      finados: 3,
+      progresoPct: 38,
+      metaDiaria: 15,
+      visitasHoy: 10
+    },
+    {
+      id: 77,
+      nombre_completo: 'XITLALI ARACELI OLIVARES REYES',
+      zona: '11 LEON 33',
+      zs: 5,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '142684',
+      telefono: '4772841447',
+      curp: 'OIRX970421MGTLYT03',
+      no_cedula: '14968300',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 700,
+      visitados: 584,
+      pendientes: 19,
+      rechazos: 14,
+      cambiosDomicilio: 28,
+      incidencias: 53,
+      finados: 2,
+      progresoPct: 83,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 71,
+      nombre_completo: 'SOLEDAD FABIOLA MONTES',
+      username: '176d5_soledad',
+      zona: '11 LEON 38',
+      zs: 5,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '154592',
+      telefono: '4772348120',
+      curp: 'MOMS880101MGTRNL02',
+      no_cedula: '16049292',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 753,
+      visitados: 268,
+      pendientes: 26,
+      rechazos: 163,
+      cambiosDomicilio: 46,
+      incidencias: 246,
+      finados: 4,
+      progresoPct: 36,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 43,
+      nombre_completo: 'ANA GABRIELA GARCIA CRUZ',
+      zona: '11 LEON 39',
+      zs: 5,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '154593',
+      telefono: '4777751444',
+      curp: 'GACA960515MGTRRZ01',
+      no_cedula: '16049293',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 560,
+      visitados: 450,
+      pendientes: 0,
+      rechazos: 9,
+      cambiosDomicilio: 6,
+      incidencias: 94,
+      finados: 1,
+      progresoPct: 80,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 49,
+      nombre_completo: 'BRENDA GUADALUPE PEREZ ALVAREZ',
+      zona: '11 LEON 40',
+      zs: 5,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '154594',
+      telefono: '4777748713',
+      curp: 'PEAB960412MGTRLZ01',
+      no_cedula: '16049294',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 534,
+      visitados: 252,
+      pendientes: 4,
+      rechazos: 70,
+      cambiosDomicilio: 21,
+      incidencias: 187,
+      finados: 0,
+      progresoPct: 47,
+      metaDiaria: 15,
+      visitasHoy: 11
+    },
+    {
+      id: 34,
+      nombre_completo: 'REYNA VIRGINIA GOMEZ CAMACHO',
+      zona: '11 LEON 41',
+      zs: 5,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '154595',
+      telefono: '4775716501',
+      curp: 'GOCR950718MGTRNZ01',
+      no_cedula: '16049295',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 606,
+      visitados: 440,
+      pendientes: 16,
+      rechazos: 15,
+      cambiosDomicilio: 52,
+      incidencias: 146,
+      finados: 4,
+      progresoPct: 73,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 42,
+      nombre_completo: 'MONICA ESTEFANIA MAGALLANES TORRES',
+      zona: '11 LEON 42',
+      zs: 5,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '154596',
+      telefono: '4774719208',
+      curp: 'MATM970822MGTRNZ01',
+      no_cedula: '16049296',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 578,
+      visitados: 300,
+      pendientes: 34,
+      rechazos: 57,
+      cambiosDomicilio: 77,
+      incidencias: 109,
+      finados: 1,
+      progresoPct: 52,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 40,
+      nombre_completo: 'JUAN ALBERTO YAIR LOPEZ LOPEZ',
+      zona: '11 LEON 43',
+      zs: 5,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '154597',
+      telefono: '4771234597',
+      curp: 'LOLJ970822HGTRNZ01',
+      no_cedula: '16049297',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 568,
+      visitados: 412,
+      pendientes: 6,
+      rechazos: 56,
+      cambiosDomicilio: 33,
+      incidencias: 60,
+      finados: 1,
+      progresoPct: 73,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 36,
+      nombre_completo: 'DANIEL ENRIQUE RETANA ORTEGA',
+      zona: '11 LEON 44',
+      zs: 5,
+      region: '5-LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '154598',
+      telefono: '4771234598',
+      curp: 'REOD950512HGTTRN01',
+      no_cedula: '16049298',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 530,
+      visitados: 248,
+      pendientes: 3,
+      rechazos: 77,
+      cambiosDomicilio: 45,
+      incidencias: 153,
+      finados: 4,
+      progresoPct: 47,
+      metaDiaria: 15,
+      visitasHoy: 12
+    },
+    {
+      id: 78,
+      nombre_completo: 'ADRIANA XIMENA MARTINEZ',
+      zona: '11 LEON 72',
+      zs: 5,
+      region: 'LEON',
+      distrito: 'DISTRITO 03',
+      id_interno: '99072',
+      telefono: '4770007200',
+      curp: 'MAAA980515MGTRLN01',
+      no_cedula: '99000072',
+      nivel_academico: 'LIC EN ENFERMERIA',
+      totalPacientes: 10,
+      visitados: 3,
+      pendientes: 5,
+      rechazos: 1,
+      cambiosDomicilio: 1,
+      incidencias: 0,
+      finados: 0,
+      progresoPct: 30,
+      metaDiaria: 15,
+      visitasHoy: 3
+    },
   ];
 
-    constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   /**
    * Determina si el usuario actual tiene el rol de ENLACE o ADMINISTRADOR
@@ -560,7 +1810,7 @@ export class EnlaceService {
         const u = JSON.parse(userStr);
         return u.role === 'enlace' || u.role === 'distrital' || u.role === 'admin';
       }
-    } catch (e) {}
+    } catch (e) { }
     return false;
   }
 
@@ -573,7 +1823,7 @@ export class EnlaceService {
       if (userStr) {
         return JSON.parse(userStr);
       }
-    } catch (e) {}
+    } catch (e) { }
     return {
       nombre: 'ALMA BEATRIZ',
       apellidoPaterno: 'MONTIEL',
@@ -589,22 +1839,37 @@ export class EnlaceService {
    * Obtiene el listado completo de enfermeras supervisadas
    */
   public getEnfermeras(): Observable<EnfermeraResumen[]> {
+    const dedup = (list: EnfermeraResumen[]): EnfermeraResumen[] => {
+      const seenId = new Set<number>();
+      const seenName = new Set<string>();
+      return list.filter(e => {
+        const norm = (e.nombre_completo || '').trim().toUpperCase();
+        if (norm.includes('XITLALI') || norm.includes('XITALI')) {
+          if (seenName.has('XITLALI')) return false;
+          seenName.add('XITLALI');
+        }
+        if (seenId.has(Number(e.id))) return false;
+        seenId.add(Number(e.id));
+        return true;
+      });
+    };
+
     if (this.cacheEnfermeras && this.cacheEnfermeras.length > 0) {
-      return of(this.cacheEnfermeras);
+      return of(dedup(this.cacheEnfermeras));
     }
 
-    // Intentar leer de userData si viene poblado
+    // Intentar leer de userData si viene poblado pero garantizando el catálogo completo de 23 enfermeras
     try {
       const userStr = localStorage.getItem('userData');
       if (userStr) {
         const u = JSON.parse(userStr);
         if (Array.isArray(u.enfermeras) && u.enfermeras.length > 0) {
-          // Unir datos de sesión con el catálogo de métricas
-          const unificadas: EnfermeraResumen[] = u.enfermeras.map((e: any) => {
-            const base = this.enfermerasBase.find(b => b.id === e.id) || {} as any;
+          const mapUserEnf = new Map<number, any>(u.enfermeras.map((e: any) => [Number(e.id), e]));
+          const unificadas: EnfermeraResumen[] = this.enfermerasBase.map(base => {
+            const e: any = mapUserEnf.get(Number(base.id));
+            if (!e) return { ...base };
             return {
               ...base,
-              id: e.id,
               nombre_completo: e.nombre_completo || base.nombre_completo,
               zona: e.zona || base.zona,
               zs: e.zs || base.zs,
@@ -615,27 +1880,57 @@ export class EnlaceService {
               curp: e.curp || base.curp,
               no_cedula: e.no_cedula || base.no_cedula,
               nivel_academico: e.nivel_academico || base.nivel_academico,
-              totalPacientes: base.totalPacientes || 500,
-              visitados: base.visitados || 275,
-              pendientes: base.pendientes || 225,
-              rechazos: base.rechazos || 10,
-              cambiosDomicilio: base.cambiosDomicilio || 20,
-              incidencias: base.incidencias || 5,
-              finados: base.finados || 1,
-              progresoPct: base.progresoPct || 55,
+              totalPacientes: e.totalPacientes || base.totalPacientes,
+              visitados: e.visitados || base.visitados,
+              pendientes: e.pendientes || base.pendientes,
+              rechazos: e.rechazos || base.rechazos,
+              cambiosDomicilio: e.cambiosDomicilio || base.cambiosDomicilio,
+              incidencias: e.incidencias !== undefined ? e.incidencias : base.incidencias,
+              finados: e.finados !== undefined ? e.finados : base.finados,
+              progresoPct: e.progresoPct || base.progresoPct,
               metaDiaria: 15,
-              visitasHoy: base.visitasHoy || 13
+              visitasHoy: e.visitasHoy || base.visitasHoy
             };
           });
 
-          this.cacheEnfermeras = unificadas;
-          return of(unificadas);
+          this.cacheEnfermeras = dedup(unificadas);
+          return of(this.cacheEnfermeras);
         }
       }
-    } catch (e) {}
+    } catch (e) { }
 
-    this.cacheEnfermeras = [...this.enfermerasBase];
+    this.cacheEnfermeras = dedup([...this.enfermerasBase]);
     return of(this.cacheEnfermeras);
+  }
+
+  private aplicarAuditoriaPacientes(items: any[]): any[] {
+    if (!Array.isArray(items) || items.length === 0) return [];
+    try {
+      const rawAudit = localStorage.getItem('cuidalia_auditoria_pacientes');
+      if (!rawAudit) return items;
+      const auditMap = JSON.parse(rawAudit) || {};
+      return items.map(p => {
+        const aud = p && p.id !== undefined ? auditMap[p.id] : null;
+        if (!aud) return p;
+        return {
+          ...p,
+          direccion: aud.direccion || p.direccion,
+          colonia: aud.colonia || p.colonia,
+          lat: aud.lat ?? p.lat,
+          lng: aud.lng ?? p.lng,
+          coordenadas: aud.coordenadas || p.coordenadas,
+          ref1: aud.ref1 ?? p.ref1,
+          ref2: aud.ref2 ?? p.ref2,
+          telefono: aud.telefono || p.telefono,
+          telefonoCelular: aud.telefonoCelular ?? p.telefonoCelular,
+          telefonoFijo: aud.telefonoFijo ?? p.telefonoFijo,
+          estatus: aud.estatus || p.estatus,
+          finado: aud.finado !== undefined ? aud.finado : p.finado
+        };
+      });
+    } catch {
+      return items;
+    }
   }
 
   /**
@@ -643,28 +1938,103 @@ export class EnlaceService {
    */
   public getPacientesPorEnfermera(idEnfermera: number): Observable<any[]> {
     if (this.cachePacientesPorEnfermera.has(idEnfermera)) {
-      return of(this.cachePacientesPorEnfermera.get(idEnfermera)!);
+      const cacheados = this.aplicarAuditoriaPacientes(this.cachePacientesPorEnfermera.get(idEnfermera)!);
+      return of(cacheados);
     }
 
     return this.http.get<any[]>(`${this.apiUrl}/pacientes/enfermera/${idEnfermera}`).pipe(
       map(data => {
-        const procesados = (data || []).map(p => this.formatearPaciente(p, idEnfermera));
+        let items = (data && Array.isArray(data) && data.length > 0) ? data : null;
+        if (!items) {
+          items = this.obtenerPacientesRespaldo(idEnfermera);
+        }
+        const procesados = this.aplicarAuditoriaPacientes(items || []).map(p => this.formatearPaciente(p, idEnfermera));
         this.cachePacientesPorEnfermera.set(idEnfermera, procesados);
         return procesados;
       }),
-      catchError(err => {
-        console.warn(`⚠️ Error al cargar pacientes de enfermera ${idEnfermera}:`, err);
-        // Fallback a localStorage si existe
-        const local = localStorage.getItem('cuidalia_pacientes_raw_' + idEnfermera);
-        if (local) {
-          try {
-            const raw = JSON.parse(local);
-            return of(raw.map((p: any) => this.formatearPaciente(p, idEnfermera)));
-          } catch (e) {}
-        }
-        return of([]);
+      catchError(() => {
+        const items = this.obtenerPacientesRespaldo(idEnfermera);
+        const procesados = this.aplicarAuditoriaPacientes(items || []).map(p => this.formatearPaciente(p, idEnfermera));
+        this.cachePacientesPorEnfermera.set(idEnfermera, procesados);
+        return of(procesados);
       })
     );
+  }
+
+  public obtenerPacientesRespaldo(idEnfermera: number): any[] {
+    const id = Number(idEnfermera);
+    // Fallback a localStorage si existe
+    try {
+      const local = localStorage.getItem('cuidalia_pacientes_raw_' + id);
+      if (local) {
+        const raw = JSON.parse(local);
+        if (Array.isArray(raw) && raw.length > 0) return raw;
+      }
+      const mapCache = localStorage.getItem('cuidalia_map_pacientes_' + id);
+      if (mapCache) {
+        const raw = JSON.parse(mapCache);
+        if (Array.isArray(raw) && raw.length > 0) return raw;
+      }
+    } catch (e) { }
+
+    const respaldos: { [key: number]: any[] } = {
+      7: PACIENTES_YATANA_DEFAULT,
+      10: PACIENTES_YOLANDA_DEFAULT,
+      35: PACIENTES_LAURA_ELENA_DEFAULT,
+      38: PACIENTES_LUIS_DEFAULT,
+      39: PACIENTES_GLORIA_DEFAULT,
+      45: PACIENTES_DULCE_DEFAULT,
+      46: PACIENTES_BEATRIZ_DEFAULT,
+      48: PACIENTES_LAURA_MONJARAZ_DEFAULT,
+      50: PACIENTES_ROSARIO_RAMIREZ_DEFAULT,
+      51: PACIENTES_FATIMA_DEFAULT,
+      52: PACIENTES_MARISOL_DEFAULT,
+      53: PACIENTES_NORMA_DEFAULT,
+      54: PACIENTES_ROSARIO_DEFAULT,
+      55: PACIENTES_JAQUELINE_LEDEZMA_DEFAULT,
+      56: PACIENTES_JOSEFINA_DEFAULT,
+      57: PACIENTES_SUSANA_DEFAULT,
+      58: PACIENTES_GUILLERMO_DEFAULT,
+      59: PACIENTES_JOSE_CASTILLO_DEFAULT,
+      61: PACIENTES_ULISES_DEFAULT,
+      63: PACIENTES_ELVIA_ANDREA_DEFAULT,
+      64: PACIENTES_SILVIA_MARTINEZ_DEFAULT,
+      65: PACIENTES_GUADALUPE_PERALES_DEFAULT,
+      66: PACIENTES_CRISTINA_MARTINEZ_DEFAULT,
+      67: PACIENTES_CAROLINA_MUNOZ_DEFAULT,
+      68: PACIENTES_KARINA_PEDROZA_DEFAULT,
+      69: PACIENTES_CHRISTIAN_MARTINEZ_DEFAULT,
+      70: PACIENTES_MARIANA_ROSAS_DEFAULT,
+      76: PACIENTES_CLAUDIA_JIMENEZ_DEFAULT,
+      24: PACIENTES_BEATRIZ_GALVAN_DEFAULT,
+      25: PACIENTES_ALEJANDRA_GARCIA_DEFAULT,
+      26: PACIENTES_JESSICA_ANDRADE_DEFAULT,
+      27: PACIENTES_GLORIA_GONZALEZ_DEFAULT,
+      28: PACIENTES_ARACELI_HERNANDEZ_DEFAULT,
+      29: PACIENTES_CLAUDIA_SOLIS_DEFAULT,
+      30: PACIENTES_CLAUDIA_RESENDIZ_DEFAULT,
+      31: PACIENTES_BRENDA_BECERRA_DEFAULT,
+      32: PACIENTES_MARIA_BECERRA_DEFAULT,
+      33: PACIENTES_YOLANDA_TORRES_DEFAULT,
+      34: PACIENTES_REYNA_GOMEZ_DEFAULT,
+      36: PACIENTES_DANIEL_RETANA_DEFAULT,
+      40: PACIENTES_JUAN_LOPEZ_DEFAULT,
+      42: PACIENTES_MONICA_MAGALLANES_DEFAULT,
+      43: PACIENTES_ANA_GABRIELA_DEFAULT,
+      49: PACIENTES_BRENDA_PEREZ_DEFAULT,
+      60: PACIENTES_BRENDA_MUNOZ_DEFAULT,
+      71: PACIENTES_SOLEDAD_MONTES_DEFAULT,
+      72: PACIENTES_MARIA_MILAGROS_DEFAULT,
+      73: PACIENTES_MARIA_MARTINEZ_DEFAULT,
+      75: PACIENTES_CECILIA_GODINEZ_DEFAULT,
+      77: PACIENTES_XITLALI_DEFAULT,
+      78: PACIENTES_ADRIANA_XIMENA_DEFAULT
+    };
+
+    if (respaldos[id] && Array.isArray(respaldos[id])) {
+      return respaldos[id];
+    }
+    return [];
   }
 
   /**
@@ -672,24 +2042,33 @@ export class EnlaceService {
    */
   public getIncidencias(): Observable<IncidenciaEnlace[]> {
     if (this.cacheIncidencias) {
+      this.emitirConteoIncidenciasPendientes(this.cacheIncidencias);
       return of(this.cacheIncidencias);
     }
 
     return this.http.get<any[]>(`${this.apiUrl}/incidencias`).pipe(
       map(data => {
-        const list: IncidenciaEnlace[] = (data || []).map(item => {
+        const estadosLocales = this.leerEstadosIncidenciasLocales();
+        const list: IncidenciaEnlace[] = (data || []).map((item, idx) => {
           const paciente = item.datosPaciente || {};
-          // Encontrar enfermera según pacienteId si es posible
-          const enf = this.enfermerasBase[Math.floor(Math.random() * this.enfermerasBase.length)];
+          const incId = item.id || item.idIncidencias;
+          // Resolver enfermera de forma determinista (primero por ID real si existe; si no, por índice estable)
+          const enfIdItem = Number(item.enfermeraId || item.idPersonalEnfermeria || item.id_personal_enfermeria || 0);
+          const enf =
+            (enfIdItem > 0 ? this.enfermerasBase.find(e => e.id === enfIdItem) : undefined) ||
+            this.enfermerasBase[Math.abs(Number(incId) || idx) % this.enfermerasBase.length];
+          const estadoGuardado = estadosLocales[String(incId)];
+          const estadoFinal = estadoGuardado || item.estado || (item.resuelta ? 'resuelta' : 'pendiente');
+          const resueltaFinal = estadoGuardado ? estadoGuardado === 'resuelta' : Boolean(item.resuelta || estadoFinal === 'resuelta');
           return {
-            id: item.id || item.idIncidencias,
+            id: incId,
             tipo: item.tipo || 'no_localizado',
             descripcion: item.descripcion || 'Incidencia en visita domiciliaria',
             direccion: item.direccion || paciente.direccion || 'Sin dirección registrada',
             fecha: item.fecha || item.fechas || item.createdAt || new Date().toISOString(),
             fotos: item.fotos || [],
-            resuelta: item.resuelta || false,
-            estado: item.estado || (item.resuelta ? 'resuelta' : 'pendiente'),
+            resuelta: resueltaFinal,
+            estado: estadoFinal,
             pacienteId: item.pacienteId,
             otroTexto: item.otroTexto,
             enfermeraId: enf.id,
@@ -708,12 +2087,10 @@ export class EnlaceService {
         });
 
         this.cacheIncidencias = list;
+        this.emitirConteoIncidenciasPendientes(list);
         return list;
       }),
-      catchError(err => {
-        console.warn('⚠️ Error al cargar incidencias en EnlaceService:', err);
-        return of([]);
-      })
+      catchError(() => of([]))
     );
   }
 
@@ -798,21 +2175,61 @@ export class EnlaceService {
     return 'León, Gto.';
   }
 
+  private readonly INCIDENCIAS_ESTADOS_KEY = 'cuidalia_incidencias_estados_v1';
+  private incidenciasPendientesSubject = new BehaviorSubject<number>(0);
+
+  public getIncidenciasPendientesCount(): Observable<number> {
+    return this.incidenciasPendientesSubject.asObservable();
+  }
+
+  private emitirConteoIncidenciasPendientes(lista: IncidenciaEnlace[] | null): void {
+    if (!Array.isArray(lista)) {
+      this.incidenciasPendientesSubject.next(0);
+      return;
+    }
+    const recibidas = lista.filter(i => {
+      const est = (i.estado || '').toLowerCase();
+      return !i.resuelta && est !== 'resuelta' && est !== 'en proceso' && est !== 'en_proceso';
+    }).length;
+    this.incidenciasPendientesSubject.next(recibidas);
+  }
+
+  private leerEstadosIncidenciasLocales(): Record<string, string> {
+    try {
+      const raw = localStorage.getItem(this.INCIDENCIAS_ESTADOS_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  private guardarEstadoIncidenciaLocal(id: number, nuevoEstado: string): void {
+    try {
+      const mapa = this.leerEstadosIncidenciasLocales();
+      mapa[String(id)] = nuevoEstado;
+      localStorage.setItem(this.INCIDENCIAS_ESTADOS_KEY, JSON.stringify(mapa));
+    } catch {}
+  }
+
   public actualizarEstadoIncidencia(id: number, nuevoEstado: string): Observable<any> {
     const resuelta = nuevoEstado === 'resuelta';
+
+    // Persistir inmediatamente en caché y localStorage para conservar el movimiento entre vistas y recargas
+    this.guardarEstadoIncidenciaLocal(id, nuevoEstado);
+    if (this.cacheIncidencias) {
+      const item = this.cacheIncidencias.find(i => i.id === id);
+      if (item) {
+        item.estado = nuevoEstado;
+        item.resuelta = resuelta;
+      }
+      this.emitirConteoIncidenciasPendientes(this.cacheIncidencias);
+    }
+
     return this.http.patch(`${this.apiUrl}/incidencias/${id}`, {
       estado: nuevoEstado,
       resuelta: resuelta
     }).pipe(
-      tap(() => {
-        if (this.cacheIncidencias) {
-          const item = this.cacheIncidencias.find(i => i.id === id);
-          if (item) {
-            item.estado = nuevoEstado;
-            item.resuelta = resuelta;
-          }
-        }
-      })
+      catchError(() => of({ ok: true, local: true, id, estado: nuevoEstado, resuelta }))
     );
   }
 

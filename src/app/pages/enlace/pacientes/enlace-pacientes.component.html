@@ -1,421 +1,886 @@
 <!-- src/app/pages/enlace/pacientes/enlace-pacientes.component.html -->
 
-<div class="enlace-page">
+<div class="ep-shell">
 
-  <!-- ⭐ HEADER INSTITUCIONAL (ESTILO ENFERMERA) -->
-  <header class="page-header">
-    <div class="header-main-row">
-      <div class="header-title-box">
+  <!-- TOAST VIBRANTE -->
+  <div class="ep-toast" *ngIf="copiadoMensaje">
+    <i class="fas fa-circle-check"></i>
+    <span>{{ copiadoMensaje }}</span>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 1. HERO HEADER ROYAL BURGUNDY & GOLD                      -->
+  <!-- ========================================================= -->
+  <header class="ep-hero-header">
+    <div class="ep-hero-glow-gold"></div>
+    <div class="ep-hero-glow-ruby"></div>
+
+    <div class="ep-hero-inner">
+      <div class="ep-hero-left">
         <app-page-header-nav></app-page-header-nav>
-        <div class="header-icon-wrapper">
+        <div class="ep-hero-medallion">
           <i class="fas fa-hospital-user"></i>
         </div>
-        <div>
-          <h1>Padrón de Pacientes por Enfermera</h1>
-          <p class="header-subtitle">
-            Consulta y auditoría de expedientes domiciliarios asignados a cada enfermera del distrito
-          </p>
+        <div class="ep-hero-texts">
+          <div class="ep-rank-pill">
+            <span class="ep-pulse-dot"></span>
+            <span *ngIf="enVistaDistrital">JEFATURA DISTRITAL</span>
+            <span *ngIf="!enVistaDistrital">DISTRITO 03 LEÓN · {{ enfermeras.length }} BRIGADAS · {{ totalPacientesDistritoIndexados | number }} PACIENTES</span>
+          </div>
+          <h1>{{ enVistaDistrital ? 'Padrón Maestro Distrital' : 'Padrón Nominal de Pacientes' }}</h1>
+          <p class="ep-hero-sub">Supervisión territorial, control domiciliario, georreferenciación GPS y seguimiento prioritario</p>
         </div>
       </div>
 
-      <div class="header-badges-and-actions">
-        <div class="nurse-picker-compact">
-          <label class="picker-label"><i class="fas fa-user-nurse"></i> Enfermera:</label>
-          <select [(ngModel)]="idEnfermeraSeleccionada" (change)="onEnfermeraChange()" class="picker-select-sm">
-            <option *ngFor="let enf of enfermeras" [value]="enf.id">
-              {{ enf.nombre_completo }} ({{ enf.zona }})
-            </option>
-          </select>
+      <div class="ep-hero-right">
+        <div class="ep-scope-pill" role="tablist">
+          <button type="button" [class.active]="modoAlcance === 'enfermera'" (click)="cambiarModoAlcance('enfermera')">
+            <i class="fas fa-user-nurse"></i>
+            <span>Por Enfermera</span>
+          </button>
+          <button type="button" [class.active]="modoAlcance === 'global'" (click)="cambiarModoAlcance('global')">
+            <i class="fas fa-globe-americas"></i>
+            <span>Buscador Distrital</span>
+          </button>
         </div>
 
-        <button class="btn-header-refresh" (click)="cargarDatos()" [disabled]="loading" title="Actualizar datos">
-          <i class="fas fa-rotate" [class.fa-spin]="loading"></i>
-          <span>{{ loading ? 'Actualizando...' : 'Actualizar' }}</span>
-        </button>
+        <div class="ep-hero-actions">
+          <button type="button" class="ep-btn-emerald" (click)="exportarPacientesExcel(false)"
+            [disabled]="loading || (modoAlcance === 'enfermera' ? pacientesFiltrados.length === 0 : resultadosGlobales.length === 0)">
+            <i class="fas fa-file-excel"></i>
+            <span>Exportar Excel</span>
+          </button>
+          <button type="button" class="ep-btn-gold" (click)="cargarDatos(true)" [disabled]="loading" title="Actualizar padrón">
+            <i class="fas fa-rotate" [class.fa-spin]="loading"></i>
+            <span>{{ loading ? 'Actualizando...' : 'Actualizar' }}</span>
+          </button>
+        </div>
       </div>
     </div>
   </header>
 
-  <!-- CUERPO PRINCIPAL -->
-  <main class="content-wrapper">
+  <!-- ========================================================= -->
+  <!-- 2. CONTENIDO PRINCIPAL                                    -->
+  <!-- ========================================================= -->
+  <main class="ep-main">
 
-    <!-- ⭐ SELECTOR INTERACTIVO DE ENFERMERAS A AUDITAR (REDISEÑADO Y COLORIDO) -->
-    <section class="nurse-audit-selector-card">
-      <div class="selector-card-header">
-        <div class="sch-left">
-          <div class="sch-icon-box">
-            <i class="fas fa-user-nurse"></i>
-          </div>
-          <div>
-            <h3 class="sch-title">Selecciona la Enfermera a Auditar</h3>
-            <span class="sch-subtitle">Haz clic en cualquier enfermera para consultar su padrón nominal exclusivo</span>
-          </div>
+    <!-- ======================================================= -->
+    <!-- MODO A: BUSCADOR GLOBAL SPOTLIGHT COLORIDO              -->
+    <!-- ======================================================= -->
+    <section class="ep-global-view" *ngIf="modoAlcance === 'global'">
+      <div class="ep-spotlight-card">
+        <div class="ep-sp-glow"></div>
+        <div class="ep-sp-badge">
+          <i class="fas fa-magnifying-glass-location"></i>
+          <span>Buscador Maestro del Distrito 03</span>
         </div>
-        <div class="sch-count-tag">
-          <span>{{ enfermeras.length }} enfermeras en campo</span>
-        </div>
-      </div>
+        <h2>Localiza al instante a cualquier beneficiario en León</h2>
+        <p>Explora en tiempo real los <strong>{{ totalPacientesDistritoIndexados | number }} expedientes</strong> distribuidos en las <strong>{{ enfermeras.length }} brigadas</strong> activas.</p>
 
-      <div class="nurse-cards-grid-wrap">
-        <button
-          *ngFor="let enf of enfermeras"
-          type="button"
-          class="nurse-audit-pill-card"
-          [class.active]="enf.id === idEnfermeraSeleccionada"
-          (click)="seleccionarEnfermera(enf.id)">
-          
-          <div class="nap-avatar">
-            {{ getIniciales(enf.nombre_completo) }}
-          </div>
-
-          <div class="nap-details">
-            <span class="nap-name">{{ enf.nombre_completo }}</span>
-            <div class="nap-meta-row">
-              <span class="nap-zone"><i class="fas fa-map-pin"></i> {{ enf.zona }}</span>
-              <span class="nap-patients-badge">{{ enf.totalPacientes }} pac.</span>
-            </div>
-          </div>
-
-          <div class="nap-active-indicator" *ngIf="enf.id === idEnfermeraSeleccionada">
-            <i class="fas fa-circle-check"></i>
-          </div>
-        </button>
-      </div>
-    </section>
-
-    <!-- BANNER DE LA ENFERMERA SELECCIONADA -->
-    <div class="active-nurse-banner" *ngIf="enfermeraActual">
-      <div class="an-info">
-        <div class="an-badge-row">
-          <span class="an-badge zone"><i class="fas fa-map-pin"></i> {{ enfermeraActual.zona }}</span>
-          <span class="an-badge zs">ZS {{ enfermeraActual.zs }} • {{ enfermeraActual.region }}</span>
-          <span class="an-badge id">{{ enfermeraActual.id_interno || ('ENF-0' + enfermeraActual.id) }}</span>
-        </div>
-        <h2>Pacientes de: {{ enfermeraActual.nombre_completo }}</h2>
-        <span class="an-sub">
-          Tel: <b>{{ enfermeraActual.telefono }}</b> • Total: <b>{{ enfermeraActual.totalPacientes }}</b> pacientes asignados
-          ({{ enfermeraActual.visitados }} visitados · {{ enfermeraActual.pendientes }} pendientes)
-        </span>
-      </div>
-      <div class="an-actions">
-        <button class="btn-an-unlocated" *ngIf="totalSinUbicacion > 0" (click)="filtroEstatus = 'NO_ENCONTRADA'; aplicarFiltros()" title="Filtrar pacientes con dirección no encontrada">
-          <i class="fas fa-triangle-exclamation"></i> <b>{{ totalSinUbicacion }}</b> Sin Ubicación
-        </button>
-        <button class="btn-an-map" (click)="verEnMapa()" title="Ver los pacientes de esta enfermera en el mapa">
-          <i class="fas fa-map-location-dot"></i> Ver en Mapa Operativo
-        </button>
-      </div>
-    </div>
-
-    <!-- BARRA DE BÚSQUEDA Y FILTROS RÁPIDOS -->
-    <section class="filters-card">
-      <div class="search-row">
-        <div class="search-input-wrap">
-          <i class="fas fa-search search-icon"></i>
-          <input
-            type="text"
-            [(ngModel)]="searchTerm"
-            (input)="aplicarFiltros()"
-            placeholder="Buscar por nombre de paciente, CURP, dirección o colonia..."
-            class="search-field"
-          />
-          <button *ngIf="searchTerm" (click)="searchTerm = ''; aplicarFiltros()" class="btn-clear">
+        <div class="ep-spotlight-input">
+          <i class="fas fa-magnifying-glass"></i>
+          <input type="text" [(ngModel)]="globalSearchTerm" (input)="ejecutarBusquedaGlobal()"
+            placeholder="Escribe nombre, calle, colonia, teléfono o CURP (mín. 2 letras)..." autofocus />
+          <button *ngIf="globalSearchTerm" type="button" class="ep-clear-btn" (click)="globalSearchTerm = ''; resultadosGlobales = []">
             <i class="fas fa-times"></i>
           </button>
         </div>
       </div>
 
-      <div class="filter-controls-row">
-        <!-- FILTRO PROGRAMA -->
-        <div class="ctrl-group">
-          <span class="ctrl-label">Programa:</span>
-          <div class="pills-set">
-            <button class="pill" [class.active]="filtroPrograma === 'todos'" (click)="filtroPrograma = 'todos'; aplicarFiltros()">Todos</button>
-            <button class="pill pam" [class.active]="filtroPrograma === 'PAM'" (click)="filtroPrograma = 'PAM'; aplicarFiltros()">PAM</button>
-            <button class="pill pcd" [class.active]="filtroPrograma === 'PCD'" (click)="filtroPrograma = 'PCD'; aplicarFiltros()">PCD</button>
-          </div>
-        </div>
-
-        <!-- FILTRO ESTATUS -->
-        <div class="ctrl-group">
-          <span class="ctrl-label">Estatus de Visita:</span>
-          <div class="pills-set">
-            <button class="pill" [class.active]="filtroEstatus === 'todos'" (click)="filtroEstatus = 'todos'; aplicarFiltros()">Todos</button>
-            <button class="pill pill-vis" [class.active]="filtroEstatus === 'VISITADO'" (click)="filtroEstatus = 'VISITADO'; aplicarFiltros()">
-              <i class="fas fa-circle-check"></i> Visitados
-            </button>
-            <button class="pill pill-pen" [class.active]="filtroEstatus === 'PENDIENTE'" (click)="filtroEstatus = 'PENDIENTE'; aplicarFiltros()">
-              <i class="fas fa-clock"></i> Pendientes
-            </button>
-            <button class="pill pill-inc" [class.active]="filtroEstatus === 'INCIDENCIA'" (click)="filtroEstatus = 'INCIDENCIA'; aplicarFiltros()">
-              <i class="fas fa-triangle-exclamation"></i> Incidencias
-            </button>
-            <button class="pill pill-rec" [class.active]="filtroEstatus === 'RECHAZO'" (click)="filtroEstatus = 'RECHAZO'; aplicarFiltros()">
-              <i class="fas fa-ban"></i> Rechazos
-            </button>
-            <button class="pill pill-cam" [class.active]="filtroEstatus === 'CAMBIO DE DOMICILIO'" (click)="filtroEstatus = 'CAMBIO DE DOMICILIO'; aplicarFiltros()">
-              <i class="fas fa-truck-ramp-box"></i> Cambio Domicilio
-            </button>
-            <button class="pill pill-fin" [class.active]="filtroEstatus === 'FINADO'" (click)="filtroEstatus = 'FINADO'; aplicarFiltros()">
-              <i class="fas fa-cross"></i> Finados
-            </button>
-            <button class="pill pill-no-enc" *ngIf="totalSinUbicacion > 0" [class.active]="filtroEstatus === 'NO_ENCONTRADA'" (click)="filtroEstatus = 'NO_ENCONTRADA'; aplicarFiltros()">
-              <i class="fas fa-triangle-exclamation"></i> No Encontradas ({{ totalSinUbicacion }})
-            </button>
-          </div>
-        </div>
-
-        <!-- CONTADORES -->
-        <div class="stats-counter-strip">
-          <span class="strip-item count-total"><i class="fas fa-users"></i> Total: <b>{{ pacientesFiltrados.length }}</b></span>
-          <span class="strip-item count-pam"><i class="fas fa-person-cane"></i> PAM: <b>{{ totalPam }}</b></span>
-          <span class="strip-item count-pcd"><i class="fas fa-wheelchair"></i> PCD: <b>{{ totalPcd }}</b></span>
-          <span class="strip-item count-no-enc" *ngIf="totalSinUbicacion > 0" (click)="filtroEstatus = 'NO_ENCONTRADA'; aplicarFiltros()" style="cursor: pointer;" title="Filtrar pacientes no encontrados">
-            <i class="fas fa-triangle-exclamation"></i> No Encontradas: <b>{{ totalSinUbicacion }}</b>
+      <div class="ep-workspace-card" *ngIf="globalSearchTerm.trim().length >= 2">
+        <div class="ep-results-banner">
+          <i class="fas fa-sparkles"></i>
+          <span>
+            <strong>{{ resultadosGlobales.length }}</strong> coincidencia(s) encontradas para «{{ globalSearchTerm }}»
+            <em *ngIf="resultadosGlobales.length === 80">· mostrando los primeros 80</em>
           </span>
         </div>
+
+        <div class="ep-table-scroll" *ngIf="resultadosGlobales.length > 0">
+          <table class="ep-table">
+            <thead>
+              <tr>
+                <th><span class="ep-th-lbl"><i class="fas fa-user-check"></i> Beneficiario</span></th>
+                <th><span class="ep-th-lbl"><i class="fas fa-user-nurse"></i> Enfermera y Zona</span></th>
+                <th><span class="ep-th-lbl"><i class="fas fa-map-location-dot"></i> Domicilio</span></th>
+                <th><span class="ep-th-lbl"><i class="fas fa-phone-volume"></i> Teléfono</span></th>
+                <th><span class="ep-th-lbl"><i class="fas fa-signal"></i> Estatus</span></th>
+                <th class="col-actions"><span class="ep-th-lbl end"><i class="fas fa-bolt"></i> Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let p of resultadosGlobales" class="ep-row" [ngClass]="'row-' + getClaseEstatus(p.estatus)"
+                [class.is-active]="pacienteSeleccionado === p" (click)="verDetallePaciente(p)">
+                <td>
+                  <div class="ep-person">
+                    <div class="ep-avatar" [ngClass]="'av-' + getClaseEstatus(p.estatus)">{{ getIniciales(p.nombreCompleto) }}</div>
+                    <div class="ep-person-meta">
+                      <span class="ep-person-name">{{ p.nombreCompleto }}</span>
+                      <div class="ep-person-sub">
+                        <span class="ep-prog-pill" [class.pam]="(p.programa || 'PAM') === 'PAM'" [class.pcd]="p.programa === 'PCD'">
+                          {{ p.programa || 'PAM' }}
+                        </span>
+                        <span class="ep-id-chip" *ngIf="p.id">#{{ p.id }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="ep-nurse-cell">
+                    <strong>{{ p.enfermeraNombre }}</strong>
+                    <div class="ep-nc-tags">
+                      <span class="ep-tag-wine">{{ p.enfermeraZona }}</span>
+                      <span class="ep-tag-gold">ZS {{ p.enfermeraZs }}</span>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="ep-addr">
+                    <span class="ep-addr-street">{{ getDireccionLimpia(p) }}</span>
+                    <span class="ep-addr-col" *ngIf="p.colonia"><i class="fas fa-location-dot"></i> {{ p.colonia }}</span>
+                  </div>
+                </td>
+                <td (click)="$event.stopPropagation()">
+                  <a *ngIf="tieneTelefonoValido(p)" [href]="'tel:' + obtenerPrimerTelefono(p.telefono)" class="ep-tel-chip">
+                    <i class="fas fa-phone"></i> {{ p.telefono }}
+                  </a>
+                  <span *ngIf="!tieneTelefonoValido(p)" class="ep-muted">Sin teléfono</span>
+                </td>
+                <td>
+                  <span class="ep-status-pill" [ngClass]="'st-' + getClaseEstatus(p.estatus)">
+                    <i class="fas" [ngClass]="getIconoEstatus(p.estatus)"></i>
+                    {{ p.estatus }}
+                  </span>
+                </td>
+                <td class="col-actions" (click)="$event.stopPropagation()">
+                  <div class="ep-row-actions">
+                    <button type="button" class="ep-btn-jump" (click)="irAEnfermeraDesdeGlobal(p, $event)">
+                      <i class="fas fa-user-nurse"></i> Brigada
+                    </button>
+                    <button type="button" class="ep-btn-expediente" (click)="verDetallePaciente(p)">
+                      <span>Expediente</span>
+                      <i class="fas fa-chevron-right"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="ep-empty" *ngIf="resultadosGlobales.length === 0">
+          <div class="ep-empty-ico"><i class="fas fa-magnifying-glass-minus"></i></div>
+          <h3>Sin resultados para «{{ globalSearchTerm }}»</h3>
+          <p>Intenta con otro apellido, nombre de calle, colonia o teléfono.</p>
+        </div>
       </div>
     </section>
 
-    <!-- ⭐ BARRA DE PAGINACIÓN DE PACIENTES (SUPERIOR) -->
-    <div class="pagination-modern-bar" *ngIf="!loading && pacientesFiltrados.length > 0">
-      <div class="pagination-info-badge">
-        <i class="fas fa-hospital-user"></i>
-        <span>Mostrando <strong>{{ (paginaActual - 1) * pageSize + 1 }} - {{ Math.min(paginaActual * pageSize, pacientesFiltrados.length) }}</strong> de <strong>{{ pacientesFiltrados.length }}</strong> pacientes</span>
-      </div>
+    <!-- ======================================================= -->
+    <!-- MODO B: PADRÓN POR ENFERMERA                            -->
+    <!-- ======================================================= -->
+    <ng-container *ngIf="modoAlcance === 'enfermera'">
 
-      <div class="pagination-nav-center" *ngIf="totalPaginas > 1">
-        <button class="btn-nav-arrow" (click)="cambiarPagina(paginaActual - 1)" [disabled]="paginaActual === 1" title="Página anterior">
-          <i class="fas fa-chevron-left"></i>
-        </button>
-        <div class="pagination-pills-list">
-          <button *ngFor="let p of paginasVisibles" class="page-num-pill" [class.active]="p === paginaActual" (click)="cambiarPagina(p)">
-            {{ p }}
-          </button>
-        </div>
-        <button class="btn-nav-arrow" (click)="cambiarPagina(paginaActual + 1)" [disabled]="paginaActual === totalPaginas" title="Página siguiente">
-          <i class="fas fa-chevron-right"></i>
-        </button>
-      </div>
+      <!-- A. TARJETA PROTAGONISTA DE ENFERMERA + 4 KPI CARDS VIBRANTES -->
+      <section class="ep-command-grid" *ngIf="enfermeraActual">
 
-      <div class="pagination-rows-selector">
-        <span class="rows-label">Por página:</span>
-        <div class="select-rows-wrap">
-          <select [ngModel]="pageSize" (ngModelChange)="cambiarPageSize($event)" class="select-rows-dropdown">
-            <option *ngFor="let s of pageSizes" [value]="s">{{ s }}</option>
-          </select>
-        </div>
-      </div>
-    </div>
+        <!-- Tarjeta Principal de Enfermera Seleccionada -->
+        <div class="ep-nurse-showcase">
+          <div class="ep-ns-accent"></div>
+          <div class="ep-ns-top">
+            <div class="ep-ns-left">
+              <div class="ep-ns-avatar">
+                <span>{{ getIniciales(enfermeraActual.nombre_completo) }}</span>
+                <span class="ep-ns-online-dot"></span>
+              </div>
 
-    <!-- LISTA / GRID DE PACIENTES RESPONSIVA -->
-    <div class="loading-state" *ngIf="loading">
-      <i class="fas fa-spinner fa-spin fa-2x"></i>
-      <p>Cargando pacientes de la enfermera seleccionada...</p>
-    </div>
+              <div class="ep-ns-info">
+                <div class="ep-ns-badges">
+                  <span class="ep-tag-index">BRIGADA {{ indiceEnfermeraActual + 1 }} DE {{ enfermeras.length }}</span>
+                  <span class="ep-tag-wine"><i class="fas fa-map-pin"></i> {{ enfermeraActual.zona }}</span>
+                  <span class="ep-tag-gold"><i class="fas fa-layer-group"></i> ZS {{ enfermeraActual.zs }}</span>
+                </div>
 
-    <section class="patients-grid" *ngIf="!loading">
-      <div class="patient-card" *ngFor="let p of pacientesPaginados" (click)="verDetallePaciente(p)"
-           [class.card-visitado]="p.estatus === 'VISITADO'"
-           [class.card-pendiente]="p.estatus === 'PENDIENTE'"
-           [class.card-incidencia]="p.estatus === 'INCIDENCIA'"
-           [class.card-rechazo]="p.estatus === 'RECHAZO'"
-           [class.card-cambio]="p.estatus === 'CAMBIO DE DOMICILIO'"
-           [class.card-finado]="p.estatus === 'FINADO'">
-        
-        <!-- CABECERA DE PACIENTE -->
-        <div class="patient-card-header">
-          <div class="patient-avatar-box">
-            <div class="avatar-circle">
-              {{ getIniciales(p.nombreCompleto) }}
+                <!-- Selector buscable + Navegación -->
+                <div class="ep-picker-row">
+                  <div class="nurse-picker-wrap">
+                    <button type="button" class="ep-picker-trigger" (click)="togglePicker()">
+                      <span class="ep-pt-name">{{ enfermeraActual.nombre_completo }}</span>
+                      <span class="ep-pt-chip">Cambiar</span>
+                      <i class="fas fa-chevron-down" [class.rotated]="pickerAbierto"></i>
+                    </button>
+
+                    <div class="ep-picker-popover" *ngIf="pickerAbierto">
+                      <div class="ep-pp-search">
+                        <i class="fas fa-magnifying-glass"></i>
+                        <input type="text" [(ngModel)]="busquedaPicker" placeholder="Buscar enfermera, zona o ZS..." autofocus />
+                      </div>
+                      <div class="ep-pp-list">
+                        <button type="button" class="ep-pp-item"
+                          *ngFor="let enf of enfermerasPickerFiltradas"
+                          [class.active]="enf.id === idEnfermeraSeleccionada"
+                          (click)="seleccionarEnfermera(enf.id)">
+                          <div class="ep-pp-av">{{ getIniciales(enf.nombre_completo) }}</div>
+                          <div class="ep-pp-info">
+                            <strong>{{ enf.nombre_completo }}</strong>
+                            <span>{{ enf.zona }} · ZS {{ enf.zs }} · {{ enf.totalPacientes }} pac.</span>
+                          </div>
+                          <span class="ep-pp-pct" [ngClass]="getNivelColor(enf.progresoPct)">{{ enf.progresoPct }}%</span>
+                        </button>
+                        <div class="ep-pp-empty" *ngIf="enfermerasPickerFiltradas.length === 0">
+                          Sin coincidencias para «{{ busquedaPicker }}»
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="ep-stepper">
+                    <button type="button" (click)="navegarEnfermera(-1)" title="Enfermera anterior">
+                      <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button type="button" (click)="navegarEnfermera(1)" title="Siguiente enfermera">
+                      <i class="fas fa-chevron-right"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="ep-ns-actions-row">
+                  <a *ngIf="enfermeraActual.telefono" [href]="'tel:' + enfermeraActual.telefono" class="ep-quick-pill tel">
+                    <i class="fas fa-phone-volume"></i> {{ enfermeraActual.telefono }}
+                  </a>
+                  <button *ngIf="enfermeraActual.telefono" type="button" class="ep-quick-pill wa" (click)="abrirWhatsAppEnfermera()">
+                    <i class="fab fa-whatsapp"></i> WhatsApp
+                  </button>
+                  <button type="button" class="ep-quick-pill perf" (click)="verRendimientoEnfermera()">
+                    <i class="fas fa-chart-line"></i> Rendimiento
+                  </button>
+                </div>
+              </div>
             </div>
-            <div class="patient-name-box">
-              <h4 class="card-patient-name" [title]="p.nombreCompleto">{{ p.nombreCompleto || 'Sin nombre registrado' }}</h4>
-              <span class="card-curp-text" *ngIf="p.curp"><i class="fas fa-id-card"></i> {{ p.curp }}</span>
+
+            <!-- Anillo Radial de Avance + Botón Mapa -->
+            <div class="ep-ns-right">
+              <div class="ep-ring-card">
+                <svg viewBox="0 0 36 36" class="ep-ring-svg">
+                  <path class="ring-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                  <path class="ring-fill"
+                    [ngClass]="getNivelColor(porcentajeAvanceEnfermera)"
+                    [attr.stroke-dasharray]="porcentajeAvanceEnfermera + ', 100'"
+                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                </svg>
+                <div class="ep-ring-text">
+                  <strong>{{ porcentajeAvanceEnfermera }}%</strong>
+                  <span>Cobertura</span>
+                </div>
+              </div>
+
+              <button type="button" class="ep-btn-map-hero" (click)="verEnMapa()">
+                <i class="fas fa-map-location-dot"></i>
+                <span>Ver en Mapa</span>
+              </button>
             </div>
           </div>
 
-          <div class="patient-card-status">
-            <span class="status-badge" [class.status-visitado]="p.estatus === 'VISITADO'"
-                                      [class.status-pendiente]="p.estatus === 'PENDIENTE'"
-                                      [class.status-incidencia]="p.estatus === 'INCIDENCIA'"
-                                      [class.status-rechazo]="p.estatus === 'RECHAZO'"
-                                      [class.status-cambio]="p.estatus === 'CAMBIO DE DOMICILIO'"
-                                      [class.status-finado]="p.estatus === 'FINADO'">
-              <i class="fas" [class.fa-circle-check]="p.estatus === 'VISITADO'"
-                             [class.fa-clock]="p.estatus === 'PENDIENTE'"
-                             [class.fa-triangle-exclamation]="p.estatus === 'INCIDENCIA'"
-                             [class.fa-ban]="p.estatus === 'RECHAZO'"
-                             [class.fa-truck-ramp-box]="p.estatus === 'CAMBIO DE DOMICILIO'"
-                             [class.fa-cross]="p.estatus === 'FINADO'"></i>
-              {{ p.estatus }}
-            </span>
+          <!-- Cinta Vibrante de Distribución Interactiva -->
+          <div class="ep-ns-progress-wrap" *ngIf="!loading && todosLosPacientes.length > 0">
+            <div class="ep-progress-track">
+              <button type="button"
+                *ngFor="let seg of segmentosBarraEstatus"
+                class="ep-pr-seg"
+                [class.dimmed]="filtroEstatus !== 'todos' && filtroEstatus !== seg.key"
+                [style.width.%]="seg.pct"
+                [style.background]="seg.color"
+                (click)="cambiarEstatus(filtroEstatus === seg.key ? 'todos' : seg.key)"
+                [title]="seg.label + ': ' + seg.count + ' (' + seg.pct + '%)'">
+              </button>
+            </div>
           </div>
         </div>
 
-        <!-- CUERPO DE TARJETA -->
-        <div class="patient-card-body">
-          <!-- AVISO DE DIRECCIÓN NO ENCONTRADA -->
-          <div class="card-unlocated-alert" *ngIf="esDireccionNoEncontrada(p)">
-            <i class="fas fa-location-slash"></i>
-            <span>Dirección no encontrada • Excluido del mapa</span>
-          </div>
+      </section>
 
-          <div class="card-info-item">
-            <i class="fas fa-location-dot icon-dim"></i>
-            <span class="card-address-text">{{ p.direccion }}</span>
-          </div>
+      <!-- B. SUPERFICIE DE TRABAJO VIBRANTE DEL PADRÓN -->
+      <section class="ep-workspace-card">
 
-          <div class="card-info-item" *ngIf="p.colonia">
-            <i class="fas fa-city icon-dim"></i>
-            <span class="card-colonia-text">{{ p.colonia }}</span>
-          </div>
-
-          <div class="card-info-item" *ngIf="p.telefono && p.telefono !== 'Sin teléfono'">
-            <i class="fas fa-phone-volume icon-dim"></i>
-            <a [href]="'tel:' + p.telefono" (click)="$event.stopPropagation()" class="card-phone-link">
-              {{ p.telefono }}
-            </a>
-          </div>
-
-          <div class="card-meta-chips">
-            <span class="programa-badge" [class.pam]="p.programa === 'PAM'" [class.pcd]="p.programa === 'PCD'">
-              <i class="fas fa-tag"></i> {{ p.programa }}
-            </span>
-            <span class="nurse-mini-chip">
-              <i class="fas fa-user-nurse"></i> {{ p.enfermeraZona }}
-            </span>
+        <!-- 1. Pestañas Coloridas por Estatus -->
+        <div class="ep-tabs-header">
+          <div class="ep-tabs-scroll">
+            <button type="button" class="ep-pill-tab tab-all" [class.active]="filtroEstatus === 'todos'" (click)="cambiarEstatus('todos')">
+              <i class="fas fa-layer-group"></i>
+              <span>Todos</span>
+              <span class="ep-tc">{{ todosLosPacientes.length }}</span>
+            </button>
+            <button type="button" class="ep-pill-tab tab-ok" [class.active]="filtroEstatus === 'VISITADO'" (click)="cambiarEstatus('VISITADO')">
+              <i class="fas fa-circle-check"></i>
+              <span>Visitados</span>
+              <span class="ep-tc">{{ contarPorEstatus('VISITADO') }}</span>
+            </button>
+            <button type="button" class="ep-pill-tab tab-warn" [class.active]="filtroEstatus === 'PENDIENTE'" (click)="cambiarEstatus('PENDIENTE')">
+              <i class="fas fa-clock"></i>
+              <span>Pendientes</span>
+              <span class="ep-tc">{{ contarPorEstatus('PENDIENTE') }}</span>
+            </button>
+            <button type="button" class="ep-pill-tab tab-err" [class.active]="filtroEstatus === 'NO_LOCALIZADO'" (click)="cambiarEstatus('NO_LOCALIZADO')">
+              <i class="fas fa-triangle-exclamation"></i>
+              <span>No Localizados</span>
+              <span class="ep-tc">{{ contarPorEstatus('NO_LOCALIZADO') }}</span>
+            </button>
+            <button type="button" class="ep-pill-tab tab-purple" [class.active]="filtroEstatus === 'RECHAZO'" (click)="cambiarEstatus('RECHAZO')">
+              <i class="fas fa-ban"></i>
+              <span>Rechazos</span>
+              <span class="ep-tc">{{ contarPorEstatus('RECHAZO') }}</span>
+            </button>
+            <button type="button" class="ep-pill-tab tab-sky" [class.active]="filtroEstatus === 'CAMBIO'" (click)="cambiarEstatus('CAMBIO')">
+              <i class="fas fa-truck-moving"></i>
+              <span>Cambio Dom.</span>
+              <span class="ep-tc">{{ contarPorEstatus('CAMBIO') }}</span>
+            </button>
+            <button type="button" class="ep-pill-tab tab-slate" *ngIf="contarPorEstatus('FINADO') > 0" [class.active]="filtroEstatus === 'FINADO'" (click)="cambiarEstatus('FINADO')">
+              <i class="fas fa-ribbon"></i>
+              <span>Finados</span>
+              <span class="ep-tc">{{ contarPorEstatus('FINADO') }}</span>
+            </button>
+            <button type="button" class="ep-pill-tab tab-gps" *ngIf="totalSinUbicacion > 0" [class.active]="filtroEstatus === 'NO_ENCONTRADA'" (click)="cambiarEstatus('NO_ENCONTRADA')">
+              <i class="fas fa-location-slash"></i>
+              <span>Sin GPS</span>
+              <span class="ep-tc">{{ totalSinUbicacion }}</span>
+            </button>
           </div>
         </div>
 
-        <!-- FOOTER DE TARJETA -->
-        <div class="patient-card-footer">
-          <span class="footer-label">Expediente Clínico</span>
-          <button class="btn-inspect-patient" (click)="verDetallePaciente(p); $event.stopPropagation()" title="Ver ficha completa">
-            <span>Ver Ficha</span>
-            <i class="fas fa-chevron-right"></i>
+        <!-- 2. Barra Única de Búsqueda y Controles -->
+        <div class="ep-toolbar">
+          <div class="ep-search-wrap">
+            <i class="fas fa-magnifying-glass"></i>
+            <input type="text" [(ngModel)]="searchTerm" (input)="aplicarFiltros()"
+              placeholder="Buscar paciente por nombre, calle, colonia, teléfono o CURP..." />
+            <button *ngIf="searchTerm" type="button" class="ep-clear-btn sm" (click)="searchTerm = ''; aplicarFiltros()">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+
+          <div class="ep-toolbar-controls">
+            <div class="adv-filters-wrap">
+              <button type="button" class="ep-ctrl-btn" [class.has-active]="filtrosAvanzadosActivosCount > 0 || filtrosAvanzadosAbiertos"
+                (click)="filtrosAvanzadosAbiertos = !filtrosAvanzadosAbiertos">
+                <i class="fas fa-sliders"></i>
+                <span>Filtros</span>
+                <span class="ep-badge-cnt" *ngIf="filtrosAvanzadosActivosCount > 0">{{ filtrosAvanzadosActivosCount }}</span>
+              </button>
+
+              <div class="ep-filters-popover" *ngIf="filtrosAvanzadosAbiertos">
+                <div class="ep-fp-head">
+                  <strong><i class="fas fa-filter"></i> Refinar Padrón</strong>
+                  <button type="button" class="ep-fp-reset" *ngIf="tieneFiltrosActivos" (click)="limpiarFiltros()">Limpiar todo</button>
+                </div>
+
+                <div class="ep-fp-section">
+                  <label>Colonia ({{ coloniasConConteo.length }})</label>
+                  <select class="ep-fp-select" [(ngModel)]="filtroColonia" (change)="aplicarFiltros()">
+                    <option value="todas">Todas las colonias</option>
+                    <option *ngFor="let col of coloniasConConteo" [value]="col.nombre">{{ col.nombre }} ({{ col.count }})</option>
+                  </select>
+                  <div class="ep-fp-chips" *ngIf="topColoniasChips.length > 1">
+                    <button type="button" class="ep-chip" *ngFor="let col of topColoniasChips"
+                      [class.active]="filtroColonia === col.nombre"
+                      (click)="seleccionarColoniaChip(col.nombre)">
+                      {{ col.nombre }} <span>{{ col.count }}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="ep-fp-section">
+                  <label>Programa</label>
+                  <div class="ep-fp-seg">
+                    <button type="button" [class.active]="filtroPrograma === 'todos'" (click)="filtroPrograma = 'todos'; aplicarFiltros()">Todos</button>
+                    <button type="button" [class.active]="filtroPrograma === 'PAM'" (click)="filtroPrograma = 'PAM'; aplicarFiltros()">PAM</button>
+                    <button type="button" [class.active]="filtroPrograma === 'PCD'" (click)="filtroPrograma = 'PCD'; aplicarFiltros()">PCD</button>
+                  </div>
+                </div>
+
+                <div class="ep-fp-section">
+                  <label>Opciones rápidas</label>
+                  <div class="ep-fp-checks">
+                    <label class="ep-check-line">
+                      <input type="checkbox" [(ngModel)]="soloPrioritarios" (change)="aplicarFiltros()" />
+                      <span>Prioritarios / con nota ({{ totalPrioritariosEnEnfermera }})</span>
+                    </label>
+                    <label class="ep-check-line">
+                      <input type="checkbox" [(ngModel)]="soloConTelefono" (change)="aplicarFiltros()" />
+                      <span>Solo con teléfono registrado</span>
+                    </label>
+                    <label class="ep-check-line">
+                      <input type="checkbox" [(ngModel)]="soloConReferencias" (change)="aplicarFiltros()" />
+                      <span>Solo con referencias domiciliarias</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ep-sort-group">
+              <i class="fas fa-arrow-down-short-wide ep-sort-ico"></i>
+              <select class="ep-sort-select" [(ngModel)]="ordenPacientes" (change)="aplicarFiltros()" title="Ordenar por">
+                <option value="nombre">Nombre</option>
+                <option value="colonia">Colonia</option>
+                <option value="estatus">Estatus</option>
+                <option value="programa">Programa</option>
+              </select>
+              <button type="button" class="ep-ctrl-icon" (click)="ordenAsc = !ordenAsc; aplicarFiltros()" [title]="ordenAsc ? 'A → Z' : 'Z → A'">
+                <i class="fas" [class.fa-arrow-up-a-z]="ordenAsc" [class.fa-arrow-down-z-a]="!ordenAsc"></i>
+              </button>
+            </div>
+
+            <button *ngIf="vistaModo === 'tabla'" type="button" class="ep-ctrl-icon"
+              [class.active]="densidadTabla === 'compacta'"
+              (click)="densidadTabla = densidadTabla === 'comoda' ? 'compacta' : 'comoda'"
+              [title]="densidadTabla === 'comoda' ? 'Vista compacta' : 'Vista cómoda'">
+              <i class="fas" [class.fa-compress]="densidadTabla === 'comoda'" [class.fa-expand]="densidadTabla === 'compacta'"></i>
+            </button>
+
+            <div class="ep-view-toggle">
+              <button type="button" [class.active]="vistaModo === 'tabla'" (click)="vistaModo = 'tabla'" title="Vista tabla">
+                <i class="fas fa-list-ul"></i>
+                <span>Tabla</span>
+              </button>
+              <button type="button" [class.active]="vistaModo === 'tarjetas'" (click)="vistaModo = 'tarjetas'" title="Vista tarjetas">
+                <i class="fas fa-grip"></i>
+                <span>Tarjetas</span>
+              </button>
+            </div>
+
+            <button type="button" class="ep-reset-link" *ngIf="tieneFiltrosActivos" (click)="limpiarFiltros()" title="Limpiar filtros">
+              <i class="fas fa-rotate-left"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Chips activos coloridos -->
+        <div class="ep-active-filters" *ngIf="filtroColonia !== 'todas' || filtroPrograma !== 'todos' || soloPrioritarios || soloConTelefono || soloConReferencias">
+          <span class="ep-af-chip" *ngIf="filtroColonia !== 'todas'">
+            <i class="fas fa-city"></i> Colonia: <strong>{{ filtroColonia }}</strong>
+            <button type="button" (click)="filtroColonia = 'todas'; aplicarFiltros()">&times;</button>
+          </span>
+          <span class="ep-af-chip sky" *ngIf="filtroPrograma !== 'todos'">
+            <i class="fas fa-tag"></i> Programa: <strong>{{ filtroPrograma }}</strong>
+            <button type="button" (click)="filtroPrograma = 'todos'; aplicarFiltros()">&times;</button>
+          </span>
+          <span class="ep-af-chip gold" *ngIf="soloPrioritarios">
+            <i class="fas fa-star"></i> Prioritarios
+            <button type="button" (click)="soloPrioritarios = false; aplicarFiltros()">&times;</button>
+          </span>
+          <span class="ep-af-chip ok" *ngIf="soloConTelefono">
+            <i class="fas fa-phone"></i> Con teléfono
+            <button type="button" (click)="soloConTelefono = false; aplicarFiltros()">&times;</button>
+          </span>
+          <span class="ep-af-chip purple" *ngIf="soloConReferencias">
+            <i class="fas fa-compass"></i> Con referencias
+            <button type="button" (click)="soloConReferencias = false; aplicarFiltros()">&times;</button>
+          </span>
+          <span class="ep-af-count">{{ pacientesFiltrados.length | number }} pacientes mostrados</span>
+        </div>
+
+        <!-- LOADING -->
+        <div class="ep-loading" *ngIf="loading">
+          <div class="ep-spinner"></div>
+          <div>
+            <strong>Cargando padrón nominal...</strong>
+            <span>Sincronizando expedientes domiciliarios y coordenadas</span>
+          </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- VISTA 1: TABLA VIBRANTE CON ACENTOS DE COLOR              -->
+        <!-- ========================================================= -->
+        <div class="ep-table-scroll" *ngIf="!loading && vistaModo === 'tabla' && pacientesFiltrados.length > 0">
+          <table class="ep-table" [class.compact]="densidadTabla === 'compacta'">
+            <thead>
+              <tr>
+                <th class="col-check">
+                  <input type="checkbox" [checked]="todosEnPaginaSeleccionados" (change)="toggleSeleccionarPagina($event)" title="Seleccionar página" />
+                </th>
+                <th><span class="ep-th-lbl"><i class="fas fa-user-check"></i> Beneficiario</span></th>
+                <th><span class="ep-th-lbl"><i class="fas fa-map-location-dot"></i> Domicilio y Ubicación</span></th>
+                <th><span class="ep-th-lbl"><i class="fas fa-phone-volume"></i> Contacto</span></th>
+                <th><span class="ep-th-lbl"><i class="fas fa-signal"></i> Estatus</span></th>
+                <th class="col-actions"><span class="ep-th-lbl end"><i class="fas fa-bolt"></i> Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let p of pacientesPaginados"
+                class="ep-row"
+                [ngClass]="'row-' + getClaseEstatus(p.estatus)"
+                [class.is-selected]="isPacienteSeleccionado(p)"
+                [class.is-active]="pacienteSeleccionado === p"
+                (click)="verDetallePaciente(p)">
+
+                <td class="col-check" (click)="$event.stopPropagation()">
+                  <div class="ep-chk-star">
+                    <input type="checkbox" [checked]="isPacienteSeleccionado(p)" (change)="toggleSeleccionPaciente(p)" />
+                    <button type="button" class="ep-star" [class.active]="esPrioritario(p)" (click)="togglePrioritario(p, $event)"
+                      [title]="esPrioritario(p) ? 'Quitar prioridad' : 'Marcar prioritario'">
+                      <i [class]="esPrioritario(p) ? 'fas fa-star' : 'far fa-star'"></i>
+                    </button>
+                  </div>
+                </td>
+
+                <td>
+                  <div class="ep-person">
+                    <div class="ep-avatar" [ngClass]="'av-' + getClaseEstatus(p.estatus)">
+                      {{ getIniciales(p.nombreCompleto) }}
+                    </div>
+                    <div class="ep-person-meta">
+                      <div class="ep-person-name-row">
+                        <span class="ep-person-name">{{ p.nombreCompleto }}</span>
+                        <span class="ep-note-pill" *ngIf="obtenerNotaPaciente(p)" [title]="'Nota: ' + obtenerNotaPaciente(p)">
+                          <i class="fas fa-note-sticky"></i>
+                        </span>
+                      </div>
+                      <div class="ep-person-sub">
+                        <span class="ep-prog-pill" [class.pam]="(p.programa || 'PAM') === 'PAM'" [class.pcd]="p.programa === 'PCD'">
+                          <i class="fas" [class.fa-person-cane]="(p.programa || 'PAM') === 'PAM'" [class.fa-wheelchair]="p.programa === 'PCD'"></i>
+                          {{ p.programa || 'PAM' }}
+                        </span>
+                        <span class="ep-discap-tag" *ngFor="let d of getDiscapacidades(p)">{{ d }}</span>
+                        <span class="ep-id-chip" *ngIf="p.id">#{{ p.id }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  <div class="ep-addr">
+                    <span class="ep-addr-street">{{ getDireccionLimpia(p) }}</span>
+                    <div class="ep-addr-meta">
+                      <span class="ep-addr-col" *ngIf="p.colonia"><i class="fas fa-location-dot"></i> {{ p.colonia }}</span>
+                      <span class="ep-gps-pill" [class.ok]="!esDireccionNoEncontrada(p)" [class.warn]="esDireccionNoEncontrada(p)">
+                        <i class="fas" [class.fa-satellite-dish]="!esDireccionNoEncontrada(p)" [class.fa-location-slash]="esDireccionNoEncontrada(p)"></i>
+                        {{ esDireccionNoEncontrada(p) ? 'Sin GPS' : 'GPS' }}
+                      </span>
+                    </div>
+                  </div>
+                </td>
+
+                <td (click)="$event.stopPropagation()">
+                  <div class="ep-contact-cell" *ngIf="tieneTelefonoValido(p); else noTelRow">
+                    <a [href]="'tel:' + obtenerPrimerTelefono(p.telefono)" class="ep-tel-chip" title="Llamar">
+                      <i class="fas fa-phone"></i>
+                      <span>{{ p.telefono }}</span>
+                    </a>
+                    <button type="button" class="ep-micro-btn wa" (click)="abrirWhatsAppPaciente(p, $event)" title="WhatsApp">
+                      <i class="fab fa-whatsapp"></i>
+                    </button>
+                    <button type="button" class="ep-micro-btn copy" (click)="copiarDato(p.telefono, 'Teléfono', $event)" title="Copiar">
+                      <i class="far fa-copy"></i>
+                    </button>
+                  </div>
+                  <ng-template #noTelRow>
+                    <span class="ep-muted"><i class="fas fa-phone-slash"></i> Sin teléfono</span>
+                  </ng-template>
+                </td>
+
+                <td>
+                  <span class="ep-status-pill" [ngClass]="'st-' + getClaseEstatus(p.estatus)">
+                    <i class="fas" [ngClass]="getIconoEstatus(p.estatus)"></i>
+                    {{ p.estatus }}
+                  </span>
+                </td>
+
+                <td class="col-actions" (click)="$event.stopPropagation()">
+                  <div class="ep-row-actions">
+                    <button type="button" class="ep-micro-btn sky" (click)="abrirGoogleMapsPaciente(p, $event)" title="Google Maps">
+                      <i class="fas fa-diamond-turn-right"></i>
+                    </button>
+                    <button type="button" class="ep-btn-expediente" (click)="verDetallePaciente(p)">
+                      <span>Expediente</span>
+                      <i class="fas fa-chevron-right"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- VISTA 2: TARJETAS VIBRANTES CON CINTA DE COLOR            -->
+        <!-- ========================================================= -->
+        <div class="ep-cards-grid" *ngIf="!loading && vistaModo === 'tarjetas' && pacientesFiltrados.length > 0">
+          <article class="ep-card"
+            *ngFor="let p of pacientesPaginados"
+            [ngClass]="'card-' + getClaseEstatus(p.estatus)"
+            [class.is-selected]="isPacienteSeleccionado(p)"
+            [class.is-active]="pacienteSeleccionado === p"
+            (click)="verDetallePaciente(p)">
+
+            <div class="ep-card-ribbon" [ngClass]="'rb-' + getClaseEstatus(p.estatus)"></div>
+
+            <div class="ep-card-head">
+              <div class="ep-person">
+                <div class="ep-avatar" [ngClass]="'av-' + getClaseEstatus(p.estatus)">{{ getIniciales(p.nombreCompleto) }}</div>
+                <div class="ep-person-meta">
+                  <span class="ep-person-name">{{ p.nombreCompleto }}</span>
+                  <div class="ep-person-sub">
+                    <span class="ep-prog-pill" [class.pam]="(p.programa || 'PAM') === 'PAM'" [class.pcd]="p.programa === 'PCD'">{{ p.programa || 'PAM' }}</span>
+                    <span class="ep-id-chip" *ngIf="p.id">#{{ p.id }}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="ep-card-tools" (click)="$event.stopPropagation()">
+                <button type="button" class="ep-star" [class.active]="esPrioritario(p)" (click)="togglePrioritario(p, $event)">
+                  <i [class]="esPrioritario(p) ? 'fas fa-star' : 'far fa-star'"></i>
+                </button>
+                <input type="checkbox" [checked]="isPacienteSeleccionado(p)" (change)="toggleSeleccionPaciente(p)" />
+              </div>
+            </div>
+
+            <div class="ep-card-status-row">
+              <span class="ep-status-pill" [ngClass]="'st-' + getClaseEstatus(p.estatus)">
+                <i class="fas" [ngClass]="getIconoEstatus(p.estatus)"></i> {{ p.estatus }}
+              </span>
+              <span class="ep-gps-pill" [class.ok]="!esDireccionNoEncontrada(p)" [class.warn]="esDireccionNoEncontrada(p)">
+                <i class="fas" [class.fa-satellite-dish]="!esDireccionNoEncontrada(p)" [class.fa-location-slash]="esDireccionNoEncontrada(p)"></i>
+                {{ esDireccionNoEncontrada(p) ? 'Sin GPS' : 'En Mapa' }}
+              </span>
+            </div>
+
+            <div class="ep-card-addr">
+              <span class="ep-addr-street">{{ getDireccionLimpia(p) }}</span>
+              <span class="ep-addr-col" *ngIf="p.colonia"><i class="fas fa-location-dot"></i> {{ p.colonia }}</span>
+              <span class="ep-card-refs" *ngIf="getReferenciasLimpia(p)">{{ getReferenciasLimpia(p) }}</span>
+            </div>
+
+            <div class="ep-card-note" *ngIf="obtenerNotaPaciente(p)">
+              <i class="fas fa-note-sticky"></i>
+              <span>{{ obtenerNotaPaciente(p) }}</span>
+            </div>
+
+            <div class="ep-card-foot" (click)="$event.stopPropagation()">
+              <div class="ep-card-phone">
+                <ng-container *ngIf="tieneTelefonoValido(p); else cardNoTel">
+                  <a [href]="'tel:' + obtenerPrimerTelefono(p.telefono)" class="ep-tel-chip sm">
+                    <i class="fas fa-phone"></i> {{ p.telefono }}
+                  </a>
+                  <button type="button" class="ep-micro-btn wa" (click)="abrirWhatsAppPaciente(p, $event)" title="WhatsApp">
+                    <i class="fab fa-whatsapp"></i>
+                  </button>
+                </ng-container>
+                <ng-template #cardNoTel>
+                  <span class="ep-muted">Sin teléfono</span>
+                </ng-template>
+              </div>
+              <button type="button" class="ep-btn-expediente" (click)="verDetallePaciente(p)">
+                <span>Expediente</span>
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <!-- EMPTY STATE -->
+        <div class="ep-empty" *ngIf="!loading && pacientesFiltrados.length === 0">
+          <div class="ep-empty-ico"><i class="fas fa-users-slash"></i></div>
+          <h3>No hay coincidencias</h3>
+          <p>Ajusta el texto de búsqueda o limpia los filtros activos para ver todo el padrón.</p>
+          <button type="button" class="ep-btn-wine" (click)="limpiarFiltros()">
+            <i class="fas fa-rotate-left"></i> Mostrar los {{ todosLosPacientes.length }} pacientes
           </button>
         </div>
 
-      </div>
-    </section>
+        <!-- PAGINACIÓN COLORIDA -->
+        <footer class="ep-footer" *ngIf="!loading && pacientesFiltrados.length > 0">
+          <span class="ep-foot-range">
+            <i class="fas fa-hospital-user"></i>
+            Mostrando <strong>{{ (paginaActual - 1) * pageSize + 1 }}–{{ Math.min(paginaActual * pageSize, pacientesFiltrados.length) }}</strong>
+            de <strong>{{ pacientesFiltrados.length | number }}</strong> pacientes
+          </span>
 
-    <!-- ⭐ BARRA DE PAGINACIÓN DE PACIENTES (INFERIOR) -->
-    <div class="pagination-modern-bar" *ngIf="!loading && pacientesFiltrados.length > 0">
-      <div class="pagination-info-badge">
-        <i class="fas fa-hospital-user"></i>
-        <span>Mostrando <strong>{{ (paginaActual - 1) * pageSize + 1 }} - {{ Math.min(paginaActual * pageSize, pacientesFiltrados.length) }}</strong> de <strong>{{ pacientesFiltrados.length }}</strong> pacientes</span>
-      </div>
+          <div class="ep-pages" *ngIf="totalPaginas > 1">
+            <button type="button" class="ep-pg-btn" (click)="cambiarPagina(1)" [disabled]="paginaActual === 1">
+              <i class="fas fa-angles-left"></i>
+            </button>
+            <button type="button" class="ep-pg-btn" (click)="cambiarPagina(paginaActual - 1)" [disabled]="paginaActual === 1">
+              <i class="fas fa-chevron-left"></i>
+            </button>
+            <button *ngFor="let p of paginasVisibles" type="button" class="ep-pg-btn" [class.active]="p === paginaActual" (click)="cambiarPagina(p)">
+              {{ p }}
+            </button>
+            <button type="button" class="ep-pg-btn" (click)="cambiarPagina(paginaActual + 1)" [disabled]="paginaActual === totalPaginas">
+              <i class="fas fa-chevron-right"></i>
+            </button>
+            <button type="button" class="ep-pg-btn" (click)="cambiarPagina(totalPaginas)" [disabled]="paginaActual === totalPaginas">
+              <i class="fas fa-angles-right"></i>
+            </button>
+          </div>
 
-      <div class="pagination-nav-center" *ngIf="totalPaginas > 1">
-        <button class="btn-nav-arrow" (click)="cambiarPagina(paginaActual - 1)" [disabled]="paginaActual === 1" title="Página anterior">
-          <i class="fas fa-chevron-left"></i>
+          <div class="ep-page-size">
+            <select [ngModel]="pageSize" (ngModelChange)="cambiarPageSize($event)">
+              <option *ngFor="let s of pageSizes" [value]="s">{{ s }} / pág.</option>
+            </select>
+          </div>
+        </footer>
+
+      </section>
+
+      <!-- BARRA FLOTANTE DE SELECCIÓN EN LOTE -->
+      <div class="ep-batch-float" *ngIf="pacientesSeleccionadosIds.size > 0">
+        <span class="ep-bf-badge">{{ pacientesSeleccionadosIds.size }}</span>
+        <span class="ep-bf-count">seleccionado(s)</span>
+        <div class="ep-bf-sep"></div>
+        <button type="button" class="ep-bf-btn wa" (click)="enviarSeleccionadosPorWhatsApp()">
+          <i class="fab fa-whatsapp"></i> Enviar a Enfermera
         </button>
-        <div class="pagination-pills-list">
-          <button *ngFor="let p of paginasVisibles" class="page-num-pill" [class.active]="p === paginaActual" (click)="cambiarPagina(p)">
-            {{ p }}
-          </button>
-        </div>
-        <button class="btn-nav-arrow" (click)="cambiarPagina(paginaActual + 1)" [disabled]="paginaActual === totalPaginas" title="Página siguiente">
-          <i class="fas fa-chevron-right"></i>
+        <button type="button" class="ep-bf-btn sky" (click)="exportarPacientesExcel(true)">
+          <i class="fas fa-file-excel"></i> Excel
+        </button>
+        <button type="button" class="ep-bf-btn prio" (click)="marcarSeleccionadosPrioritarios()">
+          <i class="fas fa-star"></i> Priorizar
+        </button>
+        <button type="button" class="ep-bf-close" (click)="limpiarSeleccion()" title="Cancelar">
+          <i class="fas fa-times"></i>
         </button>
       </div>
 
-      <div class="pagination-rows-selector">
-        <span class="rows-label">Por página:</span>
-        <div class="select-rows-wrap">
-          <select [ngModel]="pageSize" (ngModelChange)="cambiarPageSize($event)" class="select-rows-dropdown">
-            <option *ngFor="let s of pageSizes" [value]="s">{{ s }}</option>
-          </select>
-        </div>
-      </div>
-    </div>
-
-    <!-- EMPTY STATE -->
-    <div class="empty-state" *ngIf="!loading && pacientesFiltrados.length === 0">
-      <i class="fas fa-users-slash"></i>
-      <h3>No se encontraron pacientes</h3>
-      <p>Intenta con otros filtros de programa o cambia la enfermera seleccionada.</p>
-    </div>
+    </ng-container>
 
   </main>
 
-  <!-- MODAL DE FICHA DE PACIENTE -->
-  <div class="modal-backdrop" *ngIf="mostrarModalPaciente" (click)="cerrarModal()">
-    <div class="modal-patient-card" (click)="$event.stopPropagation()">
-      <div class="modal-head">
-        <div class="modal-head-title">
-          <i class="fas fa-file-medical"></i>
-          <div>
-            <h2>Ficha Clínica de Supervisión</h2>
-            <span>Cuidalia • Atención Médica Domiciliaria</span>
+  <!-- ========================================================= -->
+  <!-- 3. DRAWER LATERAL CON CABECERA ROYAL BURGUNDY & GOLD      -->
+  <!-- ========================================================= -->
+  <div class="ep-drawer-backdrop" *ngIf="mostrarDrawerPaciente" (click)="cerrarDrawer()">
+    <aside class="ep-drawer" (click)="$event.stopPropagation()" *ngIf="pacienteSeleccionado as ps">
+
+      <div class="ep-drawer-hero">
+        <div class="ep-drawer-top">
+          <div class="ep-dt-nav">
+            <button type="button" class="ep-dt-btn" (click)="navegarPacienteDrawer(-1)" title="Anterior (←)">
+              <i class="fas fa-chevron-left"></i>
+            </button>
+            <span class="ep-dt-pos" *ngIf="indicePacienteEnLista >= 0">
+              Paciente <strong>{{ indicePacienteEnLista + 1 }}</strong> / {{ totalListaDrawer }}
+            </span>
+            <button type="button" class="ep-dt-btn" (click)="navegarPacienteDrawer(1)" title="Siguiente (→)">
+              <i class="fas fa-chevron-right"></i>
+            </button>
+          </div>
+
+          <div class="ep-dt-right">
+            <button type="button" class="ep-dt-star" [class.active]="esPrioritario(ps)" (click)="togglePrioritario(ps)">
+              <i [class]="esPrioritario(ps) ? 'fas fa-star' : 'far fa-star'"></i>
+              <span>{{ esPrioritario(ps) ? 'Prioritario' : 'Priorizar' }}</span>
+            </button>
+            <button type="button" class="ep-dt-btn" (click)="cerrarDrawer()" title="Cerrar (Esc)">
+              <i class="fas fa-times"></i>
+            </button>
           </div>
         </div>
-        <button class="btn-close" (click)="cerrarModal()"><i class="fas fa-times"></i></button>
+
+        <div class="ep-d-profile">
+          <div class="ep-d-avatar" [ngClass]="'av-' + getClaseEstatus(ps.estatus)">{{ getIniciales(ps.nombreCompleto) }}</div>
+          <div class="ep-d-identity">
+            <div class="ep-d-badges">
+              <span class="ep-prog-pill" [class.pam]="(ps.programa || 'PAM') === 'PAM'" [class.pcd]="ps.programa === 'PCD'">{{ ps.programa || 'PAM' }}</span>
+              <span class="ep-status-pill" [ngClass]="'st-' + getClaseEstatus(ps.estatus)">
+                <i class="fas" [ngClass]="getIconoEstatus(ps.estatus)"></i> {{ ps.estatus }}
+              </span>
+              <span class="ep-d-id" *ngIf="ps.id">#{{ ps.id }}</span>
+            </div>
+            <h2>{{ ps.nombreCompleto }}</h2>
+            <span class="ep-d-curp" *ngIf="ps.curp && ps.curp !== 'No especificada'">CURP: {{ ps.curp }}</span>
+          </div>
+        </div>
       </div>
 
-      <div class="modal-body" *ngIf="pacienteSeleccionado">
-        <div class="patient-profile-header">
-          <div class="pp-avatar">
-            <i class="fas fa-user"></i>
+      <div class="ep-drawer-body">
+        <!-- Mini-Mapa GPS -->
+        <div class="ep-d-map" *ngIf="mapaEmbedUrl">
+          <iframe [src]="mapaEmbedUrl" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <button type="button" class="ep-d-coords-pill" (click)="copiarDato(ps.lat + ', ' + ps.lng, 'Coordenadas GPS')">
+            <i class="fas fa-location-dot"></i>
+            <span>{{ ps.lat }}, {{ ps.lng }}</span>
+            <i class="far fa-copy"></i>
+          </button>
+        </div>
+
+        <div class="ep-d-nogps" *ngIf="!mapaEmbedUrl">
+          <i class="fas fa-location-slash"></i>
+          <div>
+            <strong>Sin georreferenciación GPS</strong>
+            <span>Pendiente de corrección de dirección en el mapa operativo.</span>
           </div>
-          <div class="pp-info">
-            <h3>{{ pacienteSeleccionado.nombreCompleto }}</h3>
-            <span class="pp-curp">CURP: {{ pacienteSeleccionado.curp }}</span>
-            <div class="pp-tags">
-              <span class="pp-prog" [class.pam]="pacienteSeleccionado.programa === 'PAM'">
-                Programa: {{ pacienteSeleccionado.programa }}
-              </span>
-              <span class="pp-status">{{ pacienteSeleccionado.estatus }}</span>
+        </div>
+
+        <!-- Tarjeta de Domicilio y Teléfono -->
+        <div class="ep-d-card">
+          <div class="ep-d-row">
+            <div class="ep-d-ico wine"><i class="fas fa-house-medical"></i></div>
+            <div class="ep-d-item-content">
+              <span class="ep-d-lbl">Domicilio</span>
+              <strong>{{ getDireccionLimpia(ps) }}</strong>
+              <span class="ep-d-sub" *ngIf="ps.colonia"><i class="fas fa-location-dot"></i> {{ ps.colonia }}</span>
+              <span class="ep-d-refs" *ngIf="getReferenciasLimpia(ps)">Refs.: {{ getReferenciasLimpia(ps) }}</span>
+            </div>
+            <button type="button" class="ep-micro-btn copy" (click)="copiarDato(getDireccionLimpia(ps) + ', ' + (ps.colonia || ''), 'Dirección')" title="Copiar">
+              <i class="far fa-copy"></i>
+            </button>
+          </div>
+
+          <div class="ep-d-row">
+            <div class="ep-d-ico emerald"><i class="fas fa-phone-volume"></i></div>
+            <div class="ep-d-item-content">
+              <span class="ep-d-lbl">Teléfono</span>
+              <strong *ngIf="tieneTelefonoValido(ps)">{{ ps.telefono }}</strong>
+              <span class="ep-muted" *ngIf="!tieneTelefonoValido(ps)">No registrado</span>
+            </div>
+            <div class="ep-d-item-btns" *ngIf="tieneTelefonoValido(ps)">
+              <a [href]="'tel:' + obtenerPrimerTelefono(ps.telefono)" class="ep-micro-btn tel" title="Llamar"><i class="fas fa-phone"></i></a>
+              <button type="button" class="ep-micro-btn wa" (click)="abrirWhatsAppPaciente(ps)" title="WhatsApp"><i class="fab fa-whatsapp"></i></button>
+              <button type="button" class="ep-micro-btn copy" (click)="copiarDato(ps.telefono, 'Teléfono')" title="Copiar"><i class="far fa-copy"></i></button>
+            </div>
+          </div>
+
+          <div class="ep-d-row" *ngIf="getDiscapacidades(ps).length > 0">
+            <div class="ep-d-ico purple"><i class="fas fa-wheelchair"></i></div>
+            <div class="ep-d-item-content">
+              <span class="ep-d-lbl">Condiciones PCD</span>
+              <div class="ep-d-discap">
+                <span class="ep-discap-tag" *ngFor="let d of getDiscapacidades(ps)">{{ d }}</span>
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="detail-rows-container">
-          <div class="d-row">
-            <span class="d-label">Enfermera Responsable</span>
-            <span class="d-val font-bold text-wine">
-              👩‍⚕️ {{ pacienteSeleccionado.enfermeraNombre }}
-            </span>
+        <!-- Enfermera Responsable -->
+        <div class="ep-d-nurse-card">
+          <div class="ep-dn-left">
+            <div class="ep-dn-av">{{ getIniciales(ps.enfermeraNombre || enfermeraActual?.nombre_completo || 'EN') }}</div>
+            <div>
+              <span class="ep-d-lbl">Enfermera Responsable</span>
+              <strong>{{ ps.enfermeraNombre || enfermeraActual?.nombre_completo }}</strong>
+              <span class="ep-d-sub">{{ ps.enfermeraZona || enfermeraActual?.zona }} · {{ ps.fechaVisita || 'Seguimiento activo' }}</span>
+            </div>
           </div>
-          <div class="d-row">
-            <span class="d-label">Zona Territorial</span>
-            <span class="d-val">{{ pacienteSeleccionado.enfermeraZona }}</span>
-          </div>
-          <div class="d-row">
-            <span class="d-label">Dirección Completa</span>
-            <span class="d-val">{{ pacienteSeleccionado.direccion }}</span>
-          </div>
-          <div class="d-row">
-            <span class="d-label">Colonia</span>
-            <span class="d-val">{{ pacienteSeleccionado.colonia }}</span>
-          </div>
-          <div class="d-row">
-            <span class="d-label">Teléfono de Contacto</span>
-            <span class="d-val">
-              <a [href]="'tel:' + pacienteSeleccionado.telefono" class="phone-link">
-                {{ pacienteSeleccionado.telefono }}
-              </a>
-            </span>
-          </div>
-          <div class="d-row" *ngIf="pacienteSeleccionado.lat && pacienteSeleccionado.lng">
-            <span class="d-label">Coordenadas GPS</span>
-            <span class="d-val">{{ pacienteSeleccionado.lat }}, {{ pacienteSeleccionado.lng }}</span>
-          </div>
-          <div class="d-row alert-unlocated-row" *ngIf="esDireccionNoEncontrada(pacienteSeleccionado)">
-            <span class="d-label text-amber">Geolocalización</span>
-            <span class="d-val text-amber font-bold">
-              <i class="fas fa-triangle-exclamation"></i> Dirección no encontrada (Excluido de cartografía)
-            </span>
+          <button type="button" class="ep-wa-chip" (click)="enviarWhatsAppEnfermeraSobrePaciente(ps)">
+            <i class="fab fa-whatsapp"></i> Consultar
+          </button>
+        </div>
+
+        <!-- Nota de Supervisión -->
+        <div class="ep-d-note">
+          <label><i class="fas fa-clipboard-check"></i> Nota de supervisión</label>
+          <textarea [(ngModel)]="notaBorrador" rows="3"
+            placeholder="Registra una observación o indicación para la enfermera..."></textarea>
+          <div class="ep-d-note-foot">
+            <span>Guardado automático en este equipo</span>
+            <button type="button" class="ep-btn-wine sm" (click)="guardarNotaDrawer()">
+              <i class="fas fa-floppy-disk"></i> Guardar nota
+            </button>
           </div>
         </div>
       </div>
 
-      <div class="modal-foot">
-        <button class="btn-close-foot" (click)="cerrarModal()">Cerrar</button>
-      </div>
-    </div>
+    </aside>
   </div>
 
 </div>
-

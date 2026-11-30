@@ -90,8 +90,7 @@ export class DashboardSaludComponent implements OnInit, OnDestroy {
                     porcentajeCobertura: data.metaTotal ? ((data.coberturaTotal / data.metaTotal) * 100) : 0
                 };
             }
-        } catch (error) {
-            console.warn('⚠️ Usando datos de respaldo para resumen general');
+        } catch {
             this.resumenGeneral = this.dashboardService.getResumenGeneralFallback();
         }
     }
@@ -100,8 +99,7 @@ export class DashboardSaludComponent implements OnInit, OnDestroy {
         try {
             const data = await this.dashboardService.getVisitasDiarias().toPromise();
             this.visitasDiarias = data || this.dashboardService.getVisitasDiariasFallback();
-        } catch (error) {
-            console.warn('⚠️ Usando datos de respaldo para visitas diarias');
+        } catch {
             this.visitasDiarias = this.dashboardService.getVisitasDiariasFallback();
         }
     }
@@ -113,8 +111,7 @@ export class DashboardSaludComponent implements OnInit, OnDestroy {
             if (this.rendimientoZonas.length > 0) {
                 this.zonasDisponibles = this.rendimientoZonas.map(z => z.zona);
             }
-        } catch (error) {
-            console.warn('⚠️ Usando datos de respaldo para rendimiento por zona');
+        } catch {
             this.rendimientoZonas = this.dashboardService.getRendimientoZonasFallback();
         }
     }
@@ -123,8 +120,7 @@ export class DashboardSaludComponent implements OnInit, OnDestroy {
         try {
             const data = await this.dashboardService.getHistoricoQuincenal().toPromise();
             this.historicoQuincenal = data || this.dashboardService.getHistoricoQuincenalFallback();
-        } catch (error) {
-            console.warn('⚠️ Usando datos de respaldo para histórico quincenal');
+        } catch {
             this.historicoQuincenal = this.dashboardService.getHistoricoQuincenalFallback();
         }
     }
@@ -133,8 +129,7 @@ export class DashboardSaludComponent implements OnInit, OnDestroy {
         try {
             const data = await this.dashboardService.getHorariosZonas().toPromise();
             this.horariosZonas = data || this.dashboardService.getHorariosZonasFallback();
-        } catch (error) {
-            console.warn('⚠️ Usando datos de respaldo para horarios por zona');
+        } catch {
             this.horariosZonas = this.dashboardService.getHorariosZonasFallback();
         }
     }
@@ -146,8 +141,7 @@ export class DashboardSaludComponent implements OnInit, OnDestroy {
                 this.zonasMayorAceptacion = data.mayorAceptacion || [];
                 this.zonasMayorRechazo = data.mayorRechazo || [];
             }
-        } catch (error) {
-            console.warn('⚠️ Usando datos de respaldo para aceptación/rechazo');
+        } catch {
             const fallback = this.dashboardService.getZonasAceptacionRechazoFallback();
             this.zonasMayorAceptacion = fallback.mayorAceptacion;
             this.zonasMayorRechazo = fallback.mayorRechazo;

@@ -1,0 +1,267 @@
+<!-- src/app/pages/distrital/pacientes/distrital-pacientes.component.html -->
+
+<div class="distrital-page">
+  <header class="page-header">
+    <div class="header-main-row">
+      <div class="header-title-box">
+        <app-page-header-nav></app-page-header-nav>
+        <div class="header-icon-wrapper">
+          <i class="fas fa-hospital-user"></i>
+        </div>
+        <div>
+          <div class="distrital-rank-tag">
+            <i class="fas fa-shield-halved"></i> PADRÓN NOMINAL DISTRITAL
+          </div>
+          <h1>Padrón Maestro de Pacientes</h1>
+          <p class="header-subtitle">
+            Auditoría territorial nominal, georreferenciación y seguimiento clínico • Distrito 03 León
+          </p>
+        </div>
+      </div>
+
+      <div class="header-badges-and-actions">
+        <div class="header-quick-badges">
+          <span class="header-pill pill-nurse" *ngIf="enfermeraActual">
+            <i class="fas fa-user-nurse"></i>
+            <span>{{ enfermeraActual.nombre_completo }} ({{ enfermeraActual.zona }})</span>
+          </span>
+          <span class="header-pill pill-total">
+            <i class="fas fa-users"></i>
+            <span>{{ pacientesFiltrados.length }} Pacientes</span>
+          </span>
+        </div>
+
+        <div class="header-action-buttons">
+          <button class="btn-header-export" (click)="exportarPacientes()" title="Descargar padrón en CSV">
+            <i class="fas fa-file-excel"></i>
+            <span>Exportar CSV</span>
+          </button>
+          <button class="btn-header-refresh" (click)="cargarPacientesEnfermera()" [disabled]="loadingPacientes">
+            <i class="fas fa-rotate" [class.fa-spin]="loadingPacientes"></i>
+            <span>{{ loadingPacientes ? 'Cargando...' : 'Actualizar' }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS NAV -->
+    <nav class="distrital-tabs-nav">
+      <button class="distrital-tab-btn" (click)="navegarA('/distrital/dashboard')">
+        <i class="fas fa-chart-line"></i>
+        <span>Tablero Ejecutivo</span>
+      </button>
+      <button class="distrital-tab-btn" (click)="navegarA('/distrital/enfermeras')">
+        <i class="fas fa-user-nurse"></i>
+        <span>Supervisión ZS & Enfermeras</span>
+      </button>
+      <button class="distrital-tab-btn active" (click)="navegarA('/distrital/pacientes')">
+        <i class="fas fa-hospital-user"></i>
+        <span>Padrón Distrital Maestro</span>
+      </button>
+      <button class="distrital-tab-btn" (click)="navegarA('/distrital/rendimiento')">
+        <i class="fas fa-chart-pie"></i>
+        <span>Analítica & Metas</span>
+      </button>
+      <button class="distrital-tab-btn" (click)="navegarA('/distrital/incidencias')">
+        <i class="fas fa-triangle-exclamation"></i>
+        <span>Centro de Incidencias</span>
+      </button>
+      <button class="distrital-tab-btn" (click)="navegarA('/distrital/evidencias')">
+        <i class="fas fa-folder-open"></i>
+        <span>Evidencias Digitales</span>
+      </button>
+      <button class="distrital-tab-btn btn-map-tab" (click)="navegarA('/dashboard')">
+        <i class="fas fa-map-location-dot"></i>
+        <span>Mapa Operativo</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="content-wrapper">
+
+    <!-- SELECTOR DE ENFERMERA + FILTROS -->
+    <div class="filter-card">
+      <div class="filter-primary-row">
+        <div class="select-nurse-group">
+          <label><i class="fas fa-user-nurse"></i> Seleccionar Enfermera Supervisada:</label>
+          <select [(ngModel)]="enfermeraSeleccionadaId" (change)="cargarPacientesEnfermera()" class="select-nurse">
+            <option *ngFor="let e of enfermeras; let idx = index" [value]="e.id">
+              {{ idx + 1 }}. {{ e.nombre_completo }} — Zona: {{ e.zona }} (ZS {{ e.zs }}) • [{{ e.totalPacientes }} pac.]
+            </option>
+          </select>
+        </div>
+
+        <div class="search-input-box">
+          <i class="fas fa-search"></i>
+          <input 
+            type="text" 
+            [(ngModel)]="busqueda" 
+            placeholder="Buscar paciente por nombre, calle, colonia o teléfono..." 
+            class="input-search"
+          />
+          <button *ngIf="busqueda" class="btn-clear-search" (click)="busqueda = ''">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- FILTROS SECUNDARIOS -->
+      <div class="filter-secondary-row">
+        <div class="filter-chip-group">
+          <span class="chip-lbl">Programa:</span>
+          <button class="btn-chip" [class.active]="filtroPrograma === 'TODOS'" (click)="filtroPrograma = 'TODOS'">Todos</button>
+          <button class="btn-chip chip-pam" [class.active]="filtroPrograma === 'PAM'" (click)="filtroPrograma = 'PAM'">PAM (Adulto Mayor)</button>
+          <button class="btn-chip chip-pcd" [class.active]="filtroPrograma === 'PCD'" (click)="filtroPrograma = 'PCD'">PCD (Discapacidad)</button>
+        </div>
+
+        <div class="filter-chip-group">
+          <span class="chip-lbl">Estatus de Visita:</span>
+          <select [(ngModel)]="filtroEstatus" class="select-status">
+            <option value="TODOS">Todos los Estatus</option>
+            <option value="VISITADO">Visitado</option>
+            <option value="PENDIENTE">Pendiente</option>
+            <option value="RECHAZO">Rechazo</option>
+            <option value="CAMBIO DE DOMICILIO">Cambio Domicilio</option>
+            <option value="DEFUNCIÓN">Defunción</option>
+          </select>
+        </div>
+
+        <div class="filter-chip-group">
+          <span class="chip-lbl">Georreferenciación:</span>
+          <select [(ngModel)]="filtroCoords" class="select-status">
+            <option value="TODOS">Todas</option>
+            <option value="CON">📍 Con Coordenadas GPS</option>
+            <option value="SIN">⚠️ Sin Coordenadas</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- TARJETA INFORMATIVA DE LA ENFERMERA SELECCIONADA -->
+    <div class="nurse-summary-banner" *ngIf="enfermeraActual">
+      <div class="banner-avatar">
+        <i class="fas fa-user-nurse"></i>
+      </div>
+      <div class="banner-info">
+        <h3>{{ enfermeraActual.nombre_completo }}</h3>
+        <p>
+          Zona: <strong>{{ enfermeraActual.zona }}</strong> • ZS: <strong>{{ enfermeraActual.zs }}</strong> • 
+          Cédula: <strong>{{ enfermeraActual.no_cedula || 'En trámite' }}</strong> • 
+          Tel: <strong>{{ enfermeraActual.telefono || 'Sin teléfono' }}</strong>
+        </p>
+      </div>
+      <div class="banner-stats">
+        <div class="b-stat">
+          <span class="num">{{ enfermeraActual.totalPacientes }}</span>
+          <span class="lbl">Total Padrón</span>
+        </div>
+        <div class="b-stat text-emerald">
+          <span class="num">{{ enfermeraActual.visitados }}</span>
+          <span class="lbl">Visitados</span>
+        </div>
+        <div class="b-stat text-gold">
+          <span class="num">{{ enfermeraActual.pendientes }}</span>
+          <span class="lbl">Pendientes</span>
+        </div>
+        <div class="b-stat">
+          <span class="num">{{ enfermeraActual.progresoPct }}%</span>
+          <span class="lbl">Avance</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLA DE PACIENTES -->
+    <div class="patients-table-wrapper">
+      <table class="distrital-patients-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nombre del Paciente</th>
+            <th>Programa</th>
+            <th>Domicilio & Colonia</th>
+            <th>Contacto</th>
+            <th class="text-center">Estatus</th>
+            <th class="text-center">Geolocalización</th>
+            <th class="text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of pacientesPaginados; let i = index">
+            <td>{{ (paginaActual - 1) * tamanoPagina + i + 1 }}</td>
+            <td>
+              <div class="p-name-col">
+                <strong>{{ p.nombreCompleto }}</strong>
+                <span class="p-curp" *ngIf="p.curp">{{ p.curp }}</span>
+              </div>
+            </td>
+            <td>
+              <span class="badge-prog" [ngClass]="'prog-' + (p.programa || 'PAM').toLowerCase()">
+                {{ p.programa || 'PAM' }}
+              </span>
+            </td>
+            <td>
+              <div class="p-address-col">
+                <span class="addr-text"><i class="fas fa-location-dot"></i> {{ p.direccion }}</span>
+                <span class="colonia-text">{{ p.colonia }}</span>
+              </div>
+            </td>
+            <td>
+              <span class="p-phone" *ngIf="p.telefono && p.telefono !== 'Sin teléfono'">
+                <a (click)="llamar(p.telefono)"><i class="fas fa-phone"></i> {{ p.telefono }}</a>
+              </span>
+              <span class="p-no-phone" *ngIf="!p.telefono || p.telefono === 'Sin teléfono'">Sin teléfono</span>
+            </td>
+            <td class="text-center">
+              <span class="badge-status" [ngClass]="'status-' + (p.estatus || 'PENDIENTE').toLowerCase()">
+                {{ p.estatus || 'PENDIENTE' }}
+              </span>
+            </td>
+            <td class="text-center">
+              <span class="badge-coords" *ngIf="p.tieneCoords" (click)="abrirEnMaps(p.lat, p.lng)" title="Ver en Google Maps">
+                <i class="fas fa-location-crosshairs text-emerald"></i> {{ p.lat | number:'1.4-4' }}, {{ p.lng | number:'1.4-4' }}
+              </span>
+              <span class="badge-no-coords" *ngIf="!p.tieneCoords">
+                <i class="fas fa-triangle-exclamation"></i> Sin GPS
+              </span>
+            </td>
+            <td class="text-right">
+              <button class="btn-tbl-gps" *ngIf="p.tieneCoords" (click)="abrirEnMaps(p.lat, p.lng)" title="Ver en Google Maps">
+                <i class="fas fa-map-location-dot"></i>
+              </button>
+            </td>
+          </tr>
+
+          <tr *ngIf="pacientesFiltrados.length === 0 && !loadingPacientes">
+            <td colspan="8" class="empty-cell">
+              <i class="fas fa-user-xmark empty-icon"></i>
+              <p>No se encontraron pacientes que coincidan con los filtros seleccionados.</p>
+            </td>
+          </tr>
+
+          <tr *ngIf="loadingPacientes">
+            <td colspan="8" class="loading-cell">
+              <i class="fas fa-rotate fa-spin"></i>
+              <span>Cargando padrón nominal...</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- PAGINACIÓN -->
+      <div class="pagination-footer" *ngIf="pacientesFiltrados.length > 0">
+        <span class="pag-info">
+          Página <strong>{{ paginaActual }}</strong> de <strong>{{ totalPaginas }}</strong> • Total: {{ pacientesFiltrados.length }} pacientes
+        </span>
+        <div class="pag-buttons">
+          <button class="btn-pag" [disabled]="paginaActual === 1" (click)="cambiarPagina(-1)">
+            <i class="fas fa-chevron-left"></i> Anterior
+          </button>
+          <button class="btn-pag" [disabled]="paginaActual === totalPaginas" (click)="cambiarPagina(1)">
+            Siguiente <i class="fas fa-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>

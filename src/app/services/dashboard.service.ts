@@ -1,3 +1,24 @@
+import { PACIENTES_CLAUDIA_JIMENEZ_DEFAULT } from '../data/pacientes-claudia-jimenez';
+import { PACIENTES_KARINA_PEDROZA_DEFAULT } from '../data/pacientes-karina-pedroza';
+import { PACIENTES_MARIANA_ROSAS_DEFAULT } from '../data/pacientes-mariana-rosas';
+import { PACIENTES_JOSE_CASTILLO_DEFAULT } from '../data/pacientes-jose-castillo';
+import { PACIENTES_CHRISTIAN_MARTINEZ_DEFAULT } from '../data/pacientes-christian-martinez';
+import { PACIENTES_CAROLINA_MUNOZ_DEFAULT } from '../data/pacientes-carolina-munoz';
+import { PACIENTES_JAQUELINE_LEDEZMA_DEFAULT } from '../data/pacientes-jaqueline-ledezma';
+import { PACIENTES_CRISTINA_MARTINEZ_DEFAULT } from '../data/pacientes-cristina-martinez';
+import { PACIENTES_ROSARIO_RAMIREZ_DEFAULT } from '../data/pacientes-rosario-ramirez';
+import { PACIENTES_ELVIA_ANDREA_DEFAULT } from '../data/pacientes-elvia-andrea';
+import { PACIENTES_LAURA_ELENA_DEFAULT } from '../data/pacientes-laura-elena';
+import { PACIENTES_GUILLERMO_DEFAULT } from '../data/pacientes-guillermo';
+import { PACIENTES_ULISES_DEFAULT } from '../data/pacientes-ulises';
+import { PACIENTES_LAURA_MONJARAZ_DEFAULT } from '../data/pacientes-laura-monjaraz';
+import { PACIENTES_GUADALUPE_PERALES_DEFAULT } from '../data/pacientes-guadalupe-perales';
+import { PACIENTES_SILVIA_MARTINEZ_DEFAULT } from '../data/pacientes-silvia-martinez';
+import { PACIENTES_DULCE_DEFAULT } from '../data/pacientes-dulce';
+import { PACIENTES_BEATRIZ_DEFAULT } from '../data/pacientes-beatriz';
+import { PACIENTES_FATIMA_DEFAULT } from '../data/pacientes-fatima';
+import { PACIENTES_YOLANDA_DEFAULT } from '../data/pacientes-yolanda';
+import { PACIENTES_MARISOL_DEFAULT } from '../data/pacientes-marisol';
 // src/app/services/dashboard.service.ts (FRONTEND - Angular)
 
 import { Injectable } from '@angular/core';
@@ -6,6 +27,13 @@ import { Observable, from, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { PacientesMapService, PacienteMap } from './pacientes-map.service';
+import { PACIENTES_YATANA_DEFAULT } from '../data/pacientes-yatana';
+import { PACIENTES_GLORIA_DEFAULT } from '../data/pacientes-gloria';
+import { PACIENTES_LUIS_DEFAULT } from '../data/pacientes-luis';
+import { PACIENTES_ROSARIO_DEFAULT } from '../data/pacientes-rosario';
+import { PACIENTES_NORMA_DEFAULT } from '../data/pacientes-norma';
+import { PACIENTES_SUSANA_DEFAULT } from '../data/pacientes-susana';
+import { PACIENTES_JOSEFINA_DEFAULT } from '../data/pacientes-josefina';
 
 export interface ResumenGeneral {
     visitasHoy: number;
@@ -71,9 +99,7 @@ export class DashboardService {
                 this.pacientesCache = pacientes;
                 return pacientes;
             }
-        } catch (e) {
-            console.warn('⚠️ [DashboardService] Error obteniendo pacientes online:', e);
-        }
+        } catch (e) { }
 
         // ⭐ MODO OFFLINE: BUSCAR EN LOCALSTORAGE
         try {
@@ -87,7 +113,292 @@ export class DashboardService {
                     return procesados;
                 }
             }
-        } catch (err) {}
+        } catch (err) { }
+
+        const directOffline = this.pacientesMapService.obtenerPacientesOfflineDirecto(idEnfermera);
+        if (directOffline && directOffline.length > 0) {
+            console.log(`📱 [Dashboard Offline] Usando ${directOffline.length} pacientes directos para enfermera #${idEnfermera}`);
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_' + idEnfermera, JSON.stringify(directOffline));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(directOffline);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+
+        if (Number(idEnfermera) === 7) {
+            console.log('📱 [Dashboard Offline] Usando 618 pacientes por defecto para Yatana');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_7', JSON.stringify(PACIENTES_YATANA_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_YATANA_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+
+        if (Number(idEnfermera) === 39) {
+            console.log('📱 [Dashboard Offline] Usando 625 pacientes por defecto para Gloria');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_39', JSON.stringify(PACIENTES_GLORIA_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_GLORIA_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+
+        if (Number(idEnfermera) === 38) {
+            console.log('📱 [Dashboard Offline] Usando 630 pacientes por defecto para Luis Fernando');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_38', JSON.stringify(PACIENTES_LUIS_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_LUIS_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+
+        if (Number(idEnfermera) === 54) {
+            console.log('📱 [Dashboard Offline] Usando 456 pacientes por defecto para Rosario');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_54', JSON.stringify(PACIENTES_ROSARIO_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_ROSARIO_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+
+        if (Number(idEnfermera) === 53) {
+            console.log('📱 [Dashboard Offline] Usando 583 pacientes por defecto para Norma Lizeth');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_53', JSON.stringify(PACIENTES_NORMA_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_NORMA_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+
+        if (Number(idEnfermera) === 57) {
+            console.log('📱 [Dashboard Offline] Usando 581 pacientes por defecto para Susana Alejandra');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_57', JSON.stringify(PACIENTES_SUSANA_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_SUSANA_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+
+        if (Number(idEnfermera) === 56) {
+            console.log('📱 [Dashboard Offline] Usando 390 pacientes por defecto para Josefina Lopez');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_56', JSON.stringify(PACIENTES_JOSEFINA_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_JOSEFINA_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+
+        if (Number(idEnfermera) === 52) {
+            console.log('📱 [Dashboard Offline] Usando 429 pacientes por defecto para Marisol Rodriguez Galindo');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_52', JSON.stringify(PACIENTES_MARISOL_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_MARISOL_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+
+        if (Number(idEnfermera) === 48) {
+            console.log('📱 [Dashboard Offline] Usando 545 pacientes por defecto para Laura Monjaraz');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_48', JSON.stringify(PACIENTES_LAURA_MONJARAZ_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_LAURA_MONJARAZ_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+        if (Number(idEnfermera) === 65) {
+            console.log('📱 [Dashboard Offline] Usando 557 pacientes por defecto para Ma Guadalupe Perales');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_65', JSON.stringify(PACIENTES_GUADALUPE_PERALES_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_GUADALUPE_PERALES_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+        if (Number(idEnfermera) === 64) {
+            console.log('📱 [Dashboard Offline] Usando 694 pacientes por defecto para Silvia Elizabeth Martinez');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_64', JSON.stringify(PACIENTES_SILVIA_MARTINEZ_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_SILVIA_MARTINEZ_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+        if (Number(idEnfermera) === 61) {
+            console.log('📱 [Dashboard Offline] Usando 530 pacientes por defecto para Ulises Israel');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_61', JSON.stringify(PACIENTES_ULISES_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_ULISES_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+        if (Number(idEnfermera) === 58) {
+            console.log('📱 [Dashboard Offline] Usando 479 pacientes por defecto para Guillermo Joaquin Peña');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_58', JSON.stringify(PACIENTES_GUILLERMO_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_GUILLERMO_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+
+        if (Number(idEnfermera) === 45) {
+            console.log('📱 [Dashboard Offline] Usando 440 pacientes por defecto para Dulce Jeraldine Vargas');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_45', JSON.stringify(PACIENTES_DULCE_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_DULCE_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+        if (Number(idEnfermera) === 46) {
+            console.log('📱 [Dashboard Offline] Usando 512 pacientes por defecto para Beatriz Guadalupe Serrano');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_46', JSON.stringify(PACIENTES_BEATRIZ_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_BEATRIZ_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+        if (Number(idEnfermera) === 51) {
+            console.log('📱 [Dashboard Offline] Usando 436 pacientes por defecto para Fatima Rodriguez Lopez');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_51', JSON.stringify(PACIENTES_FATIMA_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_FATIMA_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+
+        if (Number(idEnfermera) === 10) {
+            console.log('📱 [Dashboard Offline] Usando 505 pacientes por defecto para Yolanda Noriega Tavares');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_10', JSON.stringify(PACIENTES_YOLANDA_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_YOLANDA_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+
+        if (Number(idEnfermera) === 69) {
+            console.log('📱 [Dashboard Offline] Usando 525 pacientes por defecto para Christian Ramon Martinez Barrientos');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_69', JSON.stringify(PACIENTES_CHRISTIAN_MARTINEZ_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_CHRISTIAN_MARTINEZ_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+
+        if (Number(idEnfermera) === 76) {
+            console.log('📱 [Dashboard Offline] Usando 633 pacientes por defecto para Claudia Gisela Jimenez Garcia');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_76', JSON.stringify(PACIENTES_CLAUDIA_JIMENEZ_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_CLAUDIA_JIMENEZ_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+
+        if (Number(idEnfermera) === 68) {
+            console.log('📱 [Dashboard Offline] Usando 612 pacientes por defecto para Karina Pedroza Hernandez');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_68', JSON.stringify(PACIENTES_KARINA_PEDROZA_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_KARINA_PEDROZA_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+
+        if (Number(idEnfermera) === 70) {
+            console.log('📱 [Dashboard Offline] Usando 510 pacientes por defecto para Mariana Rosas Alderete');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_70', JSON.stringify(PACIENTES_MARIANA_ROSAS_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_MARIANA_ROSAS_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+
+        if (Number(idEnfermera) === 59) {
+            console.log('📱 [Dashboard Offline] Usando 546 pacientes por defecto para Jose de Jesus Castillo');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_59', JSON.stringify(PACIENTES_JOSE_CASTILLO_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_JOSE_CASTILLO_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+
+        if (Number(idEnfermera) === 67) {
+            console.log('📱 [Dashboard Offline] Usando 645 pacientes por defecto para Carolin Guadalupe Muñoz Camacho');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_67', JSON.stringify(PACIENTES_CAROLINA_MUNOZ_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_CAROLINA_MUNOZ_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+
+        if (Number(idEnfermera) === 55) {
+            console.log('📱 [Dashboard Offline] Usando 874 pacientes por defecto para Jaqueline Ledezma Morales');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_55', JSON.stringify(PACIENTES_JAQUELINE_LEDEZMA_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_JAQUELINE_LEDEZMA_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+
+        if (Number(idEnfermera) === 66) {
+            console.log('📱 [Dashboard Offline] Usando 510 pacientes por defecto para Cristina Martinez');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_66', JSON.stringify(PACIENTES_CRISTINA_MARTINEZ_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_CRISTINA_MARTINEZ_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+
+        if (Number(idEnfermera) === 50) {
+            console.log('📱 [Dashboard Offline] Usando 785 pacientes por defecto para Maria del Rosario Ramirez Gutierrez');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_50', JSON.stringify(PACIENTES_ROSARIO_RAMIREZ_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_ROSARIO_RAMIREZ_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+
+        if (Number(idEnfermera) === 63) {
+            console.log('📱 [Dashboard Offline] Usando 458 pacientes por defecto para Elvia Andrea Dominguez Vera');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_63', JSON.stringify(PACIENTES_ELVIA_ANDREA_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_ELVIA_ANDREA_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
+
+        if (Number(idEnfermera) === 35) {
+            console.log('📱 [Dashboard Offline] Usando 446 pacientes por defecto para Laura Elena Lopez Lopez');
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_35', JSON.stringify(PACIENTES_LAURA_ELENA_DEFAULT));
+            } catch (e) { }
+            const procesados = this.pacientesMapService.procesarPacientes(PACIENTES_LAURA_ELENA_DEFAULT);
+            this.pacientesCache = procesados;
+            return procesados;
+        }
 
         return [];
     }

@@ -1,32 +1,42 @@
 <!-- src/app/pages/enlace/enfermeras/enlace-enfermeras.component.html -->
 
-<div class="enlace-page">
+<div class="ee-shell">
 
-  <!-- ⭐ HEADER INSTITUCIONAL (ESTILO ENFERMERA) -->
-  <header class="page-header">
-    <div class="header-main-row">
-      <div class="header-title-box">
+  <!-- TOAST FLOTANTE -->
+  <div class="ee-toast" *ngIf="copiadoMensaje">
+    <i class="fas fa-circle-check"></i>
+    <span>{{ copiadoMensaje }}</span>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 1. HERO HEADER ROYAL BURGUNDY & GOLD                      -->
+  <!-- ========================================================= -->
+  <header class="ee-hero-header">
+    <div class="ee-hero-glow-gold"></div>
+    <div class="ee-hero-glow-ruby"></div>
+
+    <div class="ee-hero-inner">
+      <div class="ee-hero-left">
         <app-page-header-nav></app-page-header-nav>
-        <div class="header-icon-wrapper">
-          <i class="fas fa-user-nurse"></i>
+        <div class="ee-hero-medallion">
+          <i class="fas fa-address-book"></i>
         </div>
-        <div>
-          <h1>Directorio de Enfermeras</h1>
-          <p class="header-subtitle">
-            Gestión integral de las enfermeras en campo, zonas territoriales y expedientes de supervisión
-          </p>
+        <div class="ee-hero-texts">
+          <div class="ee-rank-pill">
+            <span class="ee-pulse-dot"></span>
+            <span>{{ enVistaDistrital ? 'JEFATURA DISTRITAL' : ('DISTRITO 03 LEÓN · ' + enfermeras.length + ' ENFERMERAS ACTIVAS · ' + zonasTerritorialesUnicas.length + ' ZONAS') }}</span>
+          </div>
+          <h1>{{ enVistaDistrital ? 'Supervisión Distrital de Enfermeras' : 'Directorio de Enfermeras' }}</h1>
+          <p class="ee-hero-sub">Catálogo institucional de contacto, credenciales, zonas territoriales y acceso directo a expedientes</p>
         </div>
       </div>
 
-      <div class="header-badges-and-actions">
-        <div class="header-quick-badges">
-          <span class="header-pill pill-total">
-            <i class="fas fa-users"></i>
-            <span>Total: <strong>{{ enfermeras.length }}</strong> enfermeras</span>
-          </span>
-        </div>
-
-        <button class="btn-header-refresh" (click)="cargarDatos()" [disabled]="loading" title="Actualizar datos">
+      <div class="ee-hero-right">
+        <button type="button" class="ee-btn-emerald" (click)="exportarDirectorioCSV()" title="Descargar directorio en Excel">
+          <i class="fas fa-file-excel"></i>
+          <span>Exportar Directorio</span>
+        </button>
+        <button type="button" class="ee-btn-gold" (click)="cargarDatos()" [disabled]="loading" title="Actualizar directorio">
           <i class="fas fa-rotate" [class.fa-spin]="loading"></i>
           <span>{{ loading ? 'Actualizando...' : 'Actualizar' }}</span>
         </button>
@@ -34,272 +44,429 @@
     </div>
   </header>
 
-  <!-- CUERPO PRINCIPAL -->
-  <main class="content-wrapper">
+  <!-- ========================================================= -->
+  <!-- 2. CONTENIDO PRINCIPAL FULL-WIDTH                         -->
+  <!-- ========================================================= -->
+  <main class="ee-main">
 
-    <!-- FILTROS Y BARRA DE BÚSQUEDA -->
-    <section class="search-filter-panel">
-      <div class="search-box">
-        <i class="fas fa-search search-icon"></i>
-        <input
-          type="text"
-          [(ngModel)]="searchTerm"
-          (input)="aplicarFiltros()"
-          placeholder="Buscar enfermera por nombre, zona (ej. 11-LEON-251), ID o teléfono..."
-          class="search-input"
-        />
-        <button *ngIf="searchTerm" (click)="searchTerm = ''; aplicarFiltros()" class="btn-clear-search">
-          <i class="fas fa-times"></i>
-        </button>
+
+    <!-- ESPACIO DE TRABAJO DEL DIRECTORIO -->
+    <section class="ee-workspace-card">
+
+      <!-- 1. PESTAÑAS COLORIDAS DE ZS -->
+      <div class="ee-tabs-header">
+        <div class="ee-zs-tabs">
+          <button type="button" class="ee-zs-tab tab-all" [class.active]="filtroZs === 'todas'" (click)="cambiarFiltroZS('todas')">
+            <i class="fas fa-users"></i>
+            <span>Todas las ZS</span>
+            <span class="ee-tc">{{ enfermeras.length }}</span>
+          </button>
+
+          <button *ngFor="let zs of listaZSDisponibles" type="button" class="ee-zs-tab tab-zs"
+            [class.active]="filtroZs === zs" (click)="cambiarFiltroZS(zs)">
+            <i class="fas fa-shield-halved"></i>
+            <span>ZS {{ zs }}</span>
+            <span class="ee-tc">{{ contarPorZS(zs) }}</span>
+          </button>
+        </div>
+
+        <span class="ee-results-pill">
+          <i class="fas fa-filter"></i>
+          <strong>{{ enfermerasFiltradas.length }}</strong> de {{ enfermeras.length }} enfermeras
+        </span>
       </div>
 
-      <div class="filters-row">
-        <div class="filter-group">
-          <span class="filter-label">Zona de Supervisión:</span>
-          <div class="pills-group">
-            <button class="pill-btn" [class.active]="filtroZs === 'todas'" (click)="filtroZs = 'todas'; aplicarFiltros()">Todas</button>
-            <button class="pill-btn" [class.active]="filtroZs === '5'" (click)="filtroZs = '5'; aplicarFiltros()">ZS 5 ({{ totalZs5 }} enf.)</button>
-            <button class="pill-btn" [class.active]="filtroZs === '6'" (click)="filtroZs = '6'; aplicarFiltros()">ZS 6 ({{ totalZs6 }} enf.)</button>
-          </div>
+      <!-- 2. BARRA DE BÚSQUEDA Y CONTROLES -->
+      <div class="ee-toolbar">
+        <div class="ee-search-wrap">
+          <i class="fas fa-magnifying-glass"></i>
+          <input type="text" [(ngModel)]="searchTerm" (input)="aplicarFiltros()"
+            placeholder="Buscar enfermera por nombre, teléfono, CURP, ID, usuario o zona..." />
+          <button *ngIf="searchTerm" type="button" class="ee-clear-btn" (click)="searchTerm = ''; aplicarFiltros()" title="Limpiar">
+            <i class="fas fa-times"></i>
+          </button>
         </div>
 
-        <div class="counter-badge">
-          <span>Mostrando: <b>{{ enfermerasFiltradas.length }}</b> de {{ enfermeras.length }} enfermeras</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- GRID DE TARJETAS DE ENFERMERAS -->
-    <section class="nurses-cards-grid" *ngIf="!loading">
-      <div class="nurse-card" *ngFor="let enf of enfermerasPaginadas">
-        
-        <!-- CABECERA DE LA TARJETA -->
-        <div class="card-head">
-          <div class="nurse-avatar-large">
-            {{ getIniciales(enf.nombre_completo) }}
-          </div>
-          <div class="head-info">
-            <span class="nurse-id-pill">{{ enf.id_interno || ('ENF-0' + enf.id) }}</span>
-            <h3 class="nurse-card-name" (click)="abrirExpediente(enf)" title="Ver expediente">
-              {{ enf.nombre_completo }}
-            </h3>
-            <span class="nurse-academic">{{ enf.nivel_academico || 'Licenciatura en Enfermería' }}</span>
-          </div>
-        </div>
-
-        <!-- ZONA Y SUPERVISIÓN -->
-        <div class="card-zone-row">
-          <div class="zone-tag">
+        <div class="ee-toolbar-controls">
+          <div class="ee-select-box">
             <i class="fas fa-location-dot"></i>
-            <span>{{ enf.zona }}</span>
+            <select [ngModel]="filtroZonaEspecifica" (ngModelChange)="cambiarFiltroZona($event)" title="Filtrar por Zona Territorial">
+              <option value="todas">Todas las zonas ({{ zonasTerritorialesUnicas.length }})</option>
+              <option *ngFor="let z of zonasTerritorialesUnicas" [value]="z">{{ z }}</option>
+            </select>
           </div>
-          <span class="zs-pill">ZS {{ enf.zs }} • {{ enf.region }}</span>
-        </div>
 
-        <!-- MÉTRICAS CLAVE -->
-        <div class="card-metrics-grid">
-          <div class="metric-item">
-            <span class="m-val">{{ enf.totalPacientes | number }}</span>
-            <span class="m-lbl">Pacientes</span>
+          <div class="ee-select-box">
+            <i class="fas fa-arrow-down-a-z"></i>
+            <select [ngModel]="ordenDirectorio" (ngModelChange)="cambiarOrden($event)" title="Ordenar directorio">
+              <option value="alfabetico">Alfabético (A–Z)</option>
+              <option value="zona">Por Zona</option>
+              <option value="id">Por Clave / ID</option>
+              <option value="pacientes">Por Padrón</option>
+            </select>
           </div>
-          <div class="metric-item">
-            <span class="m-val text-emerald">{{ enf.visitados | number }}</span>
-            <span class="m-lbl">Visitados</span>
-          </div>
-          <div class="metric-item">
-            <span class="m-val text-amber">{{ enf.pendientes | number }}</span>
-            <span class="m-lbl">Pendientes</span>
-          </div>
-          <div class="metric-item">
-            <span class="m-val text-rose">{{ enf.incidencias }}</span>
-            <span class="m-lbl">Incidencias</span>
-          </div>
-        </div>
 
-        <!-- BARRA DE AVANCE -->
-        <div class="card-progress-section">
-          <div class="prog-text-row">
-            <span>Cumplimiento del padrón</span>
-            <b>{{ enf.progresoPct }}%</b>
-          </div>
-          <div class="nurse-progress-bar">
-            <div class="nurse-progress-fill" [style.width.%]="enf.progresoPct"></div>
+          <div class="ee-view-toggle">
+            <button type="button" [class.active]="vistaModo === 'credenciales'" (click)="vistaModo = 'credenciales'">
+              <i class="fas fa-id-card"></i>
+              <span>Credenciales</span>
+            </button>
+            <button type="button" [class.active]="vistaModo === 'lista'" (click)="vistaModo = 'lista'">
+              <i class="fas fa-list-ul"></i>
+              <span>Lista</span>
+            </button>
           </div>
         </div>
-
-        <!-- CONTACTO RÁPIDO -->
-        <div class="card-contact-row">
-          <a [href]="'tel:' + enf.telefono" class="btn-contact btn-call" title="Llamar por teléfono">
-            <i class="fas fa-phone"></i>
-            <span>{{ enf.telefono }}</span>
-          </a>
-          <a [href]="'https://wa.me/52' + enf.telefono" target="_blank" class="btn-contact btn-wa" title="Enviar WhatsApp">
-            <i class="fab fa-whatsapp"></i>
-            <span>WhatsApp</span>
-          </a>
-        </div>
-
-        <!-- BOTONES DE ACCIÓN DE SUPERVISIÓN -->
-        <div class="card-footer-actions">
-          <button class="btn-card-action primary" (click)="verPacientes(enf)">
-            <i class="fas fa-hospital-user"></i>
-            <span>Pacientes</span>
-          </button>
-          <button class="btn-card-action secondary" (click)="verRendimiento(enf)">
-            <i class="fas fa-chart-line"></i>
-            <span>Rendimiento</span>
-          </button>
-          <button class="btn-card-action outline" (click)="abrirExpediente(enf)" title="Expediente Completo">
-            <i class="fas fa-folder-open"></i>
-          </button>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ⭐ BARRA DE PAGINACIÓN DE ENFERMERAS (INFERIOR) -->
-    <div class="pagination-modern-bar" *ngIf="!loading && enfermerasFiltradas.length > pageSize">
-      <div class="pagination-info-badge">
-        <i class="fas fa-user-nurse"></i>
-        <span>Mostrando <strong>{{ (paginaActual - 1) * pageSize + 1 }} - {{ Math.min(paginaActual * pageSize, enfermerasFiltradas.length) }}</strong> de <strong>{{ enfermerasFiltradas.length }}</strong> enfermeras</span>
       </div>
 
-      <div class="pagination-nav-center" *ngIf="totalPaginas > 1">
-        <button class="btn-nav-arrow" (click)="cambiarPagina(paginaActual - 1)" [disabled]="paginaActual === 1" title="Página anterior">
-          <i class="fas fa-chevron-left"></i>
+      <!-- 3. ÍNDICE ALFABÉTICO RÁPIDO (A–Z) -->
+      <div class="ee-alpha-bar">
+        <span class="ee-alpha-lbl"><i class="fas fa-font"></i> Índice:</span>
+        <div class="ee-alpha-list">
+          <button type="button" class="ee-alpha-btn all" [class.active]="letraSeleccionada === 'TODAS'" (click)="seleccionarLetra('TODAS')">
+            Todas
+          </button>
+          <button *ngFor="let letra of letrasDisponibles" type="button" class="ee-alpha-btn"
+            [class.active]="letraSeleccionada === letra" (click)="seleccionarLetra(letra)">
+            {{ letra }}
+          </button>
+        </div>
+      </div>
+
+      <!-- LOADING -->
+      <div class="ee-loading" *ngIf="loading">
+        <div class="ee-spinner"></div>
+        <div>
+          <strong>Cargando directorio oficial...</strong>
+          <span>Sincronizando credenciales y zonas del Distrito 03</span>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- VISTA 1: CREDENCIALES INSTITUCIONALES A TODO COLOR        -->
+      <!-- ========================================================= -->
+      <div class="ee-cards-grid" *ngIf="!loading && vistaModo === 'credenciales' && enfermerasFiltradas.length > 0">
+        <article class="ee-cred-card" *ngFor="let enf of enfermerasPaginadas">
+
+          <!-- Cabecera de Credencial Royal Burgundy & Gold -->
+          <div class="ee-cred-hero" (click)="abrirExpediente(enf)">
+            <div class="ee-ch-glow"></div>
+            <div class="ee-ch-top">
+              <button type="button" class="ee-id-pill" (click)="copiarDato(enf.id_interno || ('ENF-' + enf.id), 'ID', $event)" title="Copiar ID">
+                <i class="fas fa-id-badge"></i>
+                <span>{{ enf.id_interno || ('ENF-0' + enf.id) }}</span>
+                <i class="far fa-copy"></i>
+              </button>
+              <span class="ee-zs-gold">ZS {{ enf.zs }}</span>
+            </div>
+
+            <div class="ee-ch-profile">
+              <div class="ee-ch-avatar" [ngClass]="'av-' + getColorAvance(enf.progresoPct)">
+                <span>{{ getIniciales(enf.nombre_completo) }}</span>
+                <span class="ee-online-dot"></span>
+              </div>
+              <div class="ee-ch-identity">
+                <h3 [title]="enf.nombre_completo">{{ enf.nombre_completo }}</h3>
+                <span class="ee-ch-degree">
+                  <i class="fas fa-user-graduate"></i> {{ enf.nivel_academico || 'Licenciatura en Enfermería' }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cuerpo de Datos Territoriales y Cobertura -->
+          <div class="ee-cred-body">
+            <div class="ee-zone-row">
+              <span class="ee-zone-badge"><i class="fas fa-location-dot"></i> {{ enf.zona }}</span>
+              <span class="ee-padron-badge"><i class="fas fa-users"></i> {{ enf.totalPacientes | number }} pac.</span>
+            </div>
+
+            <!-- Barra de Avance del Padrón -->
+            <div class="ee-mini-progress">
+              <div class="ee-mp-head">
+                <span>Avance de visitas</span>
+                <strong [ngClass]="getColorAvance(enf.progresoPct)">{{ enf.progresoPct || 0 }}%</strong>
+              </div>
+              <div class="ee-mp-track">
+                <div class="ee-mp-fill" [ngClass]="getColorAvance(enf.progresoPct)" [style.width.%]="enf.progresoPct || 0"></div>
+              </div>
+            </div>
+
+            <div class="ee-curp-row" *ngIf="enf.curp">
+              <span class="ee-curp-lbl"><i class="fas fa-fingerprint"></i> CURP</span>
+              <button type="button" class="ee-curp-copy" (click)="copiarDato(enf.curp, 'CURP', $event)" title="Copiar CURP">
+                <span>{{ enf.curp }}</span>
+                <i class="far fa-copy"></i>
+              </button>
+            </div>
+
+            <!-- Barra de Contacto Directo -->
+            <div class="ee-contact-strip">
+              <div class="ee-phone-pair">
+                <a *ngIf="enf.telefono" [href]="'tel:' + enf.telefono" class="ee-tel-chip" title="Llamar">
+                  <i class="fas fa-phone-volume"></i>
+                  <span>{{ enf.telefono }}</span>
+                </a>
+                <span *ngIf="!enf.telefono" class="ee-muted">Sin teléfono</span>
+                <button *ngIf="enf.telefono" type="button" class="ee-copy-ico" (click)="copiarDato(enf.telefono, 'Teléfono', $event)" title="Copiar teléfono">
+                  <i class="far fa-copy"></i>
+                </button>
+              </div>
+              <button type="button" class="ee-wa-btn" (click)="abrirWhatsApp(enf.telefono, enf.nombre_completo)" title="Enviar WhatsApp">
+                <i class="fab fa-whatsapp"></i>
+                <span>WhatsApp</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Accesos Directos Coloridos (Cuadrícula 2x2 simétrica) -->
+          <div class="ee-cred-foot">
+            <button type="button" class="ee-act-btn wine" (click)="abrirExpediente(enf)">
+              <i class="fas fa-id-card-clip"></i>
+              <span>Expediente</span>
+            </button>
+            <button type="button" class="ee-act-btn sky" (click)="verEnMapa(enf)">
+              <i class="fas fa-map-location-dot"></i>
+              <span>Mapa</span>
+            </button>
+            <button type="button" class="ee-act-btn emerald" (click)="verPacientes(enf)">
+              <i class="fas fa-hospital-user"></i>
+              <span>Pacientes</span>
+            </button>
+            <button type="button" class="ee-act-btn purple" (click)="verEvidencias(enf)" title="Carpetas y Evidencias">
+              <i class="fas fa-folder-open"></i>
+              <span>Evidencias</span>
+            </button>
+          </div>
+
+        </article>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- VISTA 2: TABLA ROYAL BURGUNDY & GOLD                      -->
+      <!-- ========================================================= -->
+      <div class="ee-table-scroll" *ngIf="!loading && vistaModo === 'lista' && enfermerasFiltradas.length > 0">
+        <table class="ee-table">
+          <thead>
+            <tr>
+              <th>Enfermera / Grado Académico</th>
+              <th>Clave ID / CURP</th>
+              <th>Zona Territorial</th>
+              <th>Teléfono y Contacto</th>
+              <th class="text-center">Padrón y Avance</th>
+              <th class="text-right">Accesos Rápidos</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let enf of enfermerasPaginadas" class="ee-row" [ngClass]="'row-' + getColorAvance(enf.progresoPct)" (click)="abrirExpediente(enf)">
+              <td>
+                <div class="ee-tbl-person">
+                  <div class="ee-tbl-av" [ngClass]="'av-' + getColorAvance(enf.progresoPct)">
+                    {{ getIniciales(enf.nombre_completo) }}
+                  </div>
+                  <div class="ee-tbl-name-col">
+                    <strong>{{ enf.nombre_completo }}</strong>
+                    <span><i class="fas fa-user-graduate"></i> {{ enf.nivel_academico || 'Licenciatura en Enfermería' }}</span>
+                  </div>
+                </div>
+              </td>
+
+              <td (click)="$event.stopPropagation()">
+                <div class="ee-tbl-ids">
+                  <button type="button" class="ee-tbl-id-chip" (click)="copiarDato(enf.id_interno || ('ENF-' + enf.id), 'ID', $event)">
+                    ID: {{ enf.id_interno || ('ENF-0' + enf.id) }} <i class="far fa-copy"></i>
+                  </button>
+                  <span *ngIf="enf.curp" class="ee-tbl-curp" (click)="copiarDato(enf.curp, 'CURP', $event)" title="Clic para copiar CURP">
+                    {{ enf.curp }}
+                  </span>
+                </div>
+              </td>
+
+              <td>
+                <div class="ee-tbl-zone">
+                  <span class="ee-zone-badge"><i class="fas fa-location-dot"></i> {{ enf.zona }}</span>
+                  <span class="ee-zs-pill">ZS {{ enf.zs }} · {{ enf.region || 'LEÓN' }}</span>
+                </div>
+              </td>
+
+              <td (click)="$event.stopPropagation()">
+                <div class="ee-tbl-contact">
+                  <a *ngIf="enf.telefono" [href]="'tel:' + enf.telefono" class="ee-tel-chip">
+                    <i class="fas fa-phone-volume"></i> {{ enf.telefono }}
+                  </a>
+                  <button *ngIf="enf.telefono" type="button" class="ee-copy-ico" (click)="copiarDato(enf.telefono, 'Teléfono', $event)" title="Copiar">
+                    <i class="far fa-copy"></i>
+                  </button>
+                  <button type="button" class="ee-wa-btn sm" (click)="abrirWhatsApp(enf.telefono, enf.nombre_completo)">
+                    <i class="fab fa-whatsapp"></i> WhatsApp
+                  </button>
+                </div>
+              </td>
+
+              <td class="text-center">
+                <div class="ee-tbl-padron">
+                  <span class="ee-padron-badge">{{ enf.totalPacientes | number }} pac.</span>
+                  <span class="ee-pct-pill" [ngClass]="getColorAvance(enf.progresoPct)">{{ enf.progresoPct || 0 }}%</span>
+                </div>
+              </td>
+
+              <td class="text-right" (click)="$event.stopPropagation()">
+                <div class="ee-tbl-actions">
+                  <button type="button" class="ee-act-btn wine sm" (click)="abrirExpediente(enf)">
+                    <i class="fas fa-id-card-clip"></i> Expediente
+                  </button>
+                  <button type="button" class="ee-act-btn sky sm" (click)="verEnMapa(enf)" title="Ver en Mapa">
+                    <i class="fas fa-map-location-dot"></i> Mapa
+                  </button>
+                  <button type="button" class="ee-act-btn emerald sm" (click)="verPacientes(enf)" title="Ver Pacientes">
+                    <i class="fas fa-hospital-user"></i> Pacientes
+                  </button>
+                  <button type="button" class="ee-act-btn purple sm" (click)="verEvidencias(enf)" title="Carpetas y Evidencias">
+                    <i class="fas fa-folder-open"></i> Evidencias
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- EMPTY STATE -->
+      <div class="ee-empty" *ngIf="!loading && enfermerasFiltradas.length === 0">
+        <div class="ee-empty-ico"><i class="fas fa-address-book"></i></div>
+        <h3>No se encontraron enfermeras con ese criterio</h3>
+        <p>Prueba seleccionando otra letra del índice o limpiando los filtros de búsqueda.</p>
+        <button type="button" class="ee-btn-wine" (click)="limpiarFiltros()">
+          <i class="fas fa-rotate-left"></i> Ver todo el directorio
         </button>
-        <div class="pagination-pills-list">
-          <button *ngFor="let p of paginasArray" class="page-num-pill" [class.active]="p === paginaActual" (click)="cambiarPagina(p)">
+      </div>
+
+      <!-- PAGINACIÓN -->
+      <footer class="ee-footer" *ngIf="!loading && enfermerasFiltradas.length > 0">
+        <span class="ee-foot-range">
+          <i class="fas fa-address-book"></i>
+          Mostrando <strong>{{ (paginaActual - 1) * pageSize + 1 }}–{{ Math.min(paginaActual * pageSize, enfermerasFiltradas.length) }}</strong>
+          de <strong>{{ enfermerasFiltradas.length }}</strong> enfermeras
+        </span>
+
+        <div class="ee-pages" *ngIf="totalPaginas > 1">
+          <button type="button" class="ee-pg-btn" (click)="cambiarPagina(paginaActual - 1)" [disabled]="paginaActual === 1">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+          <button *ngFor="let p of paginasArray" type="button" class="ee-pg-btn" [class.active]="p === paginaActual" (click)="cambiarPagina(p)">
             {{ p }}
           </button>
+          <button type="button" class="ee-pg-btn" (click)="cambiarPagina(paginaActual + 1)" [disabled]="paginaActual === totalPaginas">
+            <i class="fas fa-chevron-right"></i>
+          </button>
         </div>
-        <button class="btn-nav-arrow" (click)="cambiarPagina(paginaActual + 1)" [disabled]="paginaActual === totalPaginas" title="Página siguiente">
-          <i class="fas fa-chevron-right"></i>
-        </button>
-      </div>
 
-      <div class="pagination-rows-selector">
-        <span class="rows-label">Por página:</span>
-        <div class="select-rows-wrap">
-          <select [ngModel]="pageSize" (ngModelChange)="cambiarPageSize($event)" class="select-rows-dropdown">
-            <option *ngFor="let s of pageSizes" [value]="s">{{ s }}</option>
+        <div class="ee-page-size">
+          <select [ngModel]="pageSize" (ngModelChange)="cambiarPageSize($event)">
+            <option *ngFor="let s of pageSizes" [value]="s">{{ s }} por pág.</option>
           </select>
         </div>
-      </div>
-    </div>
+      </footer>
 
-    <!-- LOADING -->
-    <div class="loading-state" *ngIf="loading">
-      <i class="fas fa-spinner fa-spin fa-2x"></i>
-      <p>Cargando directorio de personal...</p>
-    </div>
-
-    <!-- EMPTY STATE -->
-    <div class="empty-state" *ngIf="!loading && enfermerasFiltradas.length === 0">
-      <i class="fas fa-user-slash"></i>
-      <h3>No se encontraron enfermeras</h3>
-      <p>Intenta con otros términos de búsqueda o elimina los filtros activos.</p>
-    </div>
+    </section>
 
   </main>
 
-  <!-- MODAL DE EXPEDIENTE COMPLETO DE ENFERMERA -->
-  <div class="modal-backdrop" *ngIf="mostrarModalExpediente" (click)="cerrarModal()">
-    <div class="modal-expediente-card" (click)="$event.stopPropagation()">
-      <div class="modal-head">
-        <div class="modal-title-wrap">
-          <i class="fas fa-id-card-clip"></i>
-          <div>
-            <h2>Expediente de Personal de Enfermería</h2>
-            <span>Cuidalia • Guanajuato • Distrito 03</span>
-          </div>
-        </div>
-        <button class="btn-close-modal" (click)="cerrarModal()">
-          <i class="fas fa-times"></i>
-        </button>
-      </div>
+  <!-- ========================================================= -->
+  <!-- 3. MODAL DE EXPEDIENTE INSTITUCIONAL DE ENFERMERA         -->
+  <!-- ========================================================= -->
+  <div class="ee-modal-backdrop" *ngIf="mostrarModalExpediente" (click)="cerrarModal()">
+    <div class="ee-modal-card" (click)="$event.stopPropagation()" *ngIf="enfermeraSeleccionada as enf">
 
-      <div class="modal-body" *ngIf="enfermeraSeleccionada">
-        <!-- PERFIL RESUMEN -->
-        <div class="profile-summary-box">
-          <div class="prof-avatar">
-            {{ getIniciales(enfermeraSeleccionada.nombre_completo) }}
+      <div class="ee-modal-hero">
+        <div class="ee-mh-top">
+          <span class="ee-mh-kicker">CREDENCIAL Y EXPEDIENTE OFICIAL · DISTRITO 03 LEÓN</span>
+          <button type="button" class="ee-mh-close" (click)="cerrarModal()" title="Cerrar">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <div class="ee-mh-profile">
+          <div class="ee-mh-avatar" [ngClass]="'av-' + getColorAvance(enf.progresoPct)">
+            {{ getIniciales(enf.nombre_completo) }}
           </div>
-          <div class="prof-info">
-            <h3>{{ enfermeraSeleccionada.nombre_completo }}</h3>
-            <span class="prof-role">Personal de Enfermería en Campo</span>
-            <div class="prof-badges">
-              <span class="b-pill zone">{{ enfermeraSeleccionada.zona }}</span>
-              <span class="b-pill zs">ZS {{ enfermeraSeleccionada.zs }}</span>
-              <span class="b-pill reg">{{ enfermeraSeleccionada.region }}</span>
+          <div class="ee-mh-info">
+            <h2>{{ enf.nombre_completo }}</h2>
+            <p>{{ enf.nivel_academico || 'Licenciatura en Enfermería' }} · Programa Salud Casa por Casa</p>
+            <div class="ee-mh-badges">
+              <span class="ee-mh-pill zone"><i class="fas fa-location-dot"></i> {{ enf.zona }}</span>
+              <span class="ee-mh-pill zs"><i class="fas fa-shield-halved"></i> ZS {{ enf.zs }}</span>
+              <span class="ee-mh-pill reg">{{ enf.region || 'LEÓN, GTO.' }}</span>
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- DETALLES INSTITUCIONALES -->
-        <div class="details-grid">
-          <div class="detail-cell">
-            <span class="d-label"><i class="fas fa-id-badge"></i> ID de Empleada / Interno</span>
-            <span class="d-val">{{ enfermeraSeleccionada.id_interno || 'No especificado' }}</span>
+      <div class="ee-modal-body">
+        <div class="ee-details-grid">
+          <div class="ee-detail-tile wine">
+            <span class="ee-dt-lbl"><i class="fas fa-id-badge"></i> Clave / ID Operativo</span>
+            <div class="ee-dt-row">
+              <strong>{{ enf.id_interno || ('ENF-0' + enf.id) }}</strong>
+              <button type="button" class="ee-mini-copy" (click)="copiarDato(enf.id_interno || ('ENF-' + enf.id), 'ID', $event)">
+                <i class="far fa-copy"></i> Copiar
+              </button>
+            </div>
           </div>
-          <div class="detail-cell">
-            <span class="d-label"><i class="fas fa-certificate"></i> Cédula Profesional</span>
-            <span class="d-val">{{ enfermeraSeleccionada.no_cedula || 'En trámite institucional' }}</span>
-          </div>
-          <div class="detail-cell">
-            <span class="d-label"><i class="fas fa-fingerprint"></i> CURP</span>
-            <span class="d-val font-mono">{{ enfermeraSeleccionada.curp || 'No especificada' }}</span>
-          </div>
-          <div class="detail-cell">
-            <span class="d-label"><i class="fas fa-graduation-cap"></i> Nivel Académico</span>
-            <span class="d-val">{{ enfermeraSeleccionada.nivel_academico || 'Licenciatura en Enfermería' }}</span>
-          </div>
-          <div class="detail-cell">
-            <span class="d-label"><i class="fas fa-phone"></i> Teléfono de Contacto</span>
-            <span class="d-val">
-              <a [href]="'tel:' + enfermeraSeleccionada.telefono" class="modal-phone-link">
-                {{ enfermeraSeleccionada.telefono }}
-              </a>
-            </span>
-          </div>
-          <div class="detail-cell">
-            <span class="d-label"><i class="fas fa-map-location-dot"></i> Distrito Asignado</span>
-            <span class="d-val">{{ enfermeraSeleccionada.distrito || 'DISTRITO 03' }}</span>
-          </div>
-        </div>
 
-        <!-- ESTADÍSTICAS DEL EXPEDIENTE -->
-        <h4 class="sub-heading">Desempeño Operativo del Padrón</h4>
-        <div class="stats-banner-row">
-          <div class="stat-box">
-            <span class="s-num">{{ enfermeraSeleccionada.totalPacientes }}</span>
-            <span class="s-lbl">Pacientes Asignados</span>
+          <div class="ee-detail-tile sky">
+            <span class="ee-dt-lbl"><i class="fas fa-phone-volume"></i> Teléfono Móvil</span>
+            <div class="ee-dt-row">
+              <a [href]="'tel:' + enf.telefono" class="ee-dt-phone">{{ enf.telefono || 'Sin número' }}</a>
+              <button *ngIf="enf.telefono" type="button" class="ee-mini-copy" (click)="copiarDato(enf.telefono, 'Teléfono', $event)">
+                <i class="far fa-copy"></i> Copiar
+              </button>
+            </div>
           </div>
-          <div class="stat-box">
-            <span class="s-num text-emerald">{{ enfermeraSeleccionada.visitados }}</span>
-            <span class="s-lbl">Visitas Exitosas</span>
+
+          <div class="ee-detail-tile purple">
+            <span class="ee-dt-lbl"><i class="fas fa-fingerprint"></i> CURP Oficial</span>
+            <div class="ee-dt-row">
+              <strong class="mono">{{ enf.curp || 'Validada en sistema' }}</strong>
+              <button *ngIf="enf.curp" type="button" class="ee-mini-copy" (click)="copiarDato(enf.curp, 'CURP', $event)">
+                <i class="far fa-copy"></i> Copiar
+              </button>
+            </div>
           </div>
-          <div class="stat-box">
-            <span class="s-num text-amber">{{ enfermeraSeleccionada.pendientes }}</span>
-            <span class="s-lbl">Pendientes</span>
+
+          <div class="ee-detail-tile gold">
+            <span class="ee-dt-lbl"><i class="fas fa-certificate"></i> Cédula Profesional</span>
+            <strong>{{ enf.no_cedula || 'Registrada en padrón estatal' }}</strong>
           </div>
-          <div class="stat-box">
-            <span class="s-num text-rose">{{ enfermeraSeleccionada.incidencias }}</span>
-            <span class="s-lbl">Incidencias</span>
+
+          <div class="ee-detail-tile emerald">
+            <span class="ee-dt-lbl"><i class="fas fa-hospital-user"></i> Padrón Asignado</span>
+            <strong>{{ enf.totalPacientes | number }} beneficiarios ({{ enf.progresoPct || 0 }}% avance)</strong>
+          </div>
+
+          <div class="ee-detail-tile slate">
+            <span class="ee-dt-lbl"><i class="fas fa-map-location-dot"></i> Adscripción Distrital</span>
+            <strong>{{ enf.distrito || 'DISTRITO 03 · LEÓN' }}</strong>
           </div>
         </div>
       </div>
 
-      <div class="modal-foot">
-        <button class="btn-modal-action secondary" (click)="verRendimiento(enfermeraSeleccionada!)">
-          <i class="fas fa-chart-line"></i> Ver Rendimiento
+      <div class="ee-modal-foot">
+        <button type="button" class="ee-mf-btn wa" (click)="abrirWhatsApp(enf.telefono, enf.nombre_completo)">
+          <i class="fab fa-whatsapp"></i> Enviar WhatsApp
         </button>
-        <button class="btn-modal-action primary" (click)="verPacientes(enfermeraSeleccionada!)">
-          <i class="fas fa-hospital-user"></i> Ver Padrón de Pacientes
+        <button type="button" class="ee-mf-btn sky" (click)="verEnMapa(enf)">
+          <i class="fas fa-map-location-dot"></i> Ver Zona en Mapa
+        </button>
+        <button type="button" class="ee-mf-btn emerald" (click)="verPacientes(enf)">
+          <i class="fas fa-hospital-user"></i> Padrón de Pacientes
+        </button>
+        <button type="button" class="ee-mf-btn wine" (click)="verEvidencias(enf)">
+          <i class="fas fa-folder-open"></i> Carpetas y Evidencias
         </button>
       </div>
+
     </div>
   </div>
 
 </div>
-
