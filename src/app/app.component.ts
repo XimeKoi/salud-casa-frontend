@@ -68,14 +68,14 @@ export class AppComponent implements OnInit {
   iniciarSecuenciaSplash() {
     const intervalo = setInterval(() => {
       this.splashProgreso.update(p => {
-        if (p < 40) {
-          this.splashEstadoTexto.set('Cargando módulos operativos...');
-          return p + 22;
-        } else if (p < 78) {
-          this.splashEstadoTexto.set('Preparando expedientes...');
-          return p + 24;
+        if (p < 36) {
+          this.splashEstadoTexto.set('Inicializando plataforma médica...');
+          return p + 16;
+        } else if (p < 74) {
+          this.splashEstadoTexto.set('Sincronizando mapa y expedientes...');
+          return p + 18;
         } else if (p < 96) {
-          this.splashEstadoTexto.set('¡Listo para iniciar!');
+          this.splashEstadoTexto.set('¡Cercanía que cuida!');
           return 100;
         } else {
           clearInterval(intervalo);
@@ -83,7 +83,7 @@ export class AppComponent implements OnInit {
           return 100;
         }
       });
-    }, 150);
+    }, 180);
   }
 
   finalizarSplash() {
@@ -91,8 +91,8 @@ export class AppComponent implements OnInit {
       this.splashAnimandoSalida.set(true);
       setTimeout(() => {
         this.mostrarSplash.set(false);
-      }, 420);
-    }, 220);
+      }, 460);
+    }, 320);
   }
 
   omitirSplash() {

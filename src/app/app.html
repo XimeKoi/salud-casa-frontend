@@ -1,56 +1,111 @@
-<!-- ⭐ SPLASH SCREEN EDITORIAL CUIDALIA -->
+<!-- ⭐ SPLASH SCREEN CINEMATOGRÁFICO CUIDALIA -->
 <div class="cuidalia-app-splash" *ngIf="mostrarSplash()" [class.splash-fade-out]="splashAnimandoSalida()"
   (click)="omitirSplash()">
 
-  <!-- Franja institucional superior -->
+  <!-- Barra institucional superior con brillo -->
   <div class="splash-top-accent"></div>
 
-  <!-- Fondo atmosférico claro y sutil -->
+  <!-- Escenario atmosférico con aurora + ondas de radar GPS -->
   <div class="splash-ambient-bg">
-    <div class="ambient-orb orb-wine"></div>
-    <div class="ambient-orb orb-gold"></div>
-    <div class="ambient-dots"></div>
+    <div class="ambient-aurora aurora-1"></div>
+    <div class="ambient-aurora aurora-2"></div>
+    <div class="ambient-aurora aurora-3"></div>
+    <div class="ambient-mesh"></div>
+
+    <!-- Ondas de radar territorial / pulso -->
+    <div class="radar-rings">
+      <span class="radar-ring ring-1"></span>
+      <span class="radar-ring ring-2"></span>
+      <span class="radar-ring ring-3"></span>
+    </div>
   </div>
 
-  <!-- Tarjeta principal -->
-  <div class="splash-card" (click)="$event.stopPropagation()">
-    <div class="splash-brand-block">
-      <div class="splash-emblem-ring">
-        <img src="cuidalia-casa-cuidados.png" alt="Cuidalia" class="splash-house-icon" />
+  <!-- Tarjeta Hero Central -->
+  <div class="splash-stage" (click)="$event.stopPropagation()">
+    <div class="splash-card">
+      <div class="card-sheen"></div>
+
+      <!-- Insignia superior institucional -->
+      <div class="splash-eyebrow">
+        <span class="eyebrow-dot"></span>
+        <span>SALUD CASA POR CASA · DISTRITO 03 LEÓN</span>
       </div>
-      <img src="cuidalia-wordmark.png" alt="Cuidalia" class="splash-wordmark-img" />
-    </div>
 
-    <div class="splash-tagline-wrap">
-      <span class="splash-slogan">Cercanía que cuida</span>
-      <span class="splash-sub-slogan">Sistema de Atención Médica Domiciliaria</span>
-    </div>
+      <!-- Medallón 3D con anillo orbital giratorio -->
+      <div class="splash-brand-hero">
+        <div class="emblem-orbit-wrap">
+          <div class="emblem-orbit-ring"></div>
+          <div class="emblem-pulse-halo"></div>
+          <div class="emblem-core">
+            <img src="cuidalia-casa-cuidados.png" alt="Cuidalia" class="splash-house-icon" />
+          </div>
+        </div>
 
-    <div class="splash-divider"></div>
+        <img src="cuidalia-wordmark.png" alt="Cuidalia" class="splash-wordmark-img" />
 
-    <div class="splash-features-row">
-      <span class="splash-chip"><i class="fas fa-map-location-dot"></i> Control Territorial</span>
-      <span class="splash-chip"><i class="fas fa-user-nurse"></i> Enfermería en Campo</span>
-      <span class="splash-chip"><i class="fas fa-heart-pulse"></i> Atención Integral</span>
-    </div>
-
-    <div class="splash-loader-wrap">
-      <div class="splash-progress-track">
-        <div class="splash-progress-fill" [style.width.%]="splashProgreso()"></div>
+        <!-- Línea de pulso ECG animada -->
+        <div class="ecg-line-wrap" aria-hidden="true">
+          <svg viewBox="0 0 260 34" class="ecg-svg" fill="none">
+            <defs>
+              <linearGradient id="cuidaliaEcgGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#520D2F" stop-opacity="0.15" />
+                <stop offset="35%" stop-color="#9F2241" stop-opacity="1" />
+                <stop offset="65%" stop-color="#D4AF37" stop-opacity="1" />
+                <stop offset="100%" stop-color="#FF6B55" stop-opacity="0.2" />
+              </linearGradient>
+            </defs>
+            <path class="ecg-path-bg" d="M2 18 H78 L90 18 L99 6 L110 30 L121 3 L132 24 L141 18 H258"
+              stroke="rgba(82, 13, 47, 0.1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <path class="ecg-path-live" d="M2 18 H78 L90 18 L99 6 L110 30 L121 3 L132 24 L141 18 H258"
+              stroke="url(#cuidaliaEcgGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
       </div>
-      <div class="splash-status-row">
-        <span class="status-msg">
-          <span class="status-dot"></span>
-          {{ splashEstadoTexto() }}
-        </span>
-        <span class="status-pct">{{ splashProgreso() }}%</span>
-      </div>
-    </div>
 
-    <button type="button" class="btn-skip-splash" (click)="omitirSplash()">
-      <span>Ingresar ahora</span>
-      <i class="fas fa-arrow-right"></i>
-    </button>
+      <!-- Slogan de Marca -->
+      <div class="splash-tagline-wrap">
+        <h1 class="splash-slogan">Cercanía que cuida</h1>
+        <p class="splash-sub-slogan">Plataforma Inteligente de Atención Médica Domiciliaria</p>
+      </div>
+
+      <!-- 3 Mini-Cards de Pilares con entrada escalonada -->
+      <div class="splash-pillars">
+        <div class="pillar-item pillar-1">
+          <span class="pillar-icon"><i class="fas fa-map-location-dot"></i></span>
+          <span class="pillar-label">Mapa GPS</span>
+        </div>
+        <div class="pillar-item pillar-2">
+          <span class="pillar-icon"><i class="fas fa-user-nurse"></i></span>
+          <span class="pillar-label">Enfermería</span>
+        </div>
+        <div class="pillar-item pillar-3">
+          <span class="pillar-icon"><i class="fas fa-shield-heart"></i></span>
+          <span class="pillar-label">Seguimiento</span>
+        </div>
+      </div>
+
+      <!-- Progreso con shimmer -->
+      <div class="splash-loader-wrap">
+        <div class="splash-progress-track">
+          <div class="splash-progress-fill" [style.width.%]="splashProgreso()">
+            <span class="progress-shimmer"></span>
+          </div>
+        </div>
+        <div class="splash-status-row">
+          <span class="status-msg">
+            <span class="status-dot"></span>
+            {{ splashEstadoTexto() }}
+          </span>
+          <span class="status-pct">{{ splashProgreso() }}%</span>
+        </div>
+      </div>
+
+      <!-- Acción directa -->
+      <button type="button" class="btn-skip-splash" (click)="omitirSplash()">
+        <span>Ingresar ahora</span>
+        <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
   </div>
 </div>
 

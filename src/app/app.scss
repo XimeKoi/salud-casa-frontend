@@ -1,6 +1,6 @@
 // src/app/app.scss
 // ============================================
-// ⭐ SPLASH SCREEN EDITORIAL MODERNO CUIDALIA
+// ⭐ SPLASH SCREEN CINEMATOGRÁFICO CUIDALIA
 // ============================================
 
 .cuidalia-app-splash {
@@ -10,20 +10,20 @@
   height: 100dvh;
   min-height: 100vh;
   z-index: 999999;
-  background: linear-gradient(160deg, #FDFBF9 0%, #F7F2EE 52%, #F3ECE7 100%);
+  background: radial-gradient(circle at 20% 15%, #FFFDFB 0%, #FAF4F0 46%, #F1E6E2 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: max(20px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
            max(20px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
   overflow: hidden;
-  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
   user-select: none;
   cursor: pointer;
 
   &.splash-fade-out {
     opacity: 0;
-    transform: scale(1.02);
+    transform: scale(1.03);
     pointer-events: none;
   }
 }
@@ -33,107 +33,257 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, #520D2F 0%, #8E1B3A 45%, #D4AF37 78%, #FF6B55 100%);
-  z-index: 20;
+  height: 5px;
+  background: linear-gradient(90deg, #3C061F 0%, #7A192B 35%, #D4AF37 68%, #FF6B55 100%);
+  z-index: 30;
 }
 
+// ============================================
+// ESCENARIO ATMOSFÉRICO + RADAR
+// ============================================
 .splash-ambient-bg {
   position: absolute;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
 
-  .ambient-orb {
+  .ambient-aurora {
     position: absolute;
     border-radius: 50%;
     filter: blur(85px);
-    animation: orbDrift 7s ease-in-out infinite alternate;
+    animation: auroraFloat 8s ease-in-out infinite alternate;
 
-    &.orb-wine {
-      width: 440px;
-      height: 440px;
-      background: rgba(122, 25, 43, 0.09);
-      top: -140px;
-      right: -110px;
+    &.aurora-1 {
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, rgba(159, 34, 65, 0.16) 0%, rgba(159, 34, 65, 0) 70%);
+      top: -170px;
+      right: -130px;
     }
 
-    &.orb-gold {
-      width: 400px;
-      height: 400px;
-      background: rgba(212, 175, 55, 0.13);
-      bottom: -140px;
-      left: -100px;
-      animation-delay: 2.5s;
+    &.aurora-2 {
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.2) 0%, rgba(212, 175, 55, 0) 70%);
+      bottom: -160px;
+      left: -130px;
+      animation-delay: 2.2s;
+    }
+
+    &.aurora-3 {
+      width: 360px;
+      height: 360px;
+      background: radial-gradient(circle, rgba(255, 107, 85, 0.14) 0%, rgba(255, 107, 85, 0) 70%);
+      top: 42%;
+      left: 55%;
+      animation-delay: 4s;
     }
   }
 
-  .ambient-dots {
+  .ambient-mesh {
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(rgba(82, 13, 47, 0.065) 1px, transparent 1px);
-    background-size: 26px 26px;
-    mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.65) 0%, transparent 72%);
+    background-image:
+      radial-gradient(rgba(82, 13, 47, 0.08) 1px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.55) 0%, transparent 72%);
   }
+
+  .radar-rings {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 680px;
+    height: 680px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .radar-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1.5px solid rgba(159, 34, 65, 0.12);
+      animation: radarWave 3.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+
+      &.ring-1 {
+        width: 280px;
+        height: 280px;
+        animation-delay: 0s;
+      }
+
+      &.ring-2 {
+        width: 280px;
+        height: 280px;
+        border-color: rgba(212, 175, 55, 0.18);
+        animation-delay: 1.25s;
+      }
+
+      &.ring-3 {
+        width: 280px;
+        height: 280px;
+        animation-delay: 2.5s;
+      }
+    }
+  }
+}
+
+// ============================================
+// TARJETA HERO CENTRAL
+// ============================================
+.splash-stage {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 460px;
+  animation: stageReveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .splash-card {
   position: relative;
-  z-index: 10;
-  width: 100%;
-  max-width: 430px;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(82, 13, 47, 0.09);
-  border-radius: 28px;
-  padding: 36px 32px 28px;
+  overflow: hidden;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 251, 249, 0.9) 100%);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-radius: 32px;
+  padding: 32px 32px 26px;
+  border: 1.5px solid rgba(122, 25, 43, 0.11);
   box-shadow:
-    0 24px 60px rgba(82, 13, 47, 0.09),
-    0 4px 16px rgba(15, 23, 42, 0.04),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    0 32px 75px rgba(82, 13, 47, 0.13),
+    0 8px 24px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   gap: 18px;
-  animation: cardReveal 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+  .card-sheen {
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 75%;
+    height: 100%;
+    background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.65) 50%, transparent 100%);
+    transform: skewX(-20deg);
+    animation: sheenSweep 3.4s ease-in-out infinite;
+    pointer-events: none;
+  }
 }
 
-.splash-brand-block {
+.splash-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(82, 13, 47, 0.07) 0%, rgba(212, 175, 55, 0.13) 100%);
+  border: 1px solid rgba(122, 25, 43, 0.14);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  color: #6B1329;
+
+  .eyebrow-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #D4AF37;
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.25);
+  }
+}
+
+// ============================================
+// MEDALLÓN ORBITAL 3D + LOGO + ECG
+// ============================================
+.splash-brand-hero {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
+  width: 100%;
+}
 
-  .splash-emblem-ring {
-    width: 82px;
-    height: 82px;
-    border-radius: 24px;
-    background: linear-gradient(145deg, #FFF7F5 0%, #FDF2F5 100%);
-    border: 1.5px solid rgba(122, 25, 43, 0.14);
+.emblem-orbit-wrap {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .emblem-orbit-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 30px;
+    padding: 3px;
+    background: conic-gradient(from 0deg, #520D2F, #D4AF37, #FF6B55, #9F2241, #520D2F);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: orbitSpin 5.5s linear infinite;
+  }
+
+  .emblem-pulse-halo {
+    position: absolute;
+    inset: -8px;
+    border-radius: 36px;
+    background: radial-gradient(circle, rgba(159, 34, 65, 0.18) 0%, rgba(212, 175, 55, 0.08) 55%, transparent 75%);
+    filter: blur(10px);
+    animation: haloBreath 2.6s ease-in-out infinite alternate;
+  }
+
+  .emblem-core {
+    position: relative;
+    width: 90px;
+    height: 90px;
+    border-radius: 26px;
+    background: linear-gradient(155deg, #FFFFFF 0%, #FDF4F6 100%);
+    box-shadow:
+      0 14px 30px rgba(82, 13, 47, 0.16),
+      inset 0 2px 6px rgba(255, 255, 255, 0.9);
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow:
-      0 10px 26px rgba(122, 25, 43, 0.12),
-      0 0 0 6px rgba(122, 25, 43, 0.035);
-    animation: emblemBreath 3.2s ease-in-out infinite alternate;
+    animation: emblemFloat 3.4s ease-in-out infinite alternate;
 
     .splash-house-icon {
-      width: 56px;
-      height: 56px;
+      width: 62px;
+      height: 62px;
       object-fit: contain;
+      filter: drop-shadow(0 5px 10px rgba(82, 13, 47, 0.2));
     }
-  }
-
-  .splash-wordmark-img {
-    height: 36px;
-    width: auto;
-    object-fit: contain;
   }
 }
 
+.splash-wordmark-img {
+  height: 40px;
+  width: auto;
+  object-fit: contain;
+  margin-top: 2px;
+}
+
+.ecg-line-wrap {
+  width: 240px;
+  height: 30px;
+  margin: -4px 0 -4px;
+
+  .ecg-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .ecg-path-live {
+    stroke-dasharray: 340;
+    stroke-dashoffset: 340;
+    animation: ecgDraw 1.65s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+}
+
+// ============================================
+// SLOGAN EDITORIAL
+// ============================================
 .splash-tagline-wrap {
   display: flex;
   flex-direction: column;
@@ -141,73 +291,106 @@
   gap: 4px;
 
   .splash-slogan {
+    margin: 0;
     font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-    font-size: 16px;
+    font-size: 22px;
     font-weight: 800;
-    color: #520D2F;
-    letter-spacing: 0.2px;
+    letter-spacing: -0.4px;
+    background: linear-gradient(90deg, #3D0720 0%, #8E1B3A 55%, #C9962B 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
 
   .splash-sub-slogan {
+    margin: 0;
     font-size: 12.5px;
     font-weight: 600;
     color: #64748B;
-    letter-spacing: 0.15px;
   }
 }
 
-.splash-divider {
-  width: 56px;
-  height: 2.5px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, transparent 0%, #D4AF37 50%, transparent 100%);
-}
+// ============================================
+// PILARES CON ENTRADA ESCALONADA
+// ============================================
+.splash-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
 
-.splash-features-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  flex-wrap: wrap;
-
-  .splash-chip {
-    display: inline-flex;
+  .pillar-item {
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 5px;
-    padding: 5px 11px;
-    background: #FAF6F4;
-    border: 1px solid rgba(82, 13, 47, 0.1);
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 700;
-    color: #4A192C;
+    gap: 6px;
+    padding: 10px 6px;
+    border-radius: 16px;
+    background: #FFFFFF;
+    border: 1px solid rgba(82, 13, 47, 0.08);
+    box-shadow: 0 4px 14px rgba(82, 13, 47, 0.05);
+    opacity: 0;
+    transform: translateY(10px);
+    animation: pillarIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 
-    i {
-      color: #9F2241;
-      font-size: 10.5px;
+    &.pillar-1 { animation-delay: 0.12s; }
+    &.pillar-2 { animation-delay: 0.24s; }
+    &.pillar-3 { animation-delay: 0.36s; }
+
+    .pillar-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #520D2F 0%, #9F2241 100%);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      box-shadow: 0 5px 12px rgba(122, 25, 43, 0.24);
+    }
+
+    .pillar-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      white-space: nowrap;
     }
   }
 }
 
+// ============================================
+// BARRA DE PROGRESO PREMIUM
+// ============================================
 .splash-loader-wrap {
   width: 100%;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: 4px;
+  margin-top: 2px;
 
   .splash-progress-track {
     width: 100%;
-    height: 5px;
-    background: #EFE7E4;
+    height: 7px;
+    background: #F0E6E2;
     border-radius: 999px;
     overflow: hidden;
+    box-shadow: inset 0 1px 2px rgba(82, 13, 47, 0.08);
 
     .splash-progress-fill {
+      position: relative;
       height: 100%;
-      background: linear-gradient(90deg, #520D2F 0%, #9F2241 55%, #D4AF37 100%);
+      background: linear-gradient(90deg, #520D2F 0%, #9F2241 52%, #D4AF37 100%);
       border-radius: 999px;
-      transition: width 0.18s ease-out;
+      transition: width 0.2s ease-out;
+      overflow: hidden;
+
+      .progress-shimmer {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.65) 50%, transparent 100%);
+        animation: barShimmer 1.2s linear infinite;
+      }
     }
   }
 
@@ -215,14 +398,14 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 11.5px;
+    font-size: 12px;
     color: #64748B;
     font-weight: 600;
 
     .status-msg {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
     }
 
     .status-dot {
@@ -230,12 +413,13 @@
       height: 7px;
       border-radius: 50%;
       background: #9F2241;
-      box-shadow: 0 0 0 3px rgba(159, 34, 65, 0.18);
-      animation: dotPulse 1.1s ease-in-out infinite;
+      box-shadow: 0 0 0 4px rgba(159, 34, 65, 0.16);
+      animation: dotPulse 1s ease-in-out infinite;
     }
 
     .status-pct {
       font-weight: 800;
+      font-size: 13px;
       color: #520D2F;
       font-variant-numeric: tabular-nums;
     }
@@ -245,80 +429,113 @@
 .btn-skip-splash {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  margin-top: 2px;
-  background: transparent;
-  border: 1px solid rgba(82, 13, 47, 0.15);
-  color: #520D2F;
-  padding: 7px 16px;
+  gap: 8px;
+  background: linear-gradient(135deg, #520D2F 0%, #7A192B 100%);
+  border: none;
+  color: #FFFFFF;
+  padding: 9px 22px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
+  letter-spacing: 0.2px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  box-shadow: 0 10px 22px rgba(82, 13, 47, 0.24);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 
   i {
-    font-size: 10.5px;
+    font-size: 11px;
     transition: transform 0.2s ease;
   }
 
   &:hover {
-    background: #520D2F;
-    color: #FFFFFF;
-    border-color: #520D2F;
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px rgba(82, 13, 47, 0.34);
 
     i {
       transform: translateX(3px);
     }
   }
+
+  &:active {
+    transform: scale(0.97);
+  }
 }
 
+// ============================================
+// RESPONSIVE (MÓVIL, TABLET, HORIZONTAL)
+// ============================================
 @media (max-width: 480px) {
   .splash-card {
-    padding: 28px 20px 22px;
-    border-radius: 22px;
+    padding: 24px 18px 20px;
+    border-radius: 26px;
     gap: 14px;
   }
 
-  .splash-brand-block {
-    .splash-emblem-ring {
-      width: 72px;
-      height: 72px;
-      border-radius: 20px;
+  .splash-eyebrow {
+    font-size: 9.5px;
+    letter-spacing: 0.8px;
+    padding: 4px 11px;
+  }
+
+  .emblem-orbit-wrap {
+    width: 88px;
+    height: 88px;
+
+    .emblem-core {
+      width: 76px;
+      height: 76px;
+      border-radius: 22px;
 
       .splash-house-icon {
-        width: 48px;
-        height: 48px;
+        width: 52px;
+        height: 52px;
       }
-    }
-
-    .splash-wordmark-img {
-      height: 31px;
     }
   }
 
-  .splash-features-row .splash-chip {
-    font-size: 10.5px;
-    padding: 4px 9px;
+  .splash-wordmark-img {
+    height: 34px;
+  }
+
+  .splash-tagline-wrap .splash-slogan {
+    font-size: 19px;
+  }
+
+  .splash-pillars .pillar-item {
+    padding: 8px 4px;
+    border-radius: 13px;
+
+    .pillar-icon {
+      width: 26px;
+      height: 26px;
+      font-size: 11px;
+    }
+
+    .pillar-label {
+      font-size: 10px;
+    }
   }
 }
 
-@media (max-height: 540px) {
+@media (max-height: 560px) {
   .splash-card {
     padding: 18px 22px;
     gap: 10px;
   }
 
-  .splash-features-row,
-  .splash-divider {
+  .splash-pillars,
+  .ecg-line-wrap {
     display: none;
   }
 }
 
-@keyframes cardReveal {
+// ============================================
+// ANIMACIONES
+// ============================================
+@keyframes stageReveal {
   0% {
     opacity: 0;
-    transform: translateY(14px) scale(0.97);
+    transform: translateY(18px) scale(0.95);
   }
   100% {
     opacity: 1;
@@ -326,31 +543,75 @@
   }
 }
 
-@keyframes emblemBreath {
-  0% {
-    transform: translateY(0) scale(1);
-  }
-  100% {
-    transform: translateY(-4px) scale(1.02);
+@keyframes orbitSpin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
-@keyframes orbDrift {
+@keyframes emblemFloat {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-5px); }
+}
+
+@keyframes haloBreath {
+  0% { opacity: 0.55; transform: scale(0.95); }
+  100% { opacity: 1; transform: scale(1.08); }
+}
+
+@keyframes ecgDraw {
   0% {
-    transform: scale(1) translate(0, 0);
+    stroke-dashoffset: 340;
+    opacity: 0.35;
+  }
+  55% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  85% {
+    stroke-dashoffset: 0;
+    opacity: 1;
   }
   100% {
-    transform: scale(1.08) translate(16px, 12px);
+    stroke-dashoffset: -340;
+    opacity: 0.25;
   }
+}
+
+@keyframes radarWave {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.35);
+    opacity: 0;
+  }
+}
+
+@keyframes sheenSweep {
+  0%, 60% { left: -120%; }
+  100% { left: 160%; }
+}
+
+@keyframes pillarIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes barShimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes auroraFloat {
+  0% { transform: scale(1) translate(0, 0); }
+  100% { transform: scale(1.1) translate(18px, 14px); }
 }
 
 @keyframes dotPulse {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.45;
-    transform: scale(0.8);
-  }
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.78); }
 }
