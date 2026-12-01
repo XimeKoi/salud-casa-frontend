@@ -2545,11 +2545,17 @@ app-root {
   overflow-x: clip;
 }
 
-img,
-video,
-svg,
-canvas {
+img:not(.leaflet-tile):not(.leaflet-marker-icon):not(.leaflet-marker-shadow),
+video {
   max-width: 100%;
+}
+
+/* Proteger paneles internos de Leaflet (son 0x0 y un max-width:100% colapsa círculos, rutas y tiles) */
+.leaflet-container img,
+.leaflet-container svg,
+.leaflet-container canvas {
+  max-width: none !important;
+  max-height: none !important;
 }
 
 /* Evita que hijos de flex/grid empujen el ancho de la pantalla */

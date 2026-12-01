@@ -186,6 +186,10 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
   public streetViewUrl: SafeResourceUrl | null = null;
   public streetViewExternalUrl: string = '';
   private _streetViewListener: ((event: any) => void) | null = null;
+  private _seleccionarManzanaListener: ((event: any) => void) | null = null;
+  private _limpiarManzanaListener: (() => void) | null = null;
+  private _filtrarProximidadListener: ((event: any) => void) | null = null;
+  private _limpiarProximidadListener: (() => void) | null = null;
 
   // 📋 MODAL FICHA COMPLETA DEL PACIENTE (SUPERVISIÓN ENLACE)
   public mostrarModalFichaCompleta: boolean = false;
@@ -1063,25 +1067,29 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       });
     });
 
-    window.addEventListener('seleccionarManzana', (event: any) => {
+    this._seleccionarManzanaListener = (event: any) => {
       if (event.detail) {
-        this.activarColoniaEnMapa(event.detail);
+        this.ngZone.run(() => this.activarColoniaEnMapa(event.detail));
       }
-    });
+    };
+    window.addEventListener('seleccionarManzana', this._seleccionarManzanaListener);
 
-    window.addEventListener('limpiarManzanaSeleccionada', () => {
-      this.limpiarCapaManzana();
-    });
+    this._limpiarManzanaListener = () => {
+      this.ngZone.run(() => this.limpiarCapaManzana());
+    };
+    window.addEventListener('limpiarManzanaSeleccionada', this._limpiarManzanaListener);
 
-    window.addEventListener('filtrarPorProximidad', (event: any) => {
+    this._filtrarProximidadListener = (event: any) => {
       if (event.detail) {
-        this.activarFiltroProximidadEnMapa(event.detail);
+        this.ngZone.run(() => this.activarFiltroProximidadEnMapa(event.detail));
       }
-    });
+    };
+    window.addEventListener('filtrarPorProximidad', this._filtrarProximidadListener);
 
-    window.addEventListener('limpiarProximidad', () => {
-      this.limpiarCapaProximidad();
-    });
+    this._limpiarProximidadListener = () => {
+      this.ngZone.run(() => this.limpiarCapaProximidad());
+    };
+    window.addEventListener('limpiarProximidad', this._limpiarProximidadListener);
 
     this.subscriptions.push(
       this.store.select(state => state.app.filtrosPerfiles).subscribe(filtros => {
@@ -1146,6 +1154,22 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this._editarPacienteListener) {
       window.removeEventListener('editarPacientePopup', this._editarPacienteListener);
       this._editarPacienteListener = null;
+    }
+    if (this._seleccionarManzanaListener) {
+      window.removeEventListener('seleccionarManzana', this._seleccionarManzanaListener);
+      this._seleccionarManzanaListener = null;
+    }
+    if (this._limpiarManzanaListener) {
+      window.removeEventListener('limpiarManzanaSeleccionada', this._limpiarManzanaListener);
+      this._limpiarManzanaListener = null;
+    }
+    if (this._filtrarProximidadListener) {
+      window.removeEventListener('filtrarPorProximidad', this._filtrarProximidadListener);
+      this._filtrarProximidadListener = null;
+    }
+    if (this._limpiarProximidadListener) {
+      window.removeEventListener('limpiarProximidad', this._limpiarProximidadListener);
+      this._limpiarProximidadListener = null;
     }
     if (this.grupoTodasLasZonas) {
       try { this.map?.removeLayer(this.grupoTodasLasZonas); } catch (e) { }
@@ -1457,9 +1481,11 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     const color = detail.color || '#9F2241';
     const nombre = detail.nombre || detail.colonia || 'Colonia';
 
-    const pacientesConCoords = pacientes.filter((p: any) =>
-      p.lat && p.lng && p.lat !== 0 && p.lng !== 0
-    );
+    const pacientesConCoords = pacientes.filter((p: any) => {
+      const lat = Number(p.lat);
+      const lng = Number(p.lng);
+      return Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0;
+    });
 
     if (pacientesConCoords.length === 0) {
       console.warn(`⚠️ La colonia "${nombre}" no tiene coordenadas válidas`);
@@ -1483,7 +1509,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     this.pacientes = pacientesConCoords;
     this.agregarMarcadoresPacientes(false);
 
-    const latLngs = pacientesConCoords.map((p: any) => L.latLng(p.lat, p.lng));
+    const latLngs = pacientesConCoords.map((p: any) => L.latLng(Number(p.lat), Number(p.lng)));
     const bounds = L.latLngBounds(latLngs);
     const center = bounds.getCenter();
 
