@@ -70,12 +70,12 @@ export class AppComponent implements OnInit {
       this.splashProgreso.update(p => {
         if (p < 36) {
           this.splashEstadoTexto.set('Inicializando plataforma médica...');
+          return p + 14;
+        } else if (p < 76) {
+          this.splashEstadoTexto.set('Conectando red territorial León...');
           return p + 16;
-        } else if (p < 74) {
-          this.splashEstadoTexto.set('Sincronizando mapa y expedientes...');
-          return p + 18;
         } else if (p < 96) {
-          this.splashEstadoTexto.set('¡Cercanía que cuida!');
+          this.splashEstadoTexto.set('¡Bienvenido a Cuidalia!');
           return 100;
         } else {
           clearInterval(intervalo);
@@ -83,7 +83,7 @@ export class AppComponent implements OnInit {
           return 100;
         }
       });
-    }, 180);
+    }, 185);
   }
 
   finalizarSplash() {

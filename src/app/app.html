@@ -1,110 +1,164 @@
-<!-- ⭐ SPLASH SCREEN CINEMATOGRÁFICO CUIDALIA -->
+<!-- ⭐ SPLASH SCREEN CINEMATOGRÁFICO DE LUJO — CUIDALIA -->
 <div class="cuidalia-app-splash" *ngIf="mostrarSplash()" [class.splash-fade-out]="splashAnimandoSalida()"
   (click)="omitirSplash()">
 
-  <!-- Barra institucional superior con brillo -->
-  <div class="splash-top-accent"></div>
+  <!-- Filigrana institucional superior e inferior -->
+  <div class="splash-top-ribbon"></div>
 
-  <!-- Escenario atmosférico con aurora + ondas de radar GPS -->
-  <div class="splash-ambient-bg">
-    <div class="ambient-aurora aurora-1"></div>
-    <div class="ambient-aurora aurora-2"></div>
-    <div class="ambient-aurora aurora-3"></div>
-    <div class="ambient-mesh"></div>
+  <!-- Escenario Full-Bleed: Mapa topográfico animado + Beacons GPS + Aurora -->
+  <div class="splash-backdrop" aria-hidden="true">
+    <div class="aurora-layer aurora-rose"></div>
+    <div class="aurora-layer aurora-champagne"></div>
+    <div class="aurora-layer aurora-coral"></div>
 
-    <!-- Ondas de radar territorial / pulso -->
-    <div class="radar-rings">
-      <span class="radar-ring ring-1"></span>
-      <span class="radar-ring ring-2"></span>
-      <span class="radar-ring ring-3"></span>
-    </div>
+    <!-- Mapa topográfico / red territorial estilizada -->
+    <svg class="topo-map-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+      <defs>
+        <radialGradient id="topoFade" cx="50%" cy="50%" r="58%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+          <stop offset="65%" stop-color="#ffffff" stop-opacity="0.55" />
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+        </radialGradient>
+        <mask id="topoMask">
+          <rect width="1440" height="900" fill="url(#topoFade)" />
+        </mask>
+      </defs>
+      <g mask="url(#topoMask)">
+        <!-- Curvas topográficas suaves -->
+        <path class="topo-line tl-1" d="M-40 620 C240 520, 410 730, 720 600 C1020 475, 1180 650, 1480 540" />
+        <path class="topo-line tl-2" d="M-40 460 C210 340, 480 510, 760 400 C1040 290, 1220 440, 1480 350" />
+        <path class="topo-line tl-3" d="M-40 280 C260 190, 520 350, 810 220 C1080 100, 1260 250, 1480 180" />
+        <path class="topo-line tl-4" d="M-40 770 C300 680, 580 820, 880 710 C1140 615, 1290 760, 1480 690" />
+        <!-- Rutas territoriales diagonales -->
+        <path class="topo-route tr-1" d="M180 860 Q460 560 720 450 T1260 120" />
+        <path class="topo-route tr-2" d="M120 160 Q480 360 720 450 T1320 790" />
+        <!-- Puntos GPS iluminados -->
+        <g class="gps-node gn-1" transform="translate(270 310)">
+          <circle r="14" class="gps-ring" />
+          <circle r="4" class="gps-core" />
+        </g>
+        <g class="gps-node gn-2" transform="translate(1150 245)">
+          <circle r="16" class="gps-ring" />
+          <circle r="4.5" class="gps-core" />
+        </g>
+        <g class="gps-node gn-3" transform="translate(330 660)">
+          <circle r="13" class="gps-ring" />
+          <circle r="3.8" class="gps-core" />
+        </g>
+        <g class="gps-node gn-4" transform="translate(1090 640)">
+          <circle r="15" class="gps-ring" />
+          <circle r="4.2" class="gps-core" />
+        </g>
+        <g class="gps-node gn-5" transform="translate(960 390)">
+          <circle r="11" class="gps-ring" />
+          <circle r="3.5" class="gps-core" />
+        </g>
+      </g>
+    </svg>
   </div>
 
-  <!-- Tarjeta Hero Central -->
-  <div class="splash-stage" (click)="$event.stopPropagation()">
-    <div class="splash-card">
-      <div class="card-sheen"></div>
+  <!-- Contenido Hero sin caja pesada (flota en el espacio) -->
+  <div class="splash-hero-layout" (click)="$event.stopPropagation()">
 
-      <!-- Insignia superior institucional -->
-      <div class="splash-eyebrow">
-        <span class="eyebrow-dot"></span>
-        <span>SALUD CASA POR CASA · DISTRITO 03 LEÓN</span>
+    <!-- Encabezado institucional discreto y elegante -->
+    <div class="splash-top-badge">
+      <span class="badge-star">✦</span>
+      <span>SALUD CASA POR CASA · DISTRITO 03 LEÓN</span>
+      <span class="badge-star">✦</span>
+    </div>
+
+    <!-- Pieza Central: Brújula Orbital + Medallón 3D + Ondas -->
+    <div class="splash-centerpiece">
+      <div class="compass-assembly">
+        <!-- Ondas expansivas suaves -->
+        <span class="pulse-wave pw-1"></span>
+        <span class="pulse-wave pw-2"></span>
+        <span class="pulse-wave pw-3"></span>
+
+        <!-- Anillo exterior graduado (brújula dorada giratoria) -->
+        <svg class="compass-dial-outer" viewBox="0 0 240 240" fill="none">
+          <circle cx="120" cy="120" r="112" stroke="rgba(212, 175, 55, 0.42)" stroke-width="1.2" stroke-dasharray="3 7" />
+          <circle cx="120" cy="120" r="98" stroke="rgba(122, 25, 43, 0.16)" stroke-width="1" stroke-dasharray="28 18 6 18" />
+          <!-- Puntos cardinales dorados -->
+          <circle cx="120" cy="8" r="3.2" fill="#D4AF37" />
+          <circle cx="232" cy="120" r="3.2" fill="#9F2241" />
+          <circle cx="120" cy="232" r="3.2" fill="#D4AF37" />
+          <circle cx="8" cy="120" r="3.2" fill="#9F2241" />
+        </svg>
+
+        <!-- Anillo interior metálico contrarrotante -->
+        <div class="compass-arc-inner"></div>
+
+        <!-- Medallón de porcelana 3D con brillo especular -->
+        <div class="medallion-3d">
+          <div class="medallion-glint"></div>
+          <img src="cuidalia-casa-cuidados.png" alt="Cuidalia" class="medallion-house" />
+        </div>
       </div>
 
-      <!-- Medallón 3D con anillo orbital giratorio -->
-      <div class="splash-brand-hero">
-        <div class="emblem-orbit-wrap">
-          <div class="emblem-orbit-ring"></div>
-          <div class="emblem-pulse-halo"></div>
-          <div class="emblem-core">
-            <img src="cuidalia-casa-cuidados.png" alt="Cuidalia" class="splash-house-icon" />
-          </div>
-        </div>
+      <!-- Identidad tipográfica principal -->
+      <div class="brand-lockup">
+        <img src="cuidalia-wordmark.png" alt="Cuidalia" class="brand-wordmark" />
 
-        <img src="cuidalia-wordmark.png" alt="Cuidalia" class="splash-wordmark-img" />
-
-        <!-- Línea de pulso ECG animada -->
-        <div class="ecg-line-wrap" aria-hidden="true">
-          <svg viewBox="0 0 260 34" class="ecg-svg" fill="none">
+        <!-- Monitor de latido ECG con trazo vivo -->
+        <div class="ecg-monitor" aria-hidden="true">
+          <svg viewBox="0 0 320 40" class="ecg-svg" fill="none">
             <defs>
-              <linearGradient id="cuidaliaEcgGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#520D2F" stop-opacity="0.15" />
-                <stop offset="35%" stop-color="#9F2241" stop-opacity="1" />
-                <stop offset="65%" stop-color="#D4AF37" stop-opacity="1" />
-                <stop offset="100%" stop-color="#FF6B55" stop-opacity="0.2" />
+              <linearGradient id="cuidaliaPulseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#520D2F" stop-opacity="0" />
+                <stop offset="25%" stop-color="#9F2241" stop-opacity="0.95" />
+                <stop offset="60%" stop-color="#D4AF37" stop-opacity="1" />
+                <stop offset="85%" stop-color="#FF6B55" stop-opacity="0.95" />
+                <stop offset="100%" stop-color="#FF6B55" stop-opacity="0" />
               </linearGradient>
+              <filter id="ecgGlow" x="-20%" y="-40%" width="140%" height="180%">
+                <feGaussianBlur stdDeviation="2.2" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
             </defs>
-            <path class="ecg-path-bg" d="M2 18 H78 L90 18 L99 6 L110 30 L121 3 L132 24 L141 18 H258"
-              stroke="rgba(82, 13, 47, 0.1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-            <path class="ecg-path-live" d="M2 18 H78 L90 18 L99 6 L110 30 L121 3 L132 24 L141 18 H258"
-              stroke="url(#cuidaliaEcgGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M4 21 H102 L114 21 L124 8 L136 35 L149 3 L161 28 L171 21 H316"
+              stroke="rgba(82, 13, 47, 0.08)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            <path class="ecg-trace-live" d="M4 21 H102 L114 21 L124 8 L136 35 L149 3 L161 28 L171 21 H316"
+              stroke="url(#cuidaliaPulseGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"
+              filter="url(#ecgGlow)" />
           </svg>
         </div>
+
+        <h1 class="hero-slogan">Cercanía que cuida</h1>
+        <p class="hero-subtitle">Atención Médica Domiciliaria · Cobertura Territorial Inteligente</p>
+      </div>
+    </div>
+
+    <!-- Dock inferior flotante estilo Glass Luxury -->
+    <div class="splash-dock">
+      <div class="dock-meta-row">
+        <span class="dock-status">
+          <span class="live-beacon"></span>
+          <span>{{ splashEstadoTexto() }}</span>
+        </span>
+        <span class="dock-pct">{{ splashProgreso() }}%</span>
       </div>
 
-      <!-- Slogan de Marca -->
-      <div class="splash-tagline-wrap">
-        <h1 class="splash-slogan">Cercanía que cuida</h1>
-        <p class="splash-sub-slogan">Plataforma Inteligente de Atención Médica Domiciliaria</p>
-      </div>
-
-      <!-- 3 Mini-Cards de Pilares con entrada escalonada -->
-      <div class="splash-pillars">
-        <div class="pillar-item pillar-1">
-          <span class="pillar-icon"><i class="fas fa-map-location-dot"></i></span>
-          <span class="pillar-label">Mapa GPS</span>
-        </div>
-        <div class="pillar-item pillar-2">
-          <span class="pillar-icon"><i class="fas fa-user-nurse"></i></span>
-          <span class="pillar-label">Enfermería</span>
-        </div>
-        <div class="pillar-item pillar-3">
-          <span class="pillar-icon"><i class="fas fa-shield-heart"></i></span>
-          <span class="pillar-label">Seguimiento</span>
-        </div>
-      </div>
-
-      <!-- Progreso con shimmer -->
-      <div class="splash-loader-wrap">
-        <div class="splash-progress-track">
-          <div class="splash-progress-fill" [style.width.%]="splashProgreso()">
-            <span class="progress-shimmer"></span>
-          </div>
-        </div>
-        <div class="splash-status-row">
-          <span class="status-msg">
-            <span class="status-dot"></span>
-            {{ splashEstadoTexto() }}
-          </span>
-          <span class="status-pct">{{ splashProgreso() }}%</span>
+      <div class="dock-track">
+        <div class="dock-fill" [style.width.%]="splashProgreso()">
+          <span class="dock-shimmer"></span>
         </div>
       </div>
 
-      <!-- Acción directa -->
-      <button type="button" class="btn-skip-splash" (click)="omitirSplash()">
-        <span>Ingresar ahora</span>
-        <i class="fas fa-arrow-right"></i>
-      </button>
+      <div class="dock-footer-row">
+        <div class="dock-tags">
+          <span><i class="fas fa-location-crosshairs"></i> GPS</span>
+          <span><i class="fas fa-user-nurse"></i> Enfermería</span>
+          <span><i class="fas fa-heart-pulse"></i> Expedientes</span>
+        </div>
+        <button type="button" class="btn-enter-now" (click)="omitirSplash()">
+          <span>Entrar</span>
+          <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
     </div>
   </div>
 </div>
