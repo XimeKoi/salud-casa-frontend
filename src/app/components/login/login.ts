@@ -555,7 +555,7 @@ export class LoginComponent implements OnInit {
         }
 
         // 3. LUIS FERNANDO ORTEGA RAMIREZ (ID: 38)
-        const esLuis = ['LUIS', 'OARL950212MGTMRN01', '4024', '11020_LEON_36', '11020_LEON_63', 'LUIS.ORTEGA', 'LUIS_ORTEGA', 'LUIS FERNANDO ORTEGA', 'LUIS FERNANDO ORTEGA RAMIREZ'].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
+        const esLuis = ['LUIS', 'OARL950212MGTMRN01', '4024', '11020_LEON_36', '11020_LEON_64', 'LUIS.ORTEGA', 'LUIS_ORTEGA', 'LUIS FERNANDO ORTEGA', 'LUIS FERNANDO ORTEGA RAMIREZ'].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
         if (esLuis) {
           const luisUser = {
             id: 38,
@@ -603,7 +603,7 @@ export class LoginComponent implements OnInit {
         }
 
         // 4. MARIA DEL ROSARIO OLIVARES ALVAREZ (ID: 54)
-        const esRosario = ['ROSARIO', 'OIAR890315MGTLRN02', '4025', '11020_LEON_32', '11020_LEON_ 32', '11020_LEON_68', 'ROSARIO.OLIVARES', 'ROSARIO_OLIVARES', 'MARIA DEL ROSARIO OLIVARES', 'MARIA DEL ROSARIO OLIVARES ALVAREZ'].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
+        const esRosario = ['ROSARIO', 'OIAR890315MGTLRN02', '4025', '11020_LEON_32', '11020_LEON_ 32', '11020_LEON_29', 'ROSARIO.OLIVARES', 'ROSARIO_OLIVARES', 'MARIA DEL ROSARIO OLIVARES', 'MARIA DEL ROSARIO OLIVARES ALVAREZ'].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
         if (esRosario) {
           const rosarioUser = {
             id: 54,
@@ -1084,7 +1084,7 @@ export class LoginComponent implements OnInit {
 
 
         // 14. ULISES ISRAEL RUVALCABA MEDINA (ID: 61)
-        const esUlises = ['ULISES', 'RUMU961011HGTVSL00', '152777', 'LEON-10', 'LEON10', '11020_LEON_10', 'ULISES.RUVALCABA', 'ULISES_RUVALCABA', '12487458', '4774567890', 'B3A4F_ULISES_ISRAEL_RUVALCABA_MEDINA'].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
+        const esUlises = ['ULISES', 'RUMU961011HGTVSL00', '152777', 'LEON-10', 'LEON10', '11020_LEON_10', 'ULISES.RUVALCABA', 'ULISES_RUVALCABA', 'B3A4F_ULISES_ISRAEL_RUVALCABA_MEDINA'].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
         if (esUlises) {
           const ulisesUser = {
             id: 61,
@@ -1132,7 +1132,7 @@ export class LoginComponent implements OnInit {
         }
 
         // 15. LAURA MONJARAZ OLVERA (ID: 48)
-        const esLaura = ['LAURA', 'MOOL920406MGNNLR04', '4032', 'LEON-287', 'LEON287', '11020_LEON_287', 'LAURA.MONJARAZ', 'LAURA_MONJARAZ', '12487458', '4774567890', 'D1350_LAURA_MONJARAZ_OLVERA'].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
+        const esLaura = ['LAURA', 'MOOL920406MGNNLR04', '4032', 'LEON-287', 'LEON287', '11020_LEON_287', 'LAURA.MONJARAZ', 'LAURA_MONJARAZ', 'D1350_LAURA_MONJARAZ_OLVERA'].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
         if (esLaura) {
           const lauraUser = {
             id: 48,
@@ -1180,7 +1180,7 @@ export class LoginComponent implements OnInit {
         }
 
         // 16. MA GUADALUPE PERALES ALFEREZ (ID: 65)
-        const esPerales = ['PERALES', 'PEAM800101MGTLLP01', '152781', 'LEON-25', 'LEON25', '11020_LEON_25', 'MA.PERALES', 'MA_PERALES', 'MA GUADALUPE PERALES', 'GUADALUPE PERALES', '12487458', '4774567890', 'C92A1_MA_GUADALUPE_PERALES_ALFEREZ'].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
+        const esPerales = ['PERALES', 'PEAM800101MGTLLP01', '152781', 'LEON-25', 'LEON25', '11020_LEON_25', 'MA.PERALES', 'MA_PERALES', 'MA GUADALUPE PERALES', 'GUADALUPE PERALES', 'C92A1_MA_GUADALUPE_PERALES_ALFEREZ'].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
         if (esPerales) {
           const peralesUser = {
             id: 65,
@@ -1228,7 +1228,7 @@ export class LoginComponent implements OnInit {
         }
 
         // 17. SILVIA ELIZABETH MARTINEZ RAMIREZ (ID: 64)
-        const esSilvia = ['SILVIA', 'MARS850515MGTTML02', '152780', 'LEON-252', 'LEON252', '11020_LEON_252', 'SILVIA.MARTINEZ', 'SILVIA_MARTINEZ', 'SILVIA ELIZABETH MARTINEZ', 'SILVIA ELIZABETH', 'SILVIA.ELIZABETH', '12487458', '4774567890', 'E418B_SILVIA_ELIZABETH_MARTINEZ_RAMIREZ'].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
+        const esSilvia = ['SILVIA', 'MARS850515MGTTML02', '152780', 'LEON-252', 'LEON252', '11020_LEON_252', 'SILVIA.MARTINEZ', 'SILVIA_MARTINEZ', 'SILVIA ELIZABETH MARTINEZ', 'SILVIA ELIZABETH', 'SILVIA.ELIZABETH', 'E418B_SILVIA_ELIZABETH_MARTINEZ_RAMIREZ'].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
         if (esSilvia) {
           const silviaUser = {
             id: 64,
@@ -1276,7 +1276,7 @@ export class LoginComponent implements OnInit {
         }
 
         // 18. LAURA ELENA LOPEZ LOPEZ (ID: 35)
-        const esLauraElena = ['LAURA ELENA', 'LOLL850815MGTPLR01', '141895', '11 LEON 227', '11LEON227', '11020_LEON_35', 'LAURA.ELENA', 'LAURA_ELENA', 'LAURA ELENA LOPEZ', '12487458', '4774567890', 'E318A_LAURA_ELENA_LOPEZ_LOPEZ'].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
+        const esLauraElena = ['LAURA ELENA', 'LOLL850815MGTPLR01', '141895', '11 LEON 227', '11LEON227', '11020_LEON_35', 'LAURA.ELENA', 'LAURA_ELENA', 'LAURA ELENA LOPEZ', 'E318A_LAURA_ELENA_LOPEZ_LOPEZ'].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
         if (esLauraElena) {
           const lauraElenaUser = {
             id: 35,
@@ -1324,7 +1324,7 @@ export class LoginComponent implements OnInit {
         }
 
         // 19. ELVIA ANDREA DOMINGUEZ VERA (ID: 63)
-        const esElviaAndrea = ['ELVIA ANDREA', 'ELVIA', 'ANDREA', 'DOVE930101MGTMRL01', '152779', 'LEON-261', 'LEON261', '11020_LEON_63', 'ELVIA.DOMINGUEZ', 'ELVIA_DOMINGUEZ', 'ELVIA ANDREA DOMINGUEZ', '12487458', '4774567890', 'D8471_ELVIA_ANDREA_DOMINGUEZ_VERA'].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
+        const esElviaAndrea = ['ELVIA ANDREA', 'ELVIA', 'ANDREA', 'DOVE930101MGTMRL01', '152779', 'LEON-261', 'LEON261', '11020_LEON_63', 'ELVIA.DOMINGUEZ', 'ELVIA_DOMINGUEZ', 'ELVIA ANDREA DOMINGUEZ', 'D8471_ELVIA_ANDREA_DOMINGUEZ_VERA'].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
         if (esElviaAndrea) {
           const elviaUser = {
             id: 63,
@@ -1371,13 +1371,13 @@ export class LoginComponent implements OnInit {
           return;
         }
 
-        // 20. MARIA DEL ROSARIO RAMIREZ GUTIERREZ (ID: 62)
-        const esRosarioRamirez = ['ROSARIO RAMIREZ', 'RAGR820315MGTMLR01', '152778', '11 LEON 293', '11LEON293', '11020_LEON_62', 'ROSARIO.RAMIREZ', 'ROSARIO_RAMIREZ', 'MARIA DEL ROSARIO RAMIREZ', '12487458', '4774567890', 'C7352_MARIA_DEL_ROSARIO_RAMIREZ_GUTIERREZ'].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
+        // 20. MARIA DEL ROSARIO RAMIREZ GUTIERREZ (ID: 50)
+        const esRosarioRamirez = ['ROSARIO RAMIREZ', 'RAGR820315MGTMLR01', '152778', 'ROSARIO.RAMIREZ', 'ROSARIO_RAMIREZ', 'MARIA DEL ROSARIO RAMIREZ', 'C7352_MARIA_DEL_ROSARIO_RAMIREZ_GUTIERREZ'].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
         if (esRosarioRamirez) {
           const rosarioUser = {
-            id: 62,
+            id: 50,
             id_usuario: 50,
-            id_personal_enfermeria: 62,
+            id_personal_enfermeria: 50,
             username: 'rosario.ramirez',
             nombre: 'MARIA DEL ROSARIO',
             apellidos: 'RAMIREZ GUTIERREZ',
@@ -1386,7 +1386,7 @@ export class LoginComponent implements OnInit {
             role: 'enfermera',
             rol: 'enfermera',
             zona: '11 LEON 293',
-            zs: 5,
+            zs: 6,
             distrito: 'DISTRITO 03',
             region: 'LEON',
             id_interno: '152778',
@@ -1396,8 +1396,8 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_62', JSON.stringify(PACIENTES_ROSARIO_RAMIREZ_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_62', JSON.stringify(PACIENTES_ROSARIO_RAMIREZ_DEFAULT));
+            localStorage.setItem('cuidalia_pacientes_raw_50', JSON.stringify(PACIENTES_ROSARIO_RAMIREZ_DEFAULT));
+            localStorage.setItem('cuidalia_map_pacientes_50', JSON.stringify(PACIENTES_ROSARIO_RAMIREZ_DEFAULT));
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: rosarioUser.username },
@@ -1468,7 +1468,7 @@ export class LoginComponent implements OnInit {
         }
 
         // 22. JAQUELINE LEDEZMA MORALES (ID: 55)
-        const esJaqueline = ['JAQUELINE', 'JACQUELINE', 'LEMJ951120MGTDRS00', '141915', '11 LEON 30', '11LEON30', '11020_LEON_55', 'JAQUELINE.LEDEZMA', 'JAQUELINE_LEDEZMA', '15257361', '4772895690', '8E55C_JAQUELINE_LEDEZMA_MORALES'].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
+        const esJaqueline = ['JAQUELINE', 'JACQUELINE', 'LEMJ951120MGTDRS00', '141915', '11 LEON 30', '11LEON30', '11020_LEON_30', 'JAQUELINE.LEDEZMA', 'JAQUELINE_LEDEZMA', '15257361', '4772895690', '8E55C_JAQUELINE_LEDEZMA_MORALES'].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
         if (esJaqueline) {
           const jaquelineUser = {
             id: 55,
