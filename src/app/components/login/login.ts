@@ -459,7 +459,7 @@ export class LoginComponent implements OnInit {
         }
 
         // 1. YATANA JOSELIN GOMEZ MEDINA (ID: 7)
-        const esYatana = ['YATANA', 'GOMY921013MGTMDTA4', 'GOMY051013MGTMDTA6', '67010', '11020_LEON_7', 'YATANA.GOMEZ', 'YATANA JOSELIN GOMEZ MEDINA'].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
+        const esYatana = ['YATANA', 'GOMY921013MGTMDTA4', 'GOMY051013MGTMDTA6', '67010', 'YATANA.GOMEZ', 'YATANA JOSELIN GOMEZ MEDINA', "11020_LEON_232", "11 LEON 232"].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
         if (esYatana) {
           const yatanaUser = {
             id: 7,
@@ -472,7 +472,7 @@ export class LoginComponent implements OnInit {
             curp: 'GOMY921013MGTMDTA4',
             role: 'enfermera',
             rol: 'enfermera',
-            zona: '11 LEON 7',
+            zona: '11 LEON 232',
             zs: 6,
             distrito: 'DISTRITO 03',
             region: 'LEON',
@@ -497,7 +497,7 @@ export class LoginComponent implements OnInit {
           Swal.fire({
             icon: 'success',
             title: 'Bienvenida Yatana Joselin',
-            text: 'Acceso autorizado - Zona 11 LEON 7 (666 pacientes cargados)',
+            text: 'Acceso autorizado - Zona 11 LEON 232 (666 pacientes cargados)',
             timer: 2000,
             showConfirmButton: false,
             confirmButtonColor: '#7A192B'
@@ -593,7 +593,7 @@ export class LoginComponent implements OnInit {
           Swal.fire({
             icon: 'success',
             title: 'Bienvenido Luis Fernando',
-            text: 'Acceso autorizado - Zona 11 LEON 63 (472 pacientes cargados)',
+            text: 'Acceso autorizado - Zona 11 LEON 64 (472 pacientes cargados)',
             timer: 2000,
             showConfirmButton: false,
             confirmButtonColor: '#7A192B'
@@ -616,7 +616,7 @@ export class LoginComponent implements OnInit {
             curp: 'OIAR890315MGTLRN02',
             role: 'enfermera',
             rol: 'enfermera',
-            zona: '11 LEON 87',
+            zona: '11 LEON 29',
             zs: 6,
             distrito: 'DISTRITO 03',
             region: 'LEON',
@@ -641,7 +641,7 @@ export class LoginComponent implements OnInit {
           Swal.fire({
             icon: 'success',
             title: 'Bienvenida María del Rosario',
-            text: 'Acceso autorizado - Zona 11 LEON 68 (456 pacientes cargados)',
+            text: 'Acceso autorizado - Zona 11 LEON 29 (456 pacientes cargados)',
             timer: 2000,
             showConfirmButton: false,
             confirmButtonColor: '#7A192B'
@@ -1035,7 +1035,7 @@ export class LoginComponent implements OnInit {
         }
 
         // 13. GUILLERMO JOAQUIN PEÑA HERNANDEZ (ID: 58)
-        const esGuillermo = ['GUILLERMO', 'PEHG981019HDFXRL07', '159624', '11020_LEON_19', 'GUILLERMO.PENA', 'GUILLERMO_PENA', 'GUILLERMO JOAQUIN PEÑA', 'GUILLERMO JOAQUIN PEÑA HERNANDEZ', 'LEON19_GUILLERMO', '38FA5_GUILLERMO_JOAQUIN_PENA_HERNANDEZ'].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
+        const esGuillermo = ['GUILLERMO', 'PEHG981019HDFXRL07', '159624', 'GUILLERMO.PENA', 'GUILLERMO_PENA', 'GUILLERMO JOAQUIN PEÑA', 'GUILLERMO JOAQUIN PEÑA HERNANDEZ', '38FA5_GUILLERMO_JOAQUIN_PENA_HERNANDEZ', "11020_LEON_6", "11 LEON 6", "LEON6_GUILLERMO"].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
         if (esGuillermo) {
           const guillermoUser = {
             id: 58,
@@ -1048,7 +1048,7 @@ export class LoginComponent implements OnInit {
             curp: 'PEHG981019HDFXRL07',
             role: 'enfermera',
             rol: 'enfermera',
-            zona: '11 LEON 19',
+            zona: '11 LEON 6',
             zs: 6,
             distrito: 'DISTRITO 03',
             region: '5-LEON',
@@ -1073,7 +1073,7 @@ export class LoginComponent implements OnInit {
           Swal.fire({
             icon: 'success',
             title: 'Bienvenido Guillermo Joaquin Peña Hernandez',
-            text: 'Acceso autorizado - Zona 11 LEON 19 (479 pacientes cargados)',
+            text: 'Acceso autorizado - Zona 11 LEON 6 (479 pacientes cargados)',
             timer: 2000,
             showConfirmButton: false,
             confirmButtonColor: '#7A192B'
@@ -1097,7 +1097,7 @@ export class LoginComponent implements OnInit {
             curp: 'RUMU961011HGTVSL00',
             role: 'enfermera',
             rol: 'enfermera',
-            zona: 'LEON-10',
+            zona: '11 LEON 10',
             zs: 5,
             distrito: 'DISTRITO 03',
             region: 'LEON',
@@ -1122,7 +1122,7 @@ export class LoginComponent implements OnInit {
           Swal.fire({
             icon: 'success',
             title: 'Bienvenido Ulises Israel',
-            text: 'Acceso autorizado - Zona LEON-10 (523 pacientes cargados)',
+            text: 'Acceso autorizado - Zona 11 LEON 10 (523 pacientes cargados)',
             timer: 2000,
             showConfirmButton: false,
             confirmButtonColor: '#7A192B'
@@ -1145,7 +1145,7 @@ export class LoginComponent implements OnInit {
             curp: 'MOOL920406MGNNLR04',
             role: 'enfermera',
             rol: 'enfermera',
-            zona: 'LEON-287',
+            zona: '11 LEON 287',
             zs: 5,
             distrito: 'DISTRITO 03',
             region: 'LEON',
@@ -1170,7 +1170,7 @@ export class LoginComponent implements OnInit {
           Swal.fire({
             icon: 'success',
             title: 'Bienvenida Laura',
-            text: 'Acceso autorizado - Zona LEON-287 (509 pacientes cargados)',
+            text: 'Acceso autorizado - Zona 11 LEON 287 (509 pacientes cargados)',
             timer: 2000,
             showConfirmButton: false,
             confirmButtonColor: '#7A192B'
@@ -1193,7 +1193,7 @@ export class LoginComponent implements OnInit {
             curp: 'PEAM800101MGTLLP01',
             role: 'enfermera',
             rol: 'enfermera',
-            zona: 'LEON-25',
+            zona: '11 LEON 25',
             zs: 5,
             distrito: 'DISTRITO 03',
             region: 'LEON',
@@ -1218,7 +1218,7 @@ export class LoginComponent implements OnInit {
           Swal.fire({
             icon: 'success',
             title: 'Bienvenida Ma Guadalupe Perales Alferez',
-            text: 'Acceso autorizado - Zona LEON-25 (557 pacientes cargados)',
+            text: 'Acceso autorizado - Zona 11 LEON 25 (557 pacientes cargados)',
             timer: 2000,
             showConfirmButton: false,
             confirmButtonColor: '#7A192B'
@@ -1241,7 +1241,7 @@ export class LoginComponent implements OnInit {
             curp: 'MARS850515MGTTML02',
             role: 'enfermera',
             rol: 'enfermera',
-            zona: 'LEON-252',
+            zona: '11 LEON 252',
             zs: 5,
             distrito: 'DISTRITO 03',
             region: 'LEON',
@@ -1266,7 +1266,7 @@ export class LoginComponent implements OnInit {
           Swal.fire({
             icon: 'success',
             title: 'Bienvenida Silvia Elizabeth Martinez Ramirez',
-            text: 'Acceso autorizado - Zona LEON-252 (536 pacientes cargados)',
+            text: 'Acceso autorizado - Zona 11 LEON 252 (536 pacientes cargados)',
             timer: 2000,
             showConfirmButton: false,
             confirmButtonColor: '#7A192B'
@@ -1337,7 +1337,7 @@ export class LoginComponent implements OnInit {
             curp: 'DOVE930101MGTMRL01',
             role: 'enfermera',
             rol: 'enfermera',
-            zona: 'LEON-261',
+            zona: '11 LEON 261',
             zs: 5,
             distrito: 'DISTRITO 03',
             region: 'LEON',
@@ -1362,7 +1362,7 @@ export class LoginComponent implements OnInit {
           Swal.fire({
             icon: 'success',
             title: 'Bienvenida Elvia Andrea Dominguez Vera',
-            text: 'Acceso autorizado - Zona LEON-261 (518 pacientes cargados)',
+            text: 'Acceso autorizado - Zona 11 LEON 261 (518 pacientes cargados)',
             timer: 2000,
             showConfirmButton: false,
             confirmButtonColor: '#7A192B'
@@ -1529,7 +1529,7 @@ export class LoginComponent implements OnInit {
             curp: 'MUCC980115MGTMRR05',
             role: 'enfermera',
             rol: 'enfermera',
-            zona: 'LEON-201',
+            zona: '11 LEON 201',
             zs: 5,
             distrito: 'DISTRITO 03',
             region: '5-LEON',
@@ -1554,7 +1554,7 @@ export class LoginComponent implements OnInit {
           Swal.fire({
             icon: 'success',
             title: 'Bienvenida Carolin Guadalupe Muñoz Camacho',
-            text: 'Acceso autorizado - Zona LEON-201 (512 pacientes cargados)',
+            text: 'Acceso autorizado - Zona 11 LEON 201 (512 pacientes cargados)',
             timer: 2000,
             showConfirmButton: false,
             confirmButtonColor: '#7A192B'
@@ -1577,7 +1577,7 @@ export class LoginComponent implements OnInit {
             curp: 'MABC020820HGTRRHA3',
             role: 'enfermera',
             rol: 'enfermera',
-            zona: 'LEON-14',
+            zona: '11 LEON 14',
             zs: null,
             distrito: 'DISTRITO 03',
             region: '5-LEON',
@@ -1602,7 +1602,7 @@ export class LoginComponent implements OnInit {
           Swal.fire({
             icon: 'success',
             title: 'Bienvenido Christian Ramon Martinez Barrientos',
-            text: 'Acceso autorizado - Zona LEON-14 (525 pacientes cargados)',
+            text: 'Acceso autorizado - Zona 11 LEON 14 (525 pacientes cargados)',
             timer: 2000,
             showConfirmButton: false,
             confirmButtonColor: '#7A192B'
@@ -1625,7 +1625,7 @@ export class LoginComponent implements OnInit {
             curp: 'CAVJ961001HGTSLS08',
             role: 'enfermera',
             rol: 'enfermera',
-            zona: 'LEON-31',
+            zona: '11 LEON 31',
             zs: null,
             distrito: 'DISTRITO 03',
             region: '5-LEON',
@@ -1650,7 +1650,7 @@ export class LoginComponent implements OnInit {
           Swal.fire({
             icon: 'success',
             title: 'Bienvenido Jose de Jesus Castillo',
-            text: 'Acceso autorizado - Zona LEON-31 (546 pacientes cargados)',
+            text: 'Acceso autorizado - Zona 11 LEON 31 (546 pacientes cargados)',
             timer: 2000,
             showConfirmButton: false,
             confirmButtonColor: '#7A192B'
@@ -1673,7 +1673,7 @@ export class LoginComponent implements OnInit {
             curp: 'ROAM900127MGTSLR00',
             role: 'enfermera',
             rol: 'enfermera',
-            zona: 'LEON-116',
+            zona: '11 LEON 116',
             zs: null,
             distrito: 'DISTRITO 03',
             region: '5-LEON',
@@ -1698,7 +1698,7 @@ export class LoginComponent implements OnInit {
           Swal.fire({
             icon: 'success',
             title: 'Bienvenida Mariana Rosas Alderete',
-            text: 'Acceso autorizado - Zona LEON-116 (510 pacientes cargados)',
+            text: 'Acceso autorizado - Zona 11 LEON 116 (510 pacientes cargados)',
             timer: 2000,
             showConfirmButton: false,
             confirmButtonColor: '#7A192B'
@@ -1721,7 +1721,7 @@ export class LoginComponent implements OnInit {
             curp: 'PEHK940910MGTDRR06',
             role: 'enfermera',
             rol: 'enfermera',
-            zona: 'LEON-187',
+            zona: '11 LEON 187',
             zs: null,
             distrito: 'DISTRITO 03',
             region: '5-LEON',
@@ -1746,7 +1746,7 @@ export class LoginComponent implements OnInit {
           Swal.fire({
             icon: 'success',
             title: 'Bienvenida Karina Pedroza Hernandez',
-            text: 'Acceso autorizado - Zona LEON-187 (612 pacientes cargados)',
+            text: 'Acceso autorizado - Zona 11 LEON 187 (612 pacientes cargados)',
             timer: 2000,
             showConfirmButton: false,
             confirmButtonColor: '#7A192B'
@@ -1769,7 +1769,7 @@ export class LoginComponent implements OnInit {
             curp: 'JIGC890320MGTMRL01',
             role: 'enfermera',
             rol: 'enfermera',
-            zona: 'LEON-32',
+            zona: '11 LEON 32',
             zs: null,
             distrito: 'DISTRITO 03',
             region: '5-LEON',
@@ -1794,7 +1794,7 @@ export class LoginComponent implements OnInit {
           Swal.fire({
             icon: 'success',
             title: 'Bienvenida Claudia Gisela Jimenez Garcia',
-            text: 'Acceso autorizado - Zona LEON-32 (633 pacientes cargados)',
+            text: 'Acceso autorizado - Zona 11 LEON 32 (633 pacientes cargados)',
             timer: 2000,
             showConfirmButton: false,
             confirmButtonColor: '#7A192B'
@@ -2315,7 +2315,7 @@ export class LoginComponent implements OnInit {
             curp: 'MUCB921030MGTXMR06',
             role: 'enfermera',
             rol: 'enfermera',
-            zona: '11 LEON-39',
+            zona: '11 LEON 39',
             zs: 5,
             distrito: 'DISTRITO 03',
             region: '5-LEON',
@@ -2340,7 +2340,7 @@ export class LoginComponent implements OnInit {
           Swal.fire({
             icon: 'success',
             title: 'Bienvenida BRENDA ESTEPAHNY MUÑOZ',
-            text: 'Acceso autorizado - Zona 11 LEON-39 (585 pacientes cargados)',
+            text: 'Acceso autorizado - Zona 11 LEON 39 (585 pacientes cargados)',
             timer: 2000,
             showConfirmButton: false,
             confirmButtonColor: '#7A192B'
@@ -2358,8 +2358,8 @@ export class LoginComponent implements OnInit {
         const esMonicaMagallanes = [
           "MONICA ESTEFANIA MAGALLANES TORRES", "MONICA ESTEFANIA", "MONICA MAGALLANES", "MAGALLANES TORRES",
           "176D5_MONICA_MAGALLANES", "MONICA_MAGALLANES", "MONICAMAGALLANES", "MONICA.MAGALLANES", "MATM970822MGTRNZ01",
-          "154596", "11020_LEON_42", "11 LEON 42", "LEON-42", "LEON 42"
-        ].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
+          "154596"
+        , "11020_LEON_134", "11 LEON 134", "LEON-134", "LEON 134"].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
         if (esMonicaMagallanes) {
           const uData = {
             id: 42,
@@ -2372,7 +2372,7 @@ export class LoginComponent implements OnInit {
             curp: 'MATM970822MGTRNZ01',
             role: 'enfermera',
             rol: 'enfermera',
-            zona: '11 LEON 42',
+            zona: '11 LEON 134',
             zs: 5,
             distrito: 'DISTRITO 03',
             region: '5-LEON',
@@ -2399,7 +2399,7 @@ export class LoginComponent implements OnInit {
           Swal.fire({
             icon: 'success',
             title: 'Bienvenida MONICA ESTEFANIA MAGALLANES TORRES',
-            text: 'Inicio de sesión exitoso - Zona 11 LEON 42 (578 pacientes cargados).',
+            text: 'Inicio de sesión exitoso - Zona 11 LEON 134 (578 pacientes cargados).',
             timer: 2000,
             showConfirmButton: false
           });
@@ -2410,8 +2410,8 @@ export class LoginComponent implements OnInit {
         const esDanielRetana = [
           "DANIEL ENRIQUE RETANA ORTEGA", "DANIEL ENRIQUE", "DANIEL RETANA", "RETANA ORTEGA",
           "176D5_DANIEL_RETANA", "DANIEL_RETANA", "DANIELRETANA", "DANIEL.RETANA", "REOD950512HGTTRN01",
-          "154598", "11020_LEON_44", "11 LEON 44", "LEON-44", "LEON 44"
-        ].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
+          "154598"
+        , "11020_LEON_279", "11 LEON 279", "LEON-279", "LEON 279"].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
         if (esDanielRetana) {
           const uData = {
             id: 36,
@@ -2424,7 +2424,7 @@ export class LoginComponent implements OnInit {
             curp: 'REOD950512HGTTRN01',
             role: 'enfermera',
             rol: 'enfermera',
-            zona: '11 LEON 44',
+            zona: '11 LEON 279',
             zs: 5,
             distrito: 'DISTRITO 03',
             region: '5-LEON',
@@ -2450,7 +2450,7 @@ export class LoginComponent implements OnInit {
           Swal.fire({
             icon: 'success',
             title: 'Bienvenido DANIEL ENRIQUE RETANA ORTEGA',
-            text: 'Inicio de sesión exitoso - Zona 11 LEON 44 (530 pacientes cargados).',
+            text: 'Inicio de sesión exitoso - Zona 11 LEON 279 (530 pacientes cargados).',
             timer: 2000,
             showConfirmButton: false
           });
@@ -2461,8 +2461,8 @@ export class LoginComponent implements OnInit {
         const esJuanLopez = [
           "JUAN ALBERTO YAIR LOPEZ LOPEZ", "JUAN ALBERTO YAIR", "JUAN ALBERTO LOPEZ", "JUAN YAIR LOPEZ", "JUAN LOPEZ LOPEZ",
           "JUAN ALBERTO", "YAIR LOPEZ", "176D5_JUAN_LOPEZ", "JUAN_LOPEZ", "JUANLOPEZ", "JUAN.LOPEZ", "LOLJ970822HGTRNZ01",
-          "154597", "11020_LEON_43", "11 LEON 43", "LEON-43", "LEON 43"
-        ].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
+          "154597"
+        , "11020_LEON_8", "11 LEON 8", "LEON-8", "LEON 8"].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
         if (esJuanLopez) {
           const uData = {
             id: 40,
@@ -2475,7 +2475,7 @@ export class LoginComponent implements OnInit {
             curp: 'LOLJ970822HGTRNZ01',
             role: 'enfermera',
             rol: 'enfermera',
-            zona: '11 LEON 43',
+            zona: '11 LEON 8',
             zs: 5,
             distrito: 'DISTRITO 03',
             region: '5-LEON',
@@ -2502,7 +2502,7 @@ export class LoginComponent implements OnInit {
           Swal.fire({
             icon: 'success',
             title: 'Bienvenido JUAN ALBERTO YAIR LOPEZ LOPEZ',
-            text: 'Inicio de sesión exitoso - Zona 11 LEON 43 (568 pacientes cargados).',
+            text: 'Inicio de sesión exitoso - Zona 11 LEON 8 (568 pacientes cargados).',
             timer: 2000,
             showConfirmButton: false
           });
@@ -2513,8 +2513,8 @@ export class LoginComponent implements OnInit {
         const esReynaGomez = [
           "REYNA VIRGINIA GOMEZ CAMACHO", "REYNA VIRGINIA", "REYNA GOMEZ", "GOMEZ CAMACHO",
           "176D5_REYNA_GOMEZ", "REYNA_GOMEZ", "REYNAGOMEZ", "REYNA.GOMEZ", "GOCR950718MGTRNZ01",
-          "154595", "11020_LEON_41", "11 LEON 41", "LEON-41", "LEON 41"
-        ].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
+          "154595"
+        , "11020_LEON_219", "11 LEON 219", "LEON-219", "LEON 219"].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
         if (esReynaGomez) {
           const uData = {
             id: 34,
@@ -2527,7 +2527,7 @@ export class LoginComponent implements OnInit {
             curp: 'GOCR950718MGTRNZ01',
             role: 'enfermera',
             rol: 'enfermera',
-            zona: '11 LEON 41',
+            zona: '11 LEON 219',
             zs: 5,
             distrito: 'DISTRITO 03',
             region: '5-LEON',
@@ -2554,7 +2554,7 @@ export class LoginComponent implements OnInit {
           Swal.fire({
             icon: 'success',
             title: 'Bienvenida REYNA VIRGINIA GOMEZ CAMACHO',
-            text: 'Inicio de sesión exitoso - Zona 11 LEON 41 (606 pacientes cargados).',
+            text: 'Inicio de sesión exitoso - Zona 11 LEON 219 (606 pacientes cargados).',
             timer: 2000,
             showConfirmButton: false
           });
@@ -2565,8 +2565,8 @@ export class LoginComponent implements OnInit {
         const esBrendaPerez = [
           "BRENDA GUADALUPE PEREZ ALVAREZ", "BRENDA GUADALUPE", "BRENDA PEREZ", "PEREZ ALVAREZ",
           "176D5_BRENDA_PEREZ", "BRENDA_PEREZ", "BRENDAPEREZ", "BRENDA.PEREZ", "PEAB960412MGTRLZ01",
-          "154594", "11020_LEON_40", "11 LEON 40", "LEON-40", "LEON 40"
-        ].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
+          "154594"
+        , "11020_LEON_289", "11 LEON 289", "LEON-289", "LEON 289"].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
         if (esBrendaPerez) {
           const uData = {
             id: 49,
@@ -2579,7 +2579,7 @@ export class LoginComponent implements OnInit {
             curp: 'PEAB960412MGTRLZ01',
             role: 'enfermera',
             rol: 'enfermera',
-            zona: '11 LEON 40',
+            zona: '11 LEON 289',
             zs: 5,
             distrito: 'DISTRITO 03',
             region: '5-LEON',
@@ -2606,7 +2606,7 @@ export class LoginComponent implements OnInit {
           Swal.fire({
             icon: 'success',
             title: 'Bienvenida BRENDA GUADALUPE PEREZ ALVAREZ',
-            text: 'Inicio de sesión exitoso - Zona 11 LEON 40 (534 pacientes cargados).',
+            text: 'Inicio de sesión exitoso - Zona 11 LEON 289 (534 pacientes cargados).',
             timer: 2000,
             showConfirmButton: false
           });
@@ -2617,8 +2617,8 @@ export class LoginComponent implements OnInit {
         const esAnaGabriela = [
           "ANA GABRIELA GARCIA CRUZ", "ANA GABRIELA", "ANA GABRIELA GARCIA", "GARCIA CRUZ",
           "176D5_ANA_GABRIELA", "ANA_GABRIELA", "ANAGABRIELA", "ANA.GABRIELA", "GACA960515MGTRRZ01",
-          "154593", "11020_LEON_39", "11 LEON 39", "LEON-39", "LEON 39"
-        ].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
+          "154593"
+        , "11020_LEON_195", "11 LEON 195", "LEON-195", "LEON 195"].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
         if (esAnaGabriela) {
           const uData = {
             id: 43,
@@ -2631,7 +2631,7 @@ export class LoginComponent implements OnInit {
             curp: 'GACA960515MGTRRZ01',
             role: 'enfermera',
             rol: 'enfermera',
-            zona: '11 LEON 39',
+            zona: '11 LEON 195',
             zs: 5,
             distrito: 'DISTRITO 03',
             region: '5-LEON',
@@ -2659,7 +2659,7 @@ export class LoginComponent implements OnInit {
           Swal.fire({
             icon: 'success',
             title: 'Bienvenida ANA GABRIELA GARCIA CRUZ',
-            text: 'Inicio de sesión exitoso - Zona 11 LEON 39 (560 pacientes cargados).',
+            text: 'Inicio de sesión exitoso - Zona 11 LEON 195 (560 pacientes cargados).',
             timer: 2000,
             showConfirmButton: false
           });
@@ -2667,7 +2667,7 @@ export class LoginComponent implements OnInit {
         }
 
         // 44. SOLEDAD FABIOLA MONTES (ID: 71)
-        const esSoledad = ["SOLEDAD FABIOLA MONTES", "SOLEDAD", "FABIOLA", "MONTES", "MOMS880101MGTRNL02", "154592", "176D5_SOLEDAD", "11020_LEON_38", "11 LEON 38", "LEON-38", "LEON 38"].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
+        const esSoledad = ["SOLEDAD FABIOLA MONTES", "SOLEDAD", "FABIOLA", "MONTES", "MOMS880101MGTRNL02", "154592", "176D5_SOLEDAD", "11020_LEON_96", "11 LEON 96", "LEON-96", "LEON 96"].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
         if (esSoledad) {
           const uData = {
             id: 71,
@@ -2683,7 +2683,7 @@ export class LoginComponent implements OnInit {
             curp: 'MOMS880101MGTRNL02',
             role: 'enfermera',
             rol: 'enfermera',
-            zona: '11 LEON 38',
+            zona: '11 LEON 96',
             zs: 5,
             distrito: 'DISTRITO 03',
             region: '5-LEON',
@@ -2720,7 +2720,7 @@ export class LoginComponent implements OnInit {
           Swal.fire({
             icon: 'success',
             title: 'Bienvenida SOLEDAD FABIOLA MONTES',
-            text: 'Acceso autorizado - Zona 11 LEON 38 (753 pacientes cargados).',
+            text: 'Acceso autorizado - Zona 11 LEON 96 (753 pacientes cargados).',
             timer: 2000,
             showConfirmButton: false
           });
@@ -2731,8 +2731,7 @@ export class LoginComponent implements OnInit {
         const esXitlali = [
           "XITLALI ARACELI OLIVARES REYES", "XITLALI", "XITALI", "OLIVARES", "REYES",
           "OIRX970421MGTLYT03", "142684", "154591", "176d5_xitlali", "xitlali",
-          "xitlali.olivares", "11020_LEON_33", "11 LEON 33", "LEON-33", "LEON 33",
-          "LEON-293", "11020_LEON_293", "11 LEON 293"
+          "xitlali.olivares", "LEON-293", "11020_LEON_293", "11 LEON 293"
         ].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
         if (esXitlali) {
           const uData = {
@@ -2746,7 +2745,7 @@ export class LoginComponent implements OnInit {
             curp: 'OIRX970421MGTLYT03',
             role: 'enfermera',
             rol: 'enfermera',
-            zona: '11 LEON 33',
+            zona: '11 LEON 293',
             zs: 5,
             distrito: 'DISTRITO 03',
             region: '5-LEON',
@@ -2782,7 +2781,7 @@ export class LoginComponent implements OnInit {
         }
 
         // 42. CECILIA FLORENCIA GODINEZ PEREZ (ID: 75)
-        const esCeciliaFlorenciaGodinez = ["CECILIA FLORENCIA GODINEZ PEREZ", "GOPC920510MGTRDC01", "154560", "176d5_cecilia_florencia_godinez", "cecilia.florencia.godinez", "11020_LEON_25", "11 LEON 25", "LEON-25", "LEON 25", "CECILIA FLORENCIA GODINEZ", "CECILIA GODINEZ", "FLORENCIA GODINEZ"].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
+        const esCeciliaFlorenciaGodinez = ["CECILIA FLORENCIA GODINEZ PEREZ", "GOPC920510MGTRDC01", "154560", "176d5_cecilia_florencia_godinez", "cecilia.florencia.godinez", "CECILIA FLORENCIA GODINEZ", "CECILIA GODINEZ", "FLORENCIA GODINEZ", "11020_LEON_38", "11 LEON 38", "LEON-38", "LEON 38"].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
         if (esCeciliaFlorenciaGodinez) {
           const uData = {
             id: 75,
@@ -2795,7 +2794,7 @@ export class LoginComponent implements OnInit {
             curp: 'GOPC920510MGTRDC01',
             role: 'enfermera',
             rol: 'enfermera',
-            zona: '11 LEON 25',
+            zona: '11 LEON 38',
             zs: 5,
             distrito: 'DISTRITO 03',
             region: '5-LEON',
@@ -2829,7 +2828,7 @@ export class LoginComponent implements OnInit {
         }
 
         // 41. MARIA MILAGROS TAPIA ALCALA (ID: 72)
-        const esMariaMilagrosTapiaAlcala = ["MARIA MILAGROS TAPIA ALCALA", "TAAM920415MGTRLC01", "154032", "176d5_maria_milagros_tapia", "maria.milagros.tapia", "11020_LEON_31", "11 LEON 31", "LEON-31", "LEON 31", "MARIA MILAGROS TAPIA", "MILAGROS TAPIA"].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
+        const esMariaMilagrosTapiaAlcala = ["MARIA MILAGROS TAPIA ALCALA", "TAAM920415MGTRLC01", "154032", "176d5_maria_milagros_tapia", "maria.milagros.tapia", "MARIA MILAGROS TAPIA", "MILAGROS TAPIA", "11020_LEON_7", "11 LEON 7", "LEON-7", "LEON 7"].some(k => { const ku = k.toUpperCase(); return userUpper.includes(ku) || ku.includes(userUpper); });
         if (esMariaMilagrosTapiaAlcala) {
           const uData = {
             id: 72,
@@ -2842,7 +2841,7 @@ export class LoginComponent implements OnInit {
             curp: 'TAAM920415MGTRLC01',
             role: 'enfermera',
             rol: 'enfermera',
-            zona: '11 LEON 31',
+            zona: '11 LEON 7',
             zs: 5,
             distrito: 'DISTRITO 03',
             region: '5-LEON',
@@ -2889,7 +2888,7 @@ export class LoginComponent implements OnInit {
             curp: 'MAHJ950330MMCRRS02',
             role: 'enfermera',
             rol: 'enfermera',
-            zona: 'LEON-68',
+            zona: '11 LEON 68',
             zs: 6,
             distrito: 'DISTRITO 03',
             region: '5-LEON',
@@ -2914,7 +2913,7 @@ export class LoginComponent implements OnInit {
           Swal.fire({
             icon: 'success',
             title: 'Bienvenida MARIA JOSE MARTINEZ HERNANDEZ',
-            text: 'Acceso autorizado - Zona LEON-68 (526 pacientes cargados)',
+            text: 'Acceso autorizado - Zona 11 LEON 68 (526 pacientes cargados)',
             timer: 2000,
             showConfirmButton: false,
             confirmButtonColor: '#7A192B'

@@ -390,7 +390,7 @@ export class EnlaceService {
     {
       id: 12,
       nombre_completo: 'KAREN JAZMIN AGUIRRE IBARRA',
-      zona: '11 LEON 189',
+      zona: '11 LEON 245',
       zs: 6,
       region: 'LEON',
       distrito: 'DISTRITO 03',
@@ -712,7 +712,7 @@ export class EnlaceService {
     {
       id: 54,
       nombre_completo: 'MARIA DEL ROSARIO OLIVARES ALVAREZ',
-      zona: '11 LEON 87',
+      zona: '11 LEON 29',
       zs: 6,
       region: 'LEON',
       distrito: 'DISTRITO 03',
@@ -827,7 +827,7 @@ export class EnlaceService {
     {
       id: 65,
       nombre_completo: 'MA GUADALUPE PERALES ALFEREZ',
-      zona: 'LEON-25',
+      zona: '11 LEON 25',
       zs: 5,
       region: '5-LEON',
       distrito: 'DISTRITO 03',
@@ -850,7 +850,7 @@ export class EnlaceService {
     {
       id: 76,
       nombre_completo: 'CLAUDIA GISELA JIMENEZ GARCIA',
-      zona: 'LEON-32',
+      zona: '11 LEON 32',
       zs: 5,
       region: '5-LEON',
       distrito: 'DISTRITO 03',
@@ -873,7 +873,7 @@ export class EnlaceService {
     {
       id: 68,
       nombre_completo: 'KARINA PEDROZA HERNANDEZ',
-      zona: 'LEON-187',
+      zona: '11 LEON 187',
       zs: 5,
       region: '5-LEON',
       distrito: 'DISTRITO 03',
@@ -896,7 +896,7 @@ export class EnlaceService {
     {
       id: 70,
       nombre_completo: 'MARIANA ROSAS ALDERETE',
-      zona: 'LEON-116',
+      zona: '11 LEON 116',
       zs: 5,
       region: '5-LEON',
       distrito: 'DISTRITO 03',
@@ -919,7 +919,7 @@ export class EnlaceService {
     {
       id: 59,
       nombre_completo: 'JOSE DE JESUS CASTILLO',
-      zona: 'LEON-31',
+      zona: '11 LEON 31',
       zs: 5,
       region: '5-LEON',
       distrito: 'DISTRITO 03',
@@ -942,7 +942,7 @@ export class EnlaceService {
     {
       id: 69,
       nombre_completo: 'CHRISTIAN RAMON MARTINEZ BARRIENTOS',
-      zona: 'LEON-14',
+      zona: '11 LEON 14',
       zs: 5,
       region: '5-LEON',
       distrito: 'DISTRITO 03',
@@ -965,7 +965,7 @@ export class EnlaceService {
     {
       id: 67,
       nombre_completo: 'CAROLIN GUADALUPE MUÑOZ CAMACHO',
-      zona: 'LEON-201',
+      zona: '11 LEON 201',
       zs: 5,
       region: '5-LEON',
       distrito: 'DISTRITO 03',
@@ -1057,7 +1057,7 @@ export class EnlaceService {
     {
       id: 63,
       nombre_completo: 'ELVIA ANDREA DOMINGUEZ VERA',
-      zona: 'LEON-261',
+      zona: '11 LEON 261',
       zs: 5,
       region: '5-LEON',
       distrito: 'DISTRITO 03',
@@ -1103,7 +1103,7 @@ export class EnlaceService {
     {
       id: 64,
       nombre_completo: 'SILVIA ELIZABETH MARTINEZ RAMIREZ',
-      zona: 'LEON-252',
+      zona: '11 LEON 252',
       zs: 6,
       region: '5-LEON',
       distrito: 'DISTRITO 03',
@@ -1149,7 +1149,7 @@ export class EnlaceService {
     {
       id: 61,
       nombre_completo: 'ULISES ISRAEL RUVALCABA MEDINA',
-      zona: 'LEON-10',
+      zona: '11 LEON 10',
       zs: 10,
       region: '5-LEON',
       distrito: 'DISTRITO 03',
@@ -1172,7 +1172,7 @@ export class EnlaceService {
     {
       id: 58,
       nombre_completo: 'GUILLERMO JOAQUIN PEÑA HERNANDEZ',
-      zona: '11 LEON 19',
+      zona: '11 LEON 6',
       zs: 6,
       region: '5-LEON',
       distrito: 'DISTRITO 03',
@@ -1495,7 +1495,7 @@ export class EnlaceService {
     {
       id: 60,
       nombre_completo: 'BRENDA ESTEPAHNY MUÑOZ',
-      zona: '11 LEON-39',
+      zona: '11 LEON 39',
       zs: 5,
       region: '5-LEON',
       distrito: 'DISTRITO 03',
@@ -1518,7 +1518,7 @@ export class EnlaceService {
     {
       id: 73,
       nombre_completo: 'MARIA JOSE MARTINEZ HERNANDEZ',
-      zona: 'LEON-68',
+      zona: '11 LEON 68',
       zs: 6,
       region: '5-LEON',
       distrito: 'DISTRITO 03',
@@ -1541,7 +1541,7 @@ export class EnlaceService {
     {
       id: 72,
       nombre_completo: 'MARIA MILAGROS TAPIA ALCALA',
-      zona: '11 LEON 31',
+      zona: '11 LEON 7',
       zs: 5,
       region: '5-LEON',
       distrito: 'DISTRITO 03',
@@ -1564,7 +1564,7 @@ export class EnlaceService {
     {
       id: 75,
       nombre_completo: 'CECILIA FLORENCIA GODINEZ PEREZ',
-      zona: '11 LEON 25',
+      zona: '11 LEON 38',
       zs: 5,
       region: '5-LEON',
       distrito: 'DISTRITO 03',
@@ -1587,7 +1587,7 @@ export class EnlaceService {
     {
       id: 77,
       nombre_completo: 'XITLALI ARACELI OLIVARES REYES',
-      zona: '11 LEON 33',
+      zona: '11 LEON 293',
       zs: 5,
       region: '5-LEON',
       distrito: 'DISTRITO 03',
@@ -1611,7 +1611,7 @@ export class EnlaceService {
       id: 71,
       nombre_completo: 'SOLEDAD FABIOLA MONTES',
       username: '176d5_soledad',
-      zona: '11 LEON 38',
+      zona: '11 LEON 96',
       zs: 5,
       region: '5-LEON',
       distrito: 'DISTRITO 03',
@@ -1634,8 +1634,8 @@ export class EnlaceService {
     {
       id: 43,
       nombre_completo: 'ANA GABRIELA GARCIA CRUZ',
-      zona: '11 LEON 39',
-      zs: 5,
+      zona: '11 LEON 195',
+      zs: 6,
       region: '5-LEON',
       distrito: 'DISTRITO 03',
       id_interno: '154593',
@@ -1657,8 +1657,8 @@ export class EnlaceService {
     {
       id: 49,
       nombre_completo: 'BRENDA GUADALUPE PEREZ ALVAREZ',
-      zona: '11 LEON 40',
-      zs: 5,
+      zona: '11 LEON 289',
+      zs: 6,
       region: '5-LEON',
       distrito: 'DISTRITO 03',
       id_interno: '154594',
@@ -1680,7 +1680,7 @@ export class EnlaceService {
     {
       id: 34,
       nombre_completo: 'REYNA VIRGINIA GOMEZ CAMACHO',
-      zona: '11 LEON 41',
+      zona: '11 LEON 219',
       zs: 5,
       region: '5-LEON',
       distrito: 'DISTRITO 03',
@@ -1703,8 +1703,8 @@ export class EnlaceService {
     {
       id: 42,
       nombre_completo: 'MONICA ESTEFANIA MAGALLANES TORRES',
-      zona: '11 LEON 42',
-      zs: 5,
+      zona: '11 LEON 134',
+      zs: 6,
       region: '5-LEON',
       distrito: 'DISTRITO 03',
       id_interno: '154596',
@@ -1726,7 +1726,7 @@ export class EnlaceService {
     {
       id: 40,
       nombre_completo: 'JUAN ALBERTO YAIR LOPEZ LOPEZ',
-      zona: '11 LEON 43',
+      zona: '11 LEON 8',
       zs: 5,
       region: '5-LEON',
       distrito: 'DISTRITO 03',
@@ -1749,7 +1749,7 @@ export class EnlaceService {
     {
       id: 36,
       nombre_completo: 'DANIEL ENRIQUE RETANA ORTEGA',
-      zona: '11 LEON 44',
+      zona: '11 LEON 279',
       zs: 5,
       region: '5-LEON',
       distrito: 'DISTRITO 03',
