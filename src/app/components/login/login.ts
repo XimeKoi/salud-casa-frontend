@@ -110,27 +110,10 @@ export class LoginComponent implements OnInit {
       const userAgent = window.navigator.userAgent.toLowerCase();
       this.isIos = /iphone|ipad|ipod/.test(userAgent) && !(window as any).MSStream;
 
-      // Recuperar evento capturado antes de que Angular montara
-      if ((window as any).__cuidaliaInstallPrompt) {
-        this.deferredPrompt = (window as any).__cuidaliaInstallPrompt;
-        this.canInstallPwa = true;
-      }
-
-      // Capturar evento PWA en Android / Tablet / Chrome / Edge
-      window.addEventListener('beforeinstallprompt', (e: Event) => {
-        e.preventDefault();
-        this.deferredPrompt = e;
-        (window as any).__cuidaliaInstallPrompt = e;
-        this.canInstallPwa = true;
-        console.log('📲 [PWA] Evento beforeinstallprompt capturado, botón de instalación listo.');
-      });
-
       window.addEventListener('appinstalled', () => {
         this.canInstallPwa = false;
         this.deferredPrompt = null;
-        (window as any).__cuidaliaInstallPrompt = null;
         this.isStandalone = true;
-        console.log('🎉 [PWA] Aplicación Cuidalia instalada con éxito en el dispositivo.');
       });
     }
   }

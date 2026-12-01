@@ -87,19 +87,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
       window.addEventListener('online', this.onlineListener);
       window.addEventListener('offline', this.offlineListener);
-
-      if ((window as any).__cuidaliaInstallPrompt) {
-        this.deferredPrompt = (window as any).__cuidaliaInstallPrompt;
-        this.canInstall = true;
-      }
-
-      window.addEventListener('beforeinstallprompt', (e: Event) => {
-        e.preventDefault();
-        this.deferredPrompt = e;
-        (window as any).__cuidaliaInstallPrompt = e;
-        this.canInstall = true;
-        this.cdr.markForCheck();
-      });
     }
   }
 
