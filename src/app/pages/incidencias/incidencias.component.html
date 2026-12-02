@@ -54,6 +54,7 @@
           <span class="kpi-inc-val">{{ incidencias.length }}</span>
           <span class="kpi-inc-lbl">Total Reportes</span>
         </div>
+        <span class="kpi-inc-tag">Padrón</span>
       </button>
 
       <button type="button" class="kpi-inc-card kpi-recibidas" [class.active]="filtroActual === 'recibidas'" (click)="cambiarFiltro('recibidas')">
@@ -62,6 +63,7 @@
           <span class="kpi-inc-val">{{ incidenciasRecibidas }}</span>
           <span class="kpi-inc-lbl">Recibidas</span>
         </div>
+        <span class="kpi-inc-tag">{{ incidencias.length ? ((incidenciasRecibidas / incidencias.length) * 100 | number:'1.0-0') : 0 }}%</span>
       </button>
 
       <button type="button" class="kpi-inc-card kpi-proceso" [class.active]="filtroActual === 'en_proceso'" (click)="cambiarFiltro('en_proceso')">
@@ -70,6 +72,7 @@
           <span class="kpi-inc-val">{{ incidenciasEnProceso }}</span>
           <span class="kpi-inc-lbl">En Proceso</span>
         </div>
+        <span class="kpi-inc-tag">{{ incidencias.length ? ((incidenciasEnProceso / incidencias.length) * 100 | number:'1.0-0') : 0 }}%</span>
       </button>
 
       <button type="button" class="kpi-inc-card kpi-resueltas" [class.active]="filtroActual === 'resueltas'" (click)="cambiarFiltro('resueltas')">
@@ -78,6 +81,7 @@
           <span class="kpi-inc-val">{{ incidenciasResueltas }}</span>
           <span class="kpi-inc-lbl">Resueltas</span>
         </div>
+        <span class="kpi-inc-tag">{{ incidencias.length ? ((incidenciasResueltas / incidencias.length) * 100 | number:'1.0-0') : 0 }}%</span>
       </button>
     </section>
 
@@ -408,10 +412,11 @@
       </div>
 
       <!-- Tarjetas de incidencia -->
-      <div class="incident-card" *ngFor="let incidencia of incidenciasFiltradas"
+      <article class="incident-card" *ngFor="let incidencia of incidenciasFiltradas"
         [class.is-resolved]="incidencia.resuelta"
         [ngClass]="'state-' + obtenerEstadoNormalizado(incidencia).replace(' ', '-')">
 
+        <!-- ZONA 1: Cabecera de tipo y estatus -->
         <div class="incident-card-top">
           <div class="incident-type-header">
             <div class="incident-icon-box" [class.is-resolved]="incidencia.resuelta"
@@ -425,8 +430,8 @@
                 <span class="incident-id-badge" *ngIf="incidencia.id">#{{ incidencia.id }}</span>
               </div>
               <span class="incident-date">
-                <i class="fas fa-calendar-day"></i>
-                {{ incidencia.fecha | date:'dd/MM/yyyy HH:mm' }} hrs
+                <i class="fas fa-clock"></i>
+                {{ incidencia.fecha | date:'dd/MM/yyyy · HH:mm' }} hrs
               </span>
             </div>
           </div>
@@ -437,67 +442,82 @@
           </div>
         </div>
 
-        <!-- Mini resumen del paciente vinculado -->
-        <div class="patient-strip-mini" *ngIf="incidencia.datosPaciente">
-          <span class="mini-patient-avatar">{{ obtenerIniciales(incidencia.datosPaciente.nombre) }}</span>
-          <div class="mini-patient-meta">
-            <strong>{{ incidencia.datosPaciente.nombre }}</strong>
-            <div class="mini-patient-sub">
-              <span class="patient-strip-item" *ngIf="incidencia.datosPaciente.telefono">
-                <i class="fas fa-phone"></i> {{ incidencia.datosPaciente.telefono }}
-              </span>
-              <span class="patient-strip-item" *ngIf="esColoniaValida(incidencia.datosPaciente.colonia)">
-                <i class="fas fa-building"></i> {{ incidencia.datosPaciente.colonia }}
-              </span>
+        <!-- ZONA 2: Paciente y domicilio consolidado -->
+        <div class="incident-patient-block">
+          <div class="patient-strip-mini" *ngIf="incidencia.datosPaciente">
+            <span class="mini-patient-avatar">{{ obtenerIniciales(incidencia.datosPaciente.nombre) }}</span>
+            <div class="mini-patient-meta">
+              <strong>{{ incidencia.datosPaciente.nombre }}</strong>
+              <div class="mini-patient-sub">
+                <a class="patient-strip-item is-phone" *ngIf="incidencia.datosPaciente.telefono"
+                  [href]="'tel:' + incidencia.datosPaciente.telefono" title="Llamar al paciente">
+                  <i class="fas fa-phone"></i> {{ incidencia.datosPaciente.telefono }}
+                </a>
+                <span class="patient-strip-item" *ngIf="esColoniaValida(incidencia.datosPaciente.colonia)">
+                  <i class="fas fa-map-pin"></i> {{ incidencia.datosPaciente.colonia }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="incident-address-row">
+            <i class="fas fa-location-dot"></i>
+            <span>{{ incidencia.direccion || 'Dirección no especificada' }}</span>
+          </div>
+        </div>
+
+        <!-- ZONA 3: Detalle del reporte y evidencias -->
+        <div class="incident-card-body">
+          <div class="incident-desc-box">
+            <span class="desc-kicker"><i class="fas fa-file-lines"></i> Reporte en campo</span>
+            <p>{{ incidencia.descripcion }}</p>
+          </div>
+
+          <!-- Sello de metadatos de evidencia -->
+          <div class="incident-meta-strip" *ngIf="incidencia.metadatosEvidencia">
+            <a class="meta-strip-pill meta-gps-link"
+              [href]="'https://www.google.com/maps?q=' + incidencia.metadatosEvidencia.lat + ',' + incidencia.metadatosEvidencia.lng"
+              target="_blank" rel="noopener noreferrer" title="Abrir ubicación en Google Maps">
+              <i class="fas fa-location-crosshairs"></i> Ver GPS
+            </a>
+            <span class="meta-strip-pill" *ngIf="incidencia.metadatosEvidencia.hora">
+              <i class="fas fa-clock"></i> {{ incidencia.metadatosEvidencia.hora }}
+            </span>
+          </div>
+
+          <!-- Fotos de evidencia -->
+          <div class="incident-photos-strip" *ngIf="incidencia.fotos && incidencia.fotos.length > 0">
+            <div class="photos-strip-head">
+              <span class="photos-label"><i class="fas fa-camera"></i> Evidencia fotográfica</span>
+              <span class="photos-count-pill">{{ incidencia.fotos.length }} {{ incidencia.fotos.length === 1 ? 'foto' : 'fotos' }}</span>
+            </div>
+            <div class="photos-thumbnails">
+              <div class="thumb-wrap" *ngFor="let foto of incidencia.fotos" (click)="openModal(foto)">
+                <img [src]="foto" alt="Evidencia en campo">
+                <span class="thumb-zoom-hint"><i class="fas fa-magnifying-glass-plus"></i></span>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Dirección -->
-        <div class="incident-address-row">
-          <i class="fas fa-location-dot"></i>
-          <span>{{ incidencia.direccion || 'Dirección no especificada' }}</span>
-        </div>
-
-        <!-- Sello de metadatos de evidencia -->
-        <div class="incident-meta-strip" *ngIf="incidencia.metadatosEvidencia">
-          <a class="meta-strip-pill meta-gps-link"
-            [href]="'https://www.google.com/maps?q=' + incidencia.metadatosEvidencia.lat + ',' + incidencia.metadatosEvidencia.lng"
-            target="_blank" rel="noopener noreferrer" title="Abrir ubicación en Google Maps">
-            <i class="fas fa-location-crosshairs"></i> GPS: {{ incidencia.metadatosEvidencia.coordenadas }}
-          </a>
-          <span class="meta-strip-pill" *ngIf="incidencia.metadatosEvidencia.hora">
-            <i class="fas fa-clock"></i> {{ incidencia.metadatosEvidencia.hora }}
+        <!-- ZONA 4: Pie uniforme de tarjeta -->
+        <div class="incident-card-footer">
+          <span class="footer-meta-chip" *ngIf="incidencia.fotos && incidencia.fotos.length > 0">
+            <i class="fas fa-images"></i> {{ incidencia.fotos.length }} evidencia(s) adjunta(s)
           </span>
-          <span class="meta-strip-pill" *ngIf="incidencia.metadatosEvidencia.diaSemana">
-            <i class="fas fa-calendar-day"></i> {{ incidencia.metadatosEvidencia.diaSemana }}
+          <span class="footer-meta-chip is-muted" *ngIf="!incidencia.fotos || incidencia.fotos.length === 0">
+            <i class="fas fa-camera-slash"></i> Sin fotografía adjunta
+          </span>
+
+          <span class="resolved-note" *ngIf="incidencia.resuelta">
+            <i class="fas fa-shield-check"></i> Archivado
+          </span>
+          <span class="footer-tracking-chip" *ngIf="!incidencia.resuelta">
+            <i class="fas fa-headset"></i> En seguimiento
           </span>
         </div>
 
-        <!-- Descripción -->
-        <div class="incident-desc-box">
-          {{ incidencia.descripcion }}
-        </div>
-
-        <!-- Fotos de evidencia -->
-        <div class="incident-photos-strip" *ngIf="incidencia.fotos && incidencia.fotos.length > 0">
-          <span class="photos-label"><i class="fas fa-camera"></i> Evidencias fotográficas ({{ incidencia.fotos.length }}):</span>
-          <div class="photos-thumbnails">
-            <div class="thumb-wrap" *ngFor="let foto of incidencia.fotos" (click)="openModal(foto)">
-              <img [src]="foto" alt="Evidencia en campo">
-              <span class="thumb-zoom-hint"><i class="fas fa-magnifying-glass-plus"></i></span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Footer de la tarjeta -->
-        <div class="incident-card-footer" *ngIf="incidencia.resuelta">
-          <span class="resolved-note">
-            <i class="fas fa-shield-check"></i> Registro completado y archivado
-          </span>
-        </div>
-
-      </div>
+      </article>
 
     </div>
 

@@ -94,7 +94,11 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
     esColoniaValida(colonia?: string | null): boolean {
         if (!colonia) return false;
         const c = colonia.trim().toLowerCase();
-        return c !== '' && c !== 'sin colonia' && c !== 'n/a' && c !== 'null' && c !== 'undefined';
+        if (c === '' || c === 'sin colonia' || c === 'n/a' || c === 'null' || c === 'undefined') return false;
+        // Ocultar códigos internos de zona como "11 LEON 72", "ZS 10", etc.
+        if (/^\d{1,3}\s*le[oó]n(\s*\d+)?$/i.test(colonia.trim())) return false;
+        if (/^zs\s*\d+$/i.test(colonia.trim())) return false;
+        return true;
     }
 
     get direccionCompleta(): string {
