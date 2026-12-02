@@ -933,7 +933,7 @@
                         <h6>Modo de Colaboración Inter-Brigada</h6>
                         <p>
                             Estás colaborando en el padrón asignado a <strong>{{ enfermeraActualObj?.nombre_completo || 'otra enfermera' }}</strong>. 
-                            Por normativa, únicamente tienes autorización para actualizar <strong>Ubicación y Referencias</strong>, <strong>Canales de Contacto Directo</strong> y <strong>Condición Vital (VIVO / FINADO)</strong>. El estatus operativo de visitas e incidencias se mantiene protegido.
+                            Por normativa, únicamente tienes autorización para actualizar <strong>Ubicación y Referencias</strong>, <strong>Canales de Contacto Directo</strong>, <strong>Condición Vital (VIVO / FINADO)</strong> y <strong>Notas de Campo</strong>. El estatus operativo de visitas e incidencias se mantiene protegido.
                         </p>
                     </div>
                 </div>
@@ -1144,6 +1144,59 @@
                                 <div class="finado-warning-text">
                                     <strong>PACIENTE REGISTRADO COMO FINADO</strong>
                                     <span>Al guardar los cambios, el paciente quedará marcado con estatus <strong>FINADO</strong> y se suspenderán las visitas médicas domiciliarias.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 📝 TARJETA DE NOTAS Y OBSERVACIONES DE CAMPO (Disponible para titular y colaboración) -->
+                    <div class="form-module-card">
+                        <div class="module-header">
+                            <div class="module-icon icon-notes">
+                                <i class="fas fa-note-sticky"></i>
+                            </div>
+                            <div class="module-title-box">
+                                <h5>Notas y Observaciones de Campo</h5>
+                                <span class="module-desc">Anotaciones de seguimiento, horarios recomendados o avisos entre brigadas</span>
+                            </div>
+                            <span class="notes-counter-badge">{{ (formEdicion.notas || '').length }}/500</span>
+                        </div>
+
+                        <div class="module-body">
+                            <div class="quick-note-chips">
+                                <button type="button" class="quick-note-chip"
+                                    *ngFor="let chip of notasRapidasSugeridas"
+                                    (click)="agregarNotaRapidaEdicion(chip)">
+                                    <i class="fas fa-plus"></i> {{ chip }}
+                                </button>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="editNotasCampo">Nota u observación para el expediente</label>
+                                <textarea id="editNotasCampo"
+                                    [(ngModel)]="formEdicion.notas"
+                                    name="notas"
+                                    rows="3"
+                                    maxlength="500"
+                                    class="form-control notes-textarea"
+                                    placeholder="Ej. El paciente solo se encuentra por las mañanas, vive con su hija María, tocar fuerte el portón..."></textarea>
+                                <small class="field-hint">Se guarda en el expediente y queda visible para la enfermera titular y supervisión.</small>
+                            </div>
+
+                            <!-- Historial de notas previas del paciente -->
+                            <div class="notes-history-box" *ngIf="notasHistorialPaciente.length > 0">
+                                <div class="notes-history-header">
+                                    <i class="fas fa-clock-rotate-left"></i>
+                                    <span>Notas registradas ({{ notasHistorialPaciente.length }})</span>
+                                </div>
+                                <div class="notes-history-list">
+                                    <div class="note-history-item" *ngFor="let n of notasHistorialPaciente">
+                                        <p class="note-history-text">{{ n.texto }}</p>
+                                        <div class="note-history-meta">
+                                            <span><i class="fas fa-user-nurse"></i> {{ n.autor }}</span>
+                                            <span><i class="fas fa-calendar-day"></i> {{ n.fecha }}</span>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>

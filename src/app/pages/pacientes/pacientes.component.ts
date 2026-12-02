@@ -136,10 +136,18 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
   fotoModalVisible = false;
   fotoModalSrc = '';
 
-  // ⭐ MODAL EDITAR PACIENTE (DIRECCIÓN, CONTACTO, ESTADO)
+  // ⭐ MODAL EDITAR PACIENTE (DIRECCIÓN, CONTACTO, ESTADO, NOTAS)
   mostrarModalEditar: boolean = false;
   pacienteEditando: any = null;
   guardandoEdicion: boolean = false;
+  notasHistorialPaciente: Array<{ texto: string; autor: string; fecha: string }> = [];
+  notasRapidasSugeridas: string[] = [
+    'Solo por la mañana',
+    'Solo por la tarde',
+    'Vive con familiar',
+    'Tocar fuerte / sin timbre',
+    'Cambió de teléfono'
+  ];
   formEdicion = {
     calleNumero: '',
     colonia: '',
@@ -148,6 +156,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
     ref2: '',
     telefonoCelular: '',
     telefonoFijo: '',
+    notas: '',
     estatus: 'PENDIENTE',
     diasPendiente: 0,
     estatusVital: 'vivo',
@@ -2301,6 +2310,9 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
     const tieneAlgunaDisc = discMotriz || discVisual || discAuditiva || discIntelectual || discPsicosocial;
     const prog = paciente.programa || (tieneAlgunaDisc ? 'DISCAPACIDAD' : 'PAM');
 
+    // Cargar historial de notas previas del paciente (localStorage + nota guardada en BD si existe)
+    this.notasHistorialPaciente = this.cargarNotasPaciente(paciente);
+
     this.formEdicion = {
       calleNumero: calleNum,
       colonia: col,
@@ -2309,6 +2321,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
       ref2: r2,
       telefonoCelular: telCel,
       telefonoFijo: telFijo,
+      notas: '',
       estatus: esFinado ? 'FINADO' : st,
       diasPendiente: paciente.diasPendiente ?? 0,
       estatusVital: estatusVital,
@@ -2325,6 +2338,46 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
     };
 
     this.mostrarModalEditar = true;
+    this.cdr.detectChanges();
+  }
+
+  private cargarNotasPaciente(paciente: any): Array<{ texto: string; autor: string; fecha: string }> {
+    const lista: Array<{ texto: string; autor: string; fecha: string }> = [];
+    const key = `cuidalia_paciente_notas_${paciente?.id}`;
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          parsed.forEach(item => {
+            if (item && item.texto) lista.push(item);
+          });
+        }
+      }
+    } catch (e) { }
+
+    // También recuperar nota guardada desde backend en detalles_modificacion o campo notas
+    const detalles = String(paciente?.detalles_modificacion || paciente?.detallesModificacion || '');
+    const mNota = detalles.match(/\|\s*Nota:\s*(.+)$/i);
+    const notaRemota = (paciente?.notas || (mNota ? mNota[1] : '') || '').trim();
+    if (notaRemota && !lista.some(x => x.texto.trim().toLowerCase() === notaRemota.toLowerCase())) {
+      const fechaRaw = paciente?.fecha_modificacion || paciente?.fechaModificacion;
+      const fechaTxt = fechaRaw
+        ? new Date(fechaRaw).toLocaleString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+        : 'Registro previo';
+      lista.unshift({
+        texto: notaRemota,
+        autor: (paciente?.modificado_por || paciente?.modificadoPor || 'ENFERMERA').toString(),
+        fecha: fechaTxt
+      });
+    }
+    return lista;
+  }
+
+  agregarNotaRapidaEdicion(texto: string) {
+    const actual = (this.formEdicion.notas || '').trim();
+    if (actual.toLowerCase().includes(texto.toLowerCase())) return;
+    this.formEdicion.notas = actual ? `${actual}. ${texto}` : texto;
     this.cdr.detectChanges();
   }
 
@@ -2375,6 +2428,8 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.mostrarModalEditar = false;
     this.pacienteEditando = null;
     this.guardandoEdicion = false;
+    this.notasHistorialPaciente = [];
+    this.formEdicion.notas = '';
   }
 
   guardarEdicionPaciente() {
@@ -2421,13 +2476,17 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
     } catch (e) {}
 
     const fechaModIso = new Date().toISOString();
+    const notaNueva = (this.formEdicion.notas || '').trim();
     const camposCambiados: string[] = [];
     camposCambiados.push('Domicilio / Calle');
     if (r1) camposCambiados.push('REF 1');
     if (r2) camposCambiados.push('REF 2');
     if (this.formEdicion.telefonoCelular || this.formEdicion.telefonoFijo) camposCambiados.push('Teléfonos');
     if (this.formEdicion.estatusVital === 'finado' || this.formEdicion.finado) camposCambiados.push('Condición: FINADO');
-    const resumenCambios = camposCambiados.join(', ');
+    if (notaNueva) camposCambiados.push('Notas de campo');
+    const resumenCambios = notaNueva
+      ? `${camposCambiados.join(', ')} | Nota: ${notaNueva}`
+      : camposCambiados.join(', ');
 
     const tieneAlgunaDiscapacidad = !!(
       this.formEdicion.discapacidades?.motriz ||
@@ -2486,6 +2545,17 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
         this.pacienteEditando.fecha_modificacion = fechaModIso;
         this.pacienteEditando.fechaModificacion = fechaModIso;
         this.pacienteEditando.detalles_modificacion = resumenCambios;
+        if (notaNueva) {
+          this.pacienteEditando.notas = notaNueva;
+          const fechaLegible = new Date(fechaModIso).toLocaleString('es-MX', {
+            day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+          });
+          const nuevoRegistro = { texto: notaNueva, autor: editorNombre, fecha: fechaLegible };
+          this.notasHistorialPaciente = [nuevoRegistro, ...this.notasHistorialPaciente];
+          try {
+            localStorage.setItem(`cuidalia_paciente_notas_${this.pacienteEditando.id}`, JSON.stringify(this.notasHistorialPaciente));
+          } catch (e) { }
+        }
         this.pacienteEditando.telefono = this.formEdicion.telefonoCelular || this.formEdicion.telefonoFijo;
         this.pacienteEditando.estadoVisita = this.mapearEstatus(estatusFinal);
         this.pacienteEditando.estatus = estatusFinal;
@@ -2509,6 +2579,16 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
         if (idx !== -1) {
           this.pacientes[idx].direccion = nuevaDireccion;
           this.pacientes[idx].colonia = col;
+          this.pacientes[idx].ref1 = r1;
+          this.pacientes[idx].ref2 = r2;
+          this.pacientes[idx].modificado_por = editorNombre;
+          (this.pacientes[idx] as any).modificadoPor = editorNombre;
+          this.pacientes[idx].fecha_modificacion = fechaModIso;
+          (this.pacientes[idx] as any).fechaModificacion = fechaModIso;
+          this.pacientes[idx].detalles_modificacion = resumenCambios;
+          if (notaNueva) {
+            (this.pacientes[idx] as any).notas = notaNueva;
+          }
           this.pacientes[idx].telefono = this.formEdicion.telefonoCelular || this.formEdicion.telefonoFijo;
           this.pacientes[idx].estadoVisita = this.mapearEstatus(estatusFinal);
           this.pacientes[idx].estatus = estatusFinal;
@@ -2542,7 +2622,9 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
         Swal.fire({
           icon: 'success',
           title: '¡Paciente Actualizado!',
-          text: 'La dirección, condición vital, discapacidades y estatus se guardaron correctamente.',
+          text: notaNueva
+            ? 'Los datos del expediente y tu nota de campo se guardaron correctamente.'
+            : 'La dirección, condición vital, discapacidades y estatus se guardaron correctamente.',
           confirmButtonColor: '#7e101f',
           timer: 2500,
           timerProgressBar: true
