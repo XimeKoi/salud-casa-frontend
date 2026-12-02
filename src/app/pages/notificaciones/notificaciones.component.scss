@@ -427,8 +427,8 @@ $purple-border: #C4B5FD;
   align-items: center;
   .select-icon { position: absolute; left: 10px; color: $wine; font-size: 11px; pointer-events: none; }
   .clean-select {
-    height: 36px; padding: 0 10px 0 30px; border-radius: 10px; border: 1.5px solid $border;
-    background: $bg-subtle; font-size: 12px; font-weight: 750; color: $text-dark; cursor: pointer;
+    height: 36px; width: 100%; max-width: 100%; padding: 0 24px 0 28px; border-radius: 10px; border: 1.5px solid $border;
+    background: $bg-subtle; font-size: 11.5px; font-weight: 750; color: $text-dark; cursor: pointer; text-overflow: ellipsis;
     &:focus { outline: none; border-color: $wine; background: #FFF; }
   }
 }

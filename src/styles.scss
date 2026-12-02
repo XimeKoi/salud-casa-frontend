@@ -1875,8 +1875,15 @@ header.page-header,
   .header-title-box {
     display: flex !important;
     align-items: center !important;
-    gap: 14px !important;
-    min-width: 260px !important;
+    gap: 12px !important;
+    min-width: 0 !important;
+    flex: 1 1 auto;
+
+    > div:not(.header-icon-wrapper),
+    .header-texts {
+      min-width: 0;
+      flex: 1;
+    }
 
     .header-icon-wrapper {
       width: 44px !important;
@@ -2678,17 +2685,71 @@ video {
   header.page-header,
   .page-header {
     padding: 10px 12px !important;
-  }
+    border-bottom-width: 3px !important;
 
-  .page-header .header-main-row {
-    padding: 0 !important;
-    gap: 10px;
-  }
+    .header-main-row {
+      padding: 0 !important;
+      gap: 9px !important;
+    }
 
-  .page-header .header-badges-and-actions {
-    width: 100%;
-    justify-content: space-between;
-    gap: 8px;
+    .header-title-box {
+      width: 100% !important;
+      min-width: 0 !important;
+      gap: 9px !important;
+      flex-wrap: nowrap !important;
+
+      .header-icon-wrapper {
+        width: 34px !important;
+        height: 34px !important;
+        border-radius: 10px !important;
+        font-size: 15px !important;
+      }
+
+      h1 {
+        font-size: 16.5px !important;
+        line-height: 1.18 !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+
+    /* En celular: encabezados limpios tipo app nativa sin subtítulos ni cintillos redundantes */
+    .header-subtitle,
+    .header-rank-pill,
+    .header-rank-tag,
+    .distrital-rank-tag,
+    .header-quick-badges {
+      display: none !important;
+    }
+
+    .header-actions,
+    .header-actions-bar,
+    .header-badges-and-actions {
+      width: 100% !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: stretch !important;
+      gap: 8px !important;
+      flex-wrap: nowrap !important;
+
+      &:not(:has(button)) {
+        display: none !important;
+      }
+
+      > button {
+        flex: 1 1 0 !important;
+        height: 36px !important;
+        padding: 0 10px !important;
+        font-size: 12px !important;
+        border-radius: 10px !important;
+        justify-content: center !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        min-width: 0 !important;
+      }
+    }
   }
 
   /* Pestañas segmentadas y barras de carpetas deslizables suavemente en móvil */
@@ -2743,23 +2804,22 @@ video {
 
 /* Teléfonos compactos (<= 480px) */
 @media (max-width: 480px) {
-  .page-header .header-title-box h1 {
-    font-size: 16.5px !important;
-    line-height: 1.2;
-  }
+  header.page-header,
+  .page-header {
+    padding: 9px 10px !important;
 
-  .page-header .header-subtitle {
-    font-size: 11px !important;
-  }
+    .header-title-box h1 {
+      font-size: 15.5px !important;
+      line-height: 1.15 !important;
+    }
 
-  .page-header .header-quick-badges {
-    flex-wrap: wrap;
-    gap: 5px;
-  }
-
-  .page-header .header-pill {
-    font-size: 10.5px;
-    padding: 4px 9px;
+    .header-actions > button,
+    .header-actions-bar > button,
+    .header-badges-and-actions > button {
+      height: 34px !important;
+      font-size: 11.5px !important;
+      padding: 0 8px !important;
+    }
   }
 
   .dialog-footer,

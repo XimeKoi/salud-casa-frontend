@@ -1457,20 +1457,7 @@ $shadow-md: 0 4px 14px rgba(92, 20, 34, 0.08);
     }
 
     .header-badges-and-actions {
-      width: 100%;
-      justify-content: flex-start;
-
-      .header-quick-badges {
-        width: 100%;
-        justify-content: space-between;
-
-        .header-pill {
-          font-size: 10.5px;
-          padding: 4px 10px;
-          flex: 1 1 auto;
-          justify-content: center;
-        }
-      }
+      display: none !important;
     }
   }
 
@@ -1894,6 +1881,7 @@ $shadow-md: 0 4px 14px rgba(92, 20, 34, 0.08);
 
     .btn-select-file,
     .btn-take-photo {
+      flex: 0 0 auto !important;
       width: 100%;
       justify-content: center;
     }

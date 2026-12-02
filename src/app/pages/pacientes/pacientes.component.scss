@@ -4244,25 +4244,41 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans
     flex-direction: column;
     align-items: stretch;
     padding: 12px 14px;
-    gap: 12px;
+    gap: 10px;
+    margin-bottom: 0;
+    flex-shrink: 0;
 
     .colab-left {
+      flex: 0 0 auto !important;
       min-width: 0;
       width: 100%;
       gap: 10px;
 
       .colab-icon-bubble {
-        width: 38px;
-        height: 38px;
-        font-size: 17px;
+        width: 36px;
+        height: 36px;
+        font-size: 16px;
         border-radius: 10px;
       }
 
       .colab-texts {
+        .colab-label-row {
+          gap: 6px;
+
+          label {
+            font-size: 11px;
+          }
+
+          .colab-tag-badge {
+            font-size: 10px;
+            padding: 2px 9px;
+          }
+        }
+
         .select-colab-wrapper {
           .select-colab-nurse {
-            font-size: 13px;
-            padding: 9px 34px 9px 12px;
+            font-size: 12.5px;
+            padding: 9px 32px 9px 11px;
           }
         }
       }
@@ -4276,8 +4292,8 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans
       .active-editor-pill,
       .zone-info-pill,
       .colab-mode-badge {
-        font-size: 11px;
-        padding: 4px 10px;
+        font-size: 10.5px;
+        padding: 4px 9px;
       }
     }
   }

@@ -23,14 +23,7 @@
           <span class="bell-badge" *ngIf="contador.noLeidas > 0">{{ contador.noLeidas > 99 ? '99+' : contador.noLeidas }}</span>
         </div>
         <div class="header-texts">
-          <div class="header-rank-pill">
-            <span class="pulse-dot"></span>
-            <span>BANDEJA ACTIVA · {{ contador.noLeidas | number }} PENDIENTES · {{ contador.urgentes | number }} PRIORITARIOS · {{ contador.leidas | number }} LEÍDAS</span>
-          </div>
           <h1>Centro de Notificaciones</h1>
-          <p class="header-subtitle">
-            Alertas operativas, incidencias de campo, visitas y avisos institucionales en tiempo real
-          </p>
         </div>
       </div>
 
