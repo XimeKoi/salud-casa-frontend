@@ -386,12 +386,11 @@
               <label>Estatus <span class="required">*</span></label>
               <div class="input-wrapper">
                 <i class="fas fa-flag input-icon"></i>
-                <select class="form-control" [(ngModel)]="nuevoPaciente.estatus" required>
+                <select class="form-control" [(ngModel)]="nuevoPaciente.estatus"
+                  [disabled]="nuevoPaciente.estatusVital === 'finado' || nuevoPaciente.finado" required>
                   <option value="PENDIENTE">PENDIENTE</option>
                   <option value="VISITADO">VISITADO</option>
-                  <option value="RECHAZO">RECHAZO</option>
-                  <option value="INCIDENCIA">INCIDENCIA</option>
-                  <option value="FINADO">FINADO</option>
+                  <option value="RECHAZO">RECHAZADO</option>
                 </select>
               </div>
             </div>
