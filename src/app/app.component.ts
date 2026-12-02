@@ -1,8 +1,8 @@
-import { Component, OnInit, signal, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { SwUpdate, VersionReadyEvent } from '@angular/service-worker';
-import { filter } from 'rxjs';
+import { Subscription, filter } from 'rxjs';
 
 @Component({
   selector: 'app-root',
@@ -11,8 +11,15 @@ import { filter } from 'rxjs';
   templateUrl: './app.html',
   styleUrls: ['./app.scss']
 })
-export class AppComponent implements OnInit {
+export class AppComponent implements OnInit, OnDestroy {
   private swUpdate = inject(SwUpdate, { optional: true });
+  private swSub?: Subscription;
+  private swCheckInterval?: ReturnType<typeof setInterval>;
+  private visibilityListener = () => {
+    if (document.visibilityState === 'visible' && this.swUpdate && this.swUpdate.isEnabled) {
+      this.swUpdate.checkForUpdate().catch(() => {});
+    }
+  };
 
   title = 'Cuidalia';
   mostrarSplash = signal<boolean>(true);
@@ -25,23 +32,33 @@ export class AppComponent implements OnInit {
     this.configurarActualizacionPWA();
   }
 
+  ngOnDestroy() {
+    this.swSub?.unsubscribe();
+    if (this.swCheckInterval) {
+      clearInterval(this.swCheckInterval);
+    }
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', this.visibilityListener);
+    }
+  }
+
   private configurarActualizacionPWA() {
     if (!this.swUpdate || !this.swUpdate.isEnabled) return;
 
     console.log('🔄 [PWA] Service Worker activo, escuchando actualizaciones...');
 
-    // 1. Cuando una nueva versión esté lista, activar inmediatamente y recargar
-    this.swUpdate.versionUpdates
+    // 1. Cuando una nueva versión esté lista, activar inmediatamente y recargar sin borrar tiles offline
+    this.swSub = this.swUpdate.versionUpdates
       .pipe(filter((evt): evt is VersionReadyEvent => evt.type === 'VERSION_READY'))
       .subscribe(() => {
         console.log('🚀 [PWA] ¡Nueva versión lista! Activando y recargando aplicación...');
-        this.swUpdate!.activateUpdate().then(() => {
+        this.swUpdate!.activateUpdate().then(async () => {
           if ('caches' in window) {
-            caches.keys().then(names => {
-              for (const name of names) {
-                caches.delete(name);
-              }
-            });
+            try {
+              const names = await caches.keys();
+              const paraLimpiar = names.filter(n => !n.includes('cuidalia-map-tiles'));
+              await Promise.all(paraLimpiar.map(n => caches.delete(n)));
+            } catch (e) { }
           }
           window.location.reload();
         });
@@ -51,14 +68,10 @@ export class AppComponent implements OnInit {
     this.swUpdate.checkForUpdate().catch(() => {});
 
     // 3. Comprobar actualización cada vez que el usuario regresa a la app (visibilidad cambiada)
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && this.swUpdate && this.swUpdate.isEnabled) {
-        this.swUpdate.checkForUpdate().catch(() => {});
-      }
-    });
+    document.addEventListener('visibilitychange', this.visibilityListener);
 
     // 4. Verificación periódica cada 45 segundos
-    setInterval(() => {
+    this.swCheckInterval = setInterval(() => {
       if (this.swUpdate && this.swUpdate.isEnabled) {
         this.swUpdate.checkForUpdate().catch(() => {});
       }

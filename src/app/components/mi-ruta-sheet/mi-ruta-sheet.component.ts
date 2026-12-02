@@ -54,6 +54,9 @@ export class MiRutaSheetComponent implements OnInit, OnDestroy {
     }
   }
 
+  private abrirRutaListener = () => this.abrirSheet();
+  private cerrarRutaListener = () => this.cerrarSheet();
+
   ngOnInit() {
     this.subs.add(
       this.visitasHoyService.plan$.subscribe(plan => {
@@ -70,13 +73,17 @@ export class MiRutaSheetComponent implements OnInit, OnDestroy {
     );
 
     if (typeof window !== 'undefined') {
-      window.addEventListener('abrirMiRutaHoy', () => this.abrirSheet());
-      window.addEventListener('cerrarMiRutaHoy', () => this.cerrarSheet());
+      window.addEventListener('abrirMiRutaHoy', this.abrirRutaListener);
+      window.addEventListener('cerrarMiRutaHoy', this.cerrarRutaListener);
     }
   }
 
   ngOnDestroy() {
     this.subs.unsubscribe();
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('abrirMiRutaHoy', this.abrirRutaListener);
+      window.removeEventListener('cerrarMiRutaHoy', this.cerrarRutaListener);
+    }
   }
 
   private generarFechaHoy() {

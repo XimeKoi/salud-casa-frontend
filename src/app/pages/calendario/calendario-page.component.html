@@ -852,10 +852,10 @@
               <div class="patient-search-info">
                 <span class="patient-search-name">{{ p.nombreCompleto || p.nombre }}</span>
                 <div class="patient-search-meta">
-                  <span class="meta-tag meta-col" *ngIf="p.colonia && p.colonia.toLowerCase() !== 'sin colonia'">
+                  <span class="meta-tag meta-col" *ngIf="esColoniaReal(p.colonia)">
                     <i class="fas fa-location-dot"></i> {{ p.colonia }}
                   </span>
-                  <span class="meta-tag meta-zona" *ngIf="p.zonaTrabajo">
+                  <span class="meta-tag meta-zona" *ngIf="esColoniaReal(p.zonaTrabajo) && p.zonaTrabajo !== p.colonia">
                     <i class="fas fa-location-crosshairs"></i> {{ p.zonaTrabajo }}
                   </span>
                   <span class="meta-tag meta-curp" *ngIf="p.curp && p.curp !== 'S/N'">
@@ -914,8 +914,8 @@
               <div class="header-patient-meta">
                 <span class="order-badge-pro">#{{ idx + 1 }}</span>
                 <span class="patient-title-pro">{{ item.paciente.nombreCompleto || item.paciente.nombre }}</span>
-                <span class="pill-meta pill-colonia" *ngIf="item.paciente.colonia && item.paciente.colonia.toLowerCase() !== 'sin colonia'"><i class="fas fa-map-pin"></i> {{ item.paciente.colonia }}</span>
-                <span class="pill-meta pill-zona" *ngIf="item.paciente.zonaTrabajo"><i class="fas fa-location-crosshairs"></i> {{ item.paciente.zonaTrabajo }}</span>
+                <span class="pill-meta pill-colonia" *ngIf="esColoniaReal(item.paciente.colonia)"><i class="fas fa-map-pin"></i> {{ item.paciente.colonia }}</span>
+                <span class="pill-meta pill-zona" *ngIf="esColoniaReal(item.paciente.zonaTrabajo) && item.paciente.zonaTrabajo !== item.paciente.colonia"><i class="fas fa-location-crosshairs"></i> {{ item.paciente.zonaTrabajo }}</span>
                 <span class="pill-meta pill-curp" *ngIf="item.paciente.curp && item.paciente.curp !== 'S/N'"><i class="fas fa-id-card"></i> {{ item.paciente.curp }}</span>
                 <span class="pill-meta pill-tel" *ngIf="item.paciente.telefono"><i class="fas fa-phone"></i> {{ item.paciente.telefono }}</span>
               </div>

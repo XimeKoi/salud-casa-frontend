@@ -207,11 +207,13 @@ export class LayoutComponent implements OnInit, OnDestroy {
     this.cargarYAgruparColonias();
 
     // 5. Escuchar cambio de enfermera supervisada por Enlace
-    window.addEventListener('cambioEnfermeraSupervisada', () => {
-      console.log('🔄 [Layout] Cambio de enfermera supervisada, recargando colonias...');
-      this.cargarYAgruparColonias();
-    });
+    window.addEventListener('cambioEnfermeraSupervisada', this.cambioEnfermeraListener);
   }
+
+  private cambioEnfermeraListener = () => {
+    console.log('🔄 [Layout] Cambio de enfermera supervisada, recargando colonias...');
+    this.cargarYAgruparColonias();
+  };
 
   private cargarYAgruparColonias() {
     this.subscriptions.push(
@@ -588,6 +590,9 @@ export class LayoutComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.subscriptions.forEach(sub => sub.unsubscribe());
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('cambioEnfermeraSupervisada', this.cambioEnfermeraListener);
+    }
     if (typeof document !== 'undefined') {
       document.body.classList.remove('theme-distrital');
     }

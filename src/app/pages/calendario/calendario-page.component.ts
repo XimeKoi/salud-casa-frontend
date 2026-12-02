@@ -1592,6 +1592,18 @@ export class CalendarioPageComponent implements OnInit {
         return partes[0].substring(0, 2).toUpperCase();
     }
 
+    esColoniaReal(valor?: string | null): boolean {
+        if (!valor) return false;
+        const limpio = valor.trim();
+        const lower = limpio.toLowerCase();
+        if (!limpio || lower === 'sin colonia' || lower === 'n/a' || lower === 'null' || lower === 'undefined') {
+            return false;
+        }
+        if (/^\d{1,3}\s*le[oó]n(\s*\d+)?$/i.test(limpio)) return false;
+        if (/^zs\s*\d+$/i.test(limpio)) return false;
+        return true;
+    }
+
     obtenerTelefonoLimpio(paciente: any): string {
         if (!paciente) return '';
         const tel = paciente.telefonoLimpio || paciente.telefono || paciente.paciente?.telefono || '';

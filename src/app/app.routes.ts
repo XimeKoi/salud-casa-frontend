@@ -1,26 +1,7 @@
 import { Routes } from '@angular/router';
 import { LoginComponent } from './components/login/login';
 import { LayoutComponent } from './components/layout/layout';
-import { DashboardComponent } from './pages/dashboard/dashboard.component';
-import { PerfilComponent } from './pages/perfil/perfil.component';
-import { NotificacionesComponent } from './pages/notificaciones/notificaciones.component';
-import { IncidenciasComponent } from './pages/incidencias/incidencias.component';
-import { PacientesComponent } from './pages/pacientes/pacientes.component';
-import { CalendarioPageComponent } from './pages/calendario/calendario-page.component';
-import { DashboardSaludComponent } from './pages/dashboard-salud/dashboard-salud.component';
-import { EnlaceDashboardComponent } from './pages/enlace/dashboard/enlace-dashboard.component';
-import { EnlaceEnfermerasComponent } from './pages/enlace/enfermeras/enlace-enfermeras.component';
-import { EnlaceRendimientoComponent } from './pages/enlace/rendimiento/enlace-rendimiento.component';
-import { EnlacePacientesComponent } from './pages/enlace/pacientes/enlace-pacientes.component';
-import { EnlaceIncidenciasComponent } from './pages/enlace/incidencias/enlace-incidencias.component';
-import { EnlaceEvidenciasComponent } from './pages/enlace/evidencias/enlace-evidencias.component';
-import { DistritalDashboardComponent } from './pages/distrital/dashboard/distrital-dashboard.component';
-import { DistritalEnfermerasComponent } from './pages/distrital/enfermeras/distrital-enfermeras.component';
-import { DistritalPacientesComponent } from './pages/distrital/pacientes/distrital-pacientes.component';
-import { DistritalRendimientoComponent } from './pages/distrital/rendimiento/distrital-rendimiento.component';
-import { DistritalIncidenciasComponent } from './pages/distrital/incidencias/distrital-incidencias.component';
-import { EvidenciasComponent } from './pages/evidencias/evidencias.component';
-import { authGuard, publicGuard } from './guards/auth.guard';
+import { authGuard, publicGuard, distritalGuard, enlaceGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -37,34 +18,105 @@ export const routes: Routes = [
       // Redirecciones institucionales distritales
       { path: 'dashboard-distrital', redirectTo: 'distrital/dashboard', pathMatch: 'full' },
       { path: 'distrital', redirectTo: 'distrital/dashboard', pathMatch: 'full' },
-      
-      // Panel Distrital (Jefatura y Coordinación Distrital - Rafael Gomez)
-      // Comparte el sistema visual Royal Burgundy & Gold con identidad de Mando Superior Distrital
-      { path: 'distrital/dashboard', component: EnlaceDashboardComponent },
-      { path: 'distrital/enfermeras', component: EnlaceEnfermerasComponent },
-      { path: 'distrital/pacientes', component: EnlacePacientesComponent },
-      { path: 'distrital/rendimiento', component: EnlaceRendimientoComponent },
-      { path: 'distrital/incidencias', component: EnlaceIncidenciasComponent },
-      { path: 'distrital/evidencias', component: EnlaceEvidenciasComponent },
 
-      // Panel Enlace (Supervisión Enlace - Alma Montiel)
+      // Panel Distrital (Jefatura y Coordinación Distrital - protegido por distritalGuard)
+      {
+        path: 'distrital/dashboard',
+        canActivate: [distritalGuard],
+        loadComponent: () => import('./pages/enlace/dashboard/enlace-dashboard.component').then(m => m.EnlaceDashboardComponent)
+      },
+      {
+        path: 'distrital/enfermeras',
+        canActivate: [distritalGuard],
+        loadComponent: () => import('./pages/enlace/enfermeras/enlace-enfermeras.component').then(m => m.EnlaceEnfermerasComponent)
+      },
+      {
+        path: 'distrital/pacientes',
+        canActivate: [distritalGuard],
+        loadComponent: () => import('./pages/enlace/pacientes/enlace-pacientes.component').then(m => m.EnlacePacientesComponent)
+      },
+      {
+        path: 'distrital/rendimiento',
+        canActivate: [distritalGuard],
+        loadComponent: () => import('./pages/enlace/rendimiento/enlace-rendimiento.component').then(m => m.EnlaceRendimientoComponent)
+      },
+      {
+        path: 'distrital/incidencias',
+        canActivate: [distritalGuard],
+        loadComponent: () => import('./pages/enlace/incidencias/enlace-incidencias.component').then(m => m.EnlaceIncidenciasComponent)
+      },
+      {
+        path: 'distrital/evidencias',
+        canActivate: [distritalGuard],
+        loadComponent: () => import('./pages/enlace/evidencias/enlace-evidencias.component').then(m => m.EnlaceEvidenciasComponent)
+      },
+
+      // Panel Enlace (Supervisión Enlace - protegido por enlaceGuard)
       { path: 'enlace', redirectTo: 'enlace/dashboard', pathMatch: 'full' },
-      { path: 'enlace/dashboard', component: EnlaceDashboardComponent },
-      { path: 'enlace/enfermeras', component: EnlaceEnfermerasComponent },
-      { path: 'enlace/rendimiento', component: EnlaceRendimientoComponent },
-      { path: 'enlace/pacientes', component: EnlacePacientesComponent },
-      { path: 'enlace/incidencias', component: EnlaceIncidenciasComponent },
+      {
+        path: 'enlace/dashboard',
+        canActivate: [enlaceGuard],
+        loadComponent: () => import('./pages/enlace/dashboard/enlace-dashboard.component').then(m => m.EnlaceDashboardComponent)
+      },
+      {
+        path: 'enlace/enfermeras',
+        canActivate: [enlaceGuard],
+        loadComponent: () => import('./pages/enlace/enfermeras/enlace-enfermeras.component').then(m => m.EnlaceEnfermerasComponent)
+      },
+      {
+        path: 'enlace/rendimiento',
+        canActivate: [enlaceGuard],
+        loadComponent: () => import('./pages/enlace/rendimiento/enlace-rendimiento.component').then(m => m.EnlaceRendimientoComponent)
+      },
+      {
+        path: 'enlace/pacientes',
+        canActivate: [enlaceGuard],
+        loadComponent: () => import('./pages/enlace/pacientes/enlace-pacientes.component').then(m => m.EnlacePacientesComponent)
+      },
+      {
+        path: 'enlace/incidencias',
+        canActivate: [enlaceGuard],
+        loadComponent: () => import('./pages/enlace/incidencias/enlace-incidencias.component').then(m => m.EnlaceIncidenciasComponent)
+      },
+      {
+        path: 'enlace/evidencias',
+        canActivate: [enlaceGuard],
+        loadComponent: () => import('./pages/enlace/evidencias/enlace-evidencias.component').then(m => m.EnlaceEvidenciasComponent)
+      },
 
-      // Módulos generales y de personal de enfermería
-      { path: 'dashboard', component: DashboardComponent },
-      { path: 'dashboard-salud', component: DashboardSaludComponent },
-      { path: 'calendario', component: CalendarioPageComponent },
-      { path: 'pacientes', component: PacientesComponent },
-      { path: 'incidencias', component: IncidenciasComponent },
-      { path: 'notificaciones', component: NotificacionesComponent },
-      { path: 'perfil', component: PerfilComponent },
-      { path: 'evidencias', component: EvidenciasComponent },
-      { path: 'enlace/evidencias', component: EnlaceEvidenciasComponent },
+      // Módulos generales y de personal de enfermería (lazy-loaded)
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./pages/dashboard/dashboard.component').then(m => m.DashboardComponent)
+      },
+      {
+        path: 'dashboard-salud',
+        loadComponent: () => import('./pages/dashboard-salud/dashboard-salud.component').then(m => m.DashboardSaludComponent)
+      },
+      {
+        path: 'calendario',
+        loadComponent: () => import('./pages/calendario/calendario-page.component').then(m => m.CalendarioPageComponent)
+      },
+      {
+        path: 'pacientes',
+        loadComponent: () => import('./pages/pacientes/pacientes.component').then(m => m.PacientesComponent)
+      },
+      {
+        path: 'incidencias',
+        loadComponent: () => import('./pages/incidencias/incidencias.component').then(m => m.IncidenciasComponent)
+      },
+      {
+        path: 'notificaciones',
+        loadComponent: () => import('./pages/notificaciones/notificaciones.component').then(m => m.NotificacionesComponent)
+      },
+      {
+        path: 'perfil',
+        loadComponent: () => import('./pages/perfil/perfil.component').then(m => m.PerfilComponent)
+      },
+      {
+        path: 'evidencias',
+        loadComponent: () => import('./pages/evidencias/evidencias.component').then(m => m.EvidenciasComponent)
+      },
     ]
   },
   { path: '**', redirectTo: 'login' }

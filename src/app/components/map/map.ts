@@ -228,6 +228,9 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
   private _planHoyActualizadoListener: ((event: any) => void) | null = null;
   private _enfocarPacienteListener: ((event: any) => void) | null = null;
   private _resizeListener: (() => void) | null = null;
+  private _recargarMapaListener: ((event: any) => void) | null = null;
+  private _pacienteActualizadoListener: ((event: any) => void) | null = null;
+  private _abrirModalRegistrarListener: ((event: any) => void) | null = null;
 
   private apiUrl = environment.apiUrl;
   public idEnfermera: number = 1;
@@ -1025,12 +1028,13 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     this.limpiarSeleccionZona();
     this.cargarPacientesDirectamente();
 
-    window.addEventListener('recargarMapa', (event: any) => {
+    this._recargarMapaListener = () => {
       console.log('🔄 Recargando mapa desde evento...');
       this.cargarPacientesDirectamente(true);
-    });
+    };
+    window.addEventListener('recargarMapa', this._recargarMapaListener);
 
-    window.addEventListener('pacienteActualizado', (event: any) => {
+    this._pacienteActualizadoListener = (event: any) => {
       this.ngZone.run(() => {
         const d = event.detail || {};
         const pacId = Number(d.id);
@@ -1066,14 +1070,16 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
           }
         }
       });
-    });
+    };
+    window.addEventListener('pacienteActualizado', this._pacienteActualizadoListener);
 
-    window.addEventListener('abrirModalRegistrarPaciente', (event: any) => {
+    this._abrirModalRegistrarListener = (event: any) => {
       this.ngZone.run(() => {
         const d = event.detail || {};
         this.abrirModalPaciente(d.lat, d.lng, d.direccion, d.calle, d.numero, d.colonia, d.cp);
       });
-    });
+    };
+    window.addEventListener('abrirModalRegistrarPaciente', this._abrirModalRegistrarListener);
 
     this._seleccionarManzanaListener = (event: any) => {
       if (event.detail) {
@@ -1199,6 +1205,34 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       window.removeEventListener('limpiarProximidad', this._limpiarProximidadListener);
       this._limpiarProximidadListener = null;
     }
+    if (this._recargarMapaListener) {
+      window.removeEventListener('recargarMapa', this._recargarMapaListener);
+      this._recargarMapaListener = null;
+    }
+    if (this._pacienteActualizadoListener) {
+      window.removeEventListener('pacienteActualizado', this._pacienteActualizadoListener);
+      this._pacienteActualizadoListener = null;
+    }
+    if (this._abrirModalRegistrarListener) {
+      window.removeEventListener('abrirModalRegistrarPaciente', this._abrirModalRegistrarListener);
+      this._abrirModalRegistrarListener = null;
+    }
+    if (this._streetViewListener) {
+      window.removeEventListener('abrirStreetView', this._streetViewListener);
+      this._streetViewListener = null;
+    }
+    if (this._toggleVisitaHoyListener) {
+      window.removeEventListener('toggleVisitaHoy', this._toggleVisitaHoyListener);
+      this._toggleVisitaHoyListener = null;
+    }
+    if (this._planHoyActualizadoListener) {
+      window.removeEventListener('planHoyActualizado', this._planHoyActualizadoListener);
+      this._planHoyActualizadoListener = null;
+    }
+    if (this._enfocarPacienteListener) {
+      window.removeEventListener('enfocarPacienteMapa', this._enfocarPacienteListener);
+      this._enfocarPacienteListener = null;
+    }
     if (this.grupoTodasLasZonas) {
       try { this.map?.removeLayer(this.grupoTodasLasZonas); } catch (e) { }
       this.grupoTodasLasZonas = null;
@@ -1209,7 +1243,6 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       this.mapService.clearMap();
     }
     this.mapInicializado = false;
-    window.removeEventListener('recargarMapa', () => { });
 
     if (this.toastTimeout) {
       clearTimeout(this.toastTimeout);

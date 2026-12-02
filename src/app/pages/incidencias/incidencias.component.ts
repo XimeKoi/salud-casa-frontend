@@ -229,8 +229,12 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
         }
 
         // ⭐ ESCUCHAR EVENTO DE PACIENTE SELECCIONADO
-        window.addEventListener('pacienteSeleccionadoParaIncidencia', this.handlePacienteSeleccionado.bind(this));
+        window.addEventListener('pacienteSeleccionadoParaIncidencia', this.pacienteSeleccionadoListener);
     }
+
+    private pacienteSeleccionadoListener = (event: any) => {
+        this.handlePacienteSeleccionado(event);
+    };
 
     // ⭐ ============================================
     // ⭐ HANDLE PACIENTE SELECCIONADO
@@ -347,7 +351,7 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
     // ⭐ ============================================
 
     ngOnDestroy() {
-        window.removeEventListener('pacienteSeleccionadoParaIncidencia', this.handlePacienteSeleccionado.bind(this));
+        window.removeEventListener('pacienteSeleccionadoParaIncidencia', this.pacienteSeleccionadoListener);
         sessionStorage.removeItem('pacienteParaIncidencia');
         sessionStorage.removeItem('fromMap');
     }
