@@ -1913,7 +1913,9 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
 
   abrirModalPaciente(lat?: number, lng?: number, direccion?: string, calle?: string, numero?: string, colonia?: string, cp?: string) {
     const calleLimpia = (calle || '').trim().toUpperCase();
-    const coloniaLimpia = (colonia || (this.distritoActual ? this.distritoActual.nombre : '') || '').trim().toUpperCase();
+    const colRaw = (colonia || '').trim().toUpperCase();
+    const esColoniaInvalida = !colRaw || /^(?:LEON|LEÓN|GUANAJUATO|GTO|MEXICO|MÉXICO|DISTRITO\s*\d+)$/i.test(colRaw);
+    const coloniaLimpia = esColoniaInvalida ? '' : colRaw;
     const cpLimpio = (cp || '').trim();
     const numLimpio = (numero || '').trim();
 
@@ -4595,7 +4597,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
         </div>
 
         <div style="padding: 0 14px 14px 14px; display: flex; flex-direction: column; gap: 8px;">
-          <button id="btnRegistrarPacienteBusqueda" style="
+          <button id="btnRegistrarPacienteBusqueda" type="button" onclick="window.__registrarDesdeBusqueda && window.__registrarDesdeBusqueda()" style="
             width: 100%;
             padding: 10px 14px;
             background: linear-gradient(135deg, #7D174A 0%, #520D2F 100%);
@@ -4616,7 +4618,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
             <span>Registrar Paciente en esta Ubicación</span>
           </button>
 
-          <button id="btnCopiarCoordBusqueda" style="
+          <button id="btnCopiarCoordBusqueda" type="button" onclick="window.__copiarCoordBusqueda && window.__copiarCoordBusqueda()" style="
             width: 100%;
             padding: 8px 12px;
             background: #F1F5F9;
@@ -4638,6 +4640,54 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       </div>
     `;
 
+    // ⭐ EXPONER HANDLERS CONFIABLES (IGUAL QUE "MI UBICACIÓN": CON REVERSE GEOCODING + MODAL COMPLETO)
+    (window as any).__registrarDesdeBusqueda = () => {
+      this.ngZone.run(async () => {
+        const lat = Number(result.lat);
+        const lng = Number(result.lon);
+        try { this.searchMarker?.closePopup(); } catch (e) { }
+
+        this.mostrarToast('📍 Preparando registro', 'Identificando calle, colonia y código postal...', 'info', 2000);
+        const geoData = await this.obtenerDireccionDesdeCoordenadas(lat, lng);
+
+        // Separar calle y número si venían juntos (ej. "ACAPULCO 111")
+        let calleFinal = (result.calle || geoData?.calle || '').trim();
+        let numeroFinal = (result.numero || geoData?.numero || '').trim();
+        if (calleFinal && !numeroFinal) {
+          const mNum = calleFinal.match(/^(.+?)\s+#?(\d+[A-Za-z]?)$/);
+          if (mNum) {
+            calleFinal = mNum[1].trim();
+            numeroFinal = mNum[2].trim();
+          }
+        }
+
+        const colBusqueda = (result.colonia || '').trim();
+        const colEsGenerica = !colBusqueda || /^(?:LEON|LEÓN|GUANAJUATO|GTO|MEXICO|MÉXICO)$/i.test(colBusqueda);
+        const coloniaFinal = (!colEsGenerica ? colBusqueda : '') || (geoData?.colonia || '');
+        const cpFinal = (result.cp || geoData?.cp || '').trim();
+        const direccionFinal = geoData?.direccionCompleta || result.display_name || '';
+
+        this.abrirModalGuardarPaciente(lat, lng, {
+          calle: calleFinal,
+          numero: numeroFinal,
+          colonia: coloniaFinal,
+          cp: cpFinal,
+          direccion: direccionFinal
+        });
+
+        const textoCalle = calleFinal ? `${calleFinal}${numeroFinal ? ' #' + numeroFinal : ''}. ` : '';
+        this.mostrarToast('✅ Domicilio detectado', `${textoCalle}Completa los datos del paciente.`, 'success', 3200);
+        this.cdr.detectChanges();
+      });
+    };
+
+    (window as any).__copiarCoordBusqueda = () => {
+      this.ngZone.run(() => {
+        navigator.clipboard.writeText(`${result.lat}, ${result.lon}`);
+        this.mostrarToast('Copiado', `Coordenadas GPS: ${result.lat}, ${result.lon}`, 'success', 2500);
+      });
+    };
+
     this.searchMarker = L.marker([result.lat, result.lon], {
       icon: searchIcon,
       zIndexOffset: 10000
@@ -4654,26 +4704,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       if (this.searchMarker) {
         this.searchMarker.openPopup();
       }
-      const btn = document.getElementById('btnRegistrarPacienteBusqueda');
-      if (btn) {
-        btn.onclick = () => {
-          this.ngZone.run(() => {
-            const calle = result.calle || '';
-            const numero = result.numero || '';
-            const colonia = result.colonia || '';
-            const dir = result.display_name || '';
-            this.abrirModalPaciente(result.lat, result.lon, dir, calle, numero, colonia, '');
-          });
-        };
-      }
-      const btnCopy = document.getElementById('btnCopiarCoordBusqueda');
-      if (btnCopy) {
-        btnCopy.onclick = () => {
-          navigator.clipboard.writeText(`${result.lat}, ${result.lon}`);
-          this.mostrarToast('Copiado', `Coordenadas GPS: ${result.lat}, ${result.lon}`, 'success', 2500);
-        };
-      }
-    }, 300);
+    }, 220);
 
     if (this.map) {
       this.map.setView([result.lat, result.lon], 18);
