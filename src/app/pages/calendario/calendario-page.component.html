@@ -704,7 +704,7 @@
                   <span *ngIf="p.telefono">{{ p.telefono }}</span>
                   <span *ngIf="!p.telefono" class="tel-empty-text">Sin teléfono registrado (Haz clic en WhatsApp o SMS para asignarlo)</span>
                 </span>
-                <span class="recipient-col" *ngIf="p.colonia">
+                <span class="recipient-col" *ngIf="esColoniaReal(p.colonia)">
                   <i class="fas fa-location-dot"></i> {{ p.colonia }}
                 </span>
               </div>
