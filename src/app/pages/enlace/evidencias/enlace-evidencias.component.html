@@ -34,7 +34,7 @@
             <i class="fas fa-table-cells-large"></i>
             <span>Directorio ({{ enfermeras.length }})</span>
           </button>
-          <button type="button" [class.active]="vistaModo === 'detalle'" (click)="vistaModo = 'detalle'; cargarEvidenciasEnfermera()">
+          <button type="button" *ngIf="!enVistaDistrital" [class.active]="vistaModo === 'detalle'" (click)="vistaModo = 'detalle'; cargarEvidenciasEnfermera()">
             <i class="fas fa-folder-open"></i>
             <span>Auditoría Individual</span>
           </button>
