@@ -198,16 +198,6 @@
                     <b class="tile-count">{{ conteoPorEnfermera[enf.id]?.visitas || 0 }}</b>
                   </div>
                 </button>
-
-                <button type="button" class="folder-tile-btn f-inc"
-                  [class.has-files]="(conteoPorEnfermera[enf.id]?.incidencias || 0) > 0"
-                  (click)="abrirCarpetaEnfermera(enf, 'Incidencias')" title="Ver Incidencias de Campo">
-                  <i class="fas fa-triangle-exclamation folder-icon"></i>
-                  <div class="tile-info">
-                    <span class="tile-title">Incidencias</span>
-                    <b class="tile-count">{{ conteoPorEnfermera[enf.id]?.incidencias || 0 }}</b>
-                  </div>
-                </button>
               </div>
             </div>
 
@@ -312,7 +302,7 @@
         </button>
       </div>
 
-      <!-- PESTAÑAS COLORIDAS DE LAS 5 CARPETAS OFICIALES -->
+      <!-- PESTAÑAS COLORIDAS DE LAS 4 CARPETAS OFICIALES -->
       <nav class="folders-tabs-bar">
         <button
           type="button"
@@ -324,18 +314,15 @@
             'fa-graduation-cap': c === 'Cursos',
             'fa-file-lines': c === 'Documentos',
             'fa-camera': c === 'Foto de fotográfica (pacientes realizados)',
-            'fa-tablet-screen-button': c === 'Visitas (fotos y video pacientes en la tablet)',
-            'fa-triangle-exclamation': c === 'Incidencias'
+            'fa-tablet-screen-button': c === 'Visitas (fotos y video pacientes en la tablet)'
           }"></i>
           <span class="tab-title">{{ c }}</span>
           <span class="tab-count-chip">
             {{ c === 'Cursos' ? resumenEnfermeraActual.cursos :
                c === 'Documentos' ? resumenEnfermeraActual.documentos :
                c === 'Foto de fotográfica (pacientes realizados)' ? resumenEnfermeraActual.fotos :
-               c === 'Visitas (fotos y video pacientes en la tablet)' ? resumenEnfermeraActual.visitas :
-               resumenEnfermeraActual.incidencias }}
+               resumenEnfermeraActual.visitas }}
           </span>
-          <span class="tab-auto-chip" *ngIf="c === 'Incidencias'">Auto</span>
         </button>
       </nav>
 

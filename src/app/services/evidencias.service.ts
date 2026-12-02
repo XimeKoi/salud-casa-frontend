@@ -73,12 +73,10 @@ export class EvidenciasService {
     'Cursos',
     'Documentos',
     'Foto de fotográfica (pacientes realizados)',
-    'Visitas (fotos y video pacientes en la tablet)',
-    'Incidencias'
+    'Visitas (fotos y video pacientes en la tablet)'
   ];
 
   constructor(private http: HttpClient) {
-    this.sincronizarIncidenciasAutomaticas();
     this.hidratarDesdeIndexedDB();
   }
 
