@@ -3238,8 +3238,35 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
         let badgeText = '';
         let badgeBg = '#2563EB';
 
-        if (hayFiltrosRiesgo) {
-          // 🎨 MODO DISTRIBUCIÓN DE RIESGO: COLOR E ÍCONO EXCLUSIVO POR GRUPO DE RIESGO
+        if (hayFiltrosRiesgo && hayFiltrosPerfil) {
+          // 🎨 MODO COMBINADO (PERFIL + RIESGO):
+          //    Color/semáforo = Grupo de Riesgo | Ícono interno = Perfil | Etiqueta = "PERFIL · G#"
+          const perfilTag = esFinado ? 'FIN' : (esDiscapacitado ? 'PCD' : (esReferido ? 'REF' : 'PAM'));
+          iconFinal = esFinado ? 'fa-skull' : (esDiscapacitado ? 'fa-wheelchair' : (esReferido ? 'fa-share-nodes' : 'fa-person-cane'));
+
+          if (riesgoPaciente === 'g1') {
+            bgGradient = 'linear-gradient(135deg, #10B981, #047857)';
+            glowColor = 'rgba(16, 185, 129, 0.85)';
+            badgeText = `${perfilTag} · G1`;
+            badgeBg = '#059669';
+          } else if (riesgoPaciente === 'g2') {
+            bgGradient = 'linear-gradient(135deg, #F59E0B, #D97706)';
+            glowColor = 'rgba(245, 158, 11, 0.85)';
+            badgeText = `${perfilTag} · G2`;
+            badgeBg = '#D97706';
+          } else if (riesgoPaciente === 'g3') {
+            bgGradient = 'linear-gradient(135deg, #F97316, #EA580C)';
+            glowColor = 'rgba(249, 115, 22, 0.88)';
+            badgeText = `${perfilTag} · G3`;
+            badgeBg = '#EA580C';
+          } else {
+            bgGradient = 'linear-gradient(135deg, #EF4444, #991B1B)';
+            glowColor = 'rgba(239, 68, 68, 0.9)';
+            badgeText = `${perfilTag} · G4`;
+            badgeBg = '#DC2626';
+          }
+        } else if (hayFiltrosRiesgo) {
+          // 🎨 MODO SOLO DISTRIBUCIÓN DE RIESGO: COLOR E ÍCONO EXCLUSIVO POR GRUPO DE RIESGO
           if (riesgoPaciente === 'g1') {
             bgGradient = 'linear-gradient(135deg, #10B981, #047857)';
             glowColor = 'rgba(16, 185, 129, 0.85)';
