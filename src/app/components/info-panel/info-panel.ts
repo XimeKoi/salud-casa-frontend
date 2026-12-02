@@ -97,6 +97,8 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
     private mapService: MapService
   ) { }
 
+  private _cambioEnfermeraListener: (() => void) | null = null;
+
   ngOnInit() {
     this.subscriptions.push(
       this.store.select(state => state.app.manzanaSeleccionada).subscribe(zona => {
@@ -104,6 +106,11 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
         this.aplicarFiltros();
       })
     );
+
+    this._cambioEnfermeraListener = () => {
+      this.cargarPacientesYCalcular();
+    };
+    window.addEventListener('cambioEnfermeraSupervisada', this._cambioEnfermeraListener);
 
     this.cargarPacientesYCalcular();
   }
@@ -125,37 +132,14 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
   async cargarPacientesYCalcular() {
     this.loading = true;
     try {
-      const distrito = this.distritoService.getDistritoActual();
-      const pacientes = await this.pacientesMapService.getPacientesConCoordenadas(distrito.idEnfermera);
+      const idEnf = this.pacientesMapService.obtenerIdEnfermeraActual();
+      const pacientes = await this.pacientesMapService.getPacientesConCoordenadas(idEnf);
 
       this.pacientes = pacientes;
       this.pacientesOriginales = [...this.pacientes];
 
-      console.log('📊 Pacientes cargados (TODOS):', this.pacientes.length);
-
-      // ⭐ LOG PARA VER PACIENTES CON DISCAPACIDAD
-      const discapacitados = this.pacientes.filter(p =>
-        p.discapacidades?.motriz || p.discapacidades?.visual ||
-        p.discapacidades?.auditiva || p.discapacidades?.intelectual ||
-        p.discapacidades?.psicosocial
-      );
-      console.log('🎨 Pacientes con discapacidad:', discapacitados.length);
-      console.log('🎨 Detalle:', discapacitados.map(p => ({
-        nombre: p.nombre,
-        discapacidades: p.discapacidades,
-        programa: p.programa
-      })));
-
-      // ⭐ LOG PARA VER PACIENTES FINADOS
-      const finados = this.pacientes.filter(p => p.finado);
-      console.log('💀 Pacientes finados:', finados.length);
-      console.log('💀 Detalle:', finados.map(p => ({ nombre: p.nombre, finado: p.finado })));
-
       this.calcularDatosGenerales();
-
-      setTimeout(() => {
-        this.aplicarFiltros();
-      }, 500);
+      this.aplicarFiltros();
     } catch {
       // Fallback silencioso sin saturar consola
     } finally {
@@ -192,12 +176,9 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
     return null;
   }
 
-  // ⭐ REEMPLAZAR EL MÉTODO aplicarFiltros para usar el servicio
+  // ⭐ REEMPLAZAR EL MÉTODO aplicarFiltros para usar el servicio con el enfermero activo real
   private aplicarFiltros() {
-    console.log('🔍 Aplicando filtros...');
-
-    // ⭐ USAR EL SERVICIO PARA OBTENER PACIENTES FILTRADOS
-    const distrito = this.distritoService.getDistritoActual();
+    const idEnf = this.pacientesMapService.obtenerIdEnfermeraActual();
     const filtros = {
       perfiles: {
         adulto: this.perfiles.adulto,
@@ -213,13 +194,12 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
       zona: this.zonaSeleccionada
     };
 
-    // ⭐ OBTENER PACIENTES FILTRADOS DIRECTAMENTE DEL SERVICIO
-    this.pacientesFiltrados = this.pacientesMapService.getPacientesConFiltros(
-      distrito.idEnfermera,
-      filtros
-    );
-
-    console.log(`📊 Total filtrados: ${this.pacientesFiltrados.length} de ${this.pacientesOriginales.length}`);
+    // Asegurar que la caché tenga los pacientes del enfermero actual
+    if (this.pacientesOriginales.length > 0) {
+      this.pacientesFiltrados = this.pacientesMapService.getPacientesConFiltros(idEnf, filtros);
+    } else {
+      this.pacientesFiltrados = this.pacientesMapService.getPacientesConFiltros(idEnf, filtros);
+    }
 
     // ⭐ CALCULAR DATOS FILTRADOS
     this.calcularDatosFiltrados();
@@ -277,25 +257,10 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
     const pDiscapacitado = total > 0 ? Math.round((discapacitado / total) * 100) : 0;
     const pFinado = total > 0 ? Math.round((finado / total) * 100) : 0;
 
-    const g1 = this.pacientes.filter(p => {
-      const estatus = (p.estatus || '').toUpperCase();
-      return estatus === 'VISITADO' || estatus === 'COMPLETADA';
-    }).length;
-
-    const g2 = this.pacientes.filter(p => {
-      const estatus = (p.estatus || '').toUpperCase();
-      return estatus === 'PENDIENTE' || estatus === 'SIN VISITA';
-    }).length;
-
-    const g3 = this.pacientes.filter(p => {
-      const estatus = (p.estatus || '').toUpperCase();
-      return estatus === 'RECHAZO' || estatus === 'INCIDENCIA';
-    }).length;
-
-    const g4 = this.pacientes.filter(p => {
-      const estatus = (p.estatus || '').toUpperCase();
-      return estatus === 'FINADO';
-    }).length;
+    const g1 = this.pacientes.filter(p => this.asignarRiesgo(p) === 'g1').length;
+    const g2 = this.pacientes.filter(p => this.asignarRiesgo(p) === 'g2').length;
+    const g3 = this.pacientes.filter(p => this.asignarRiesgo(p) === 'g3').length;
+    const g4 = this.pacientes.filter(p => this.asignarRiesgo(p) === 'g4').length;
 
     this.currentData = {
       total: total,
@@ -309,12 +274,7 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
 
 
   private asignarRiesgo(paciente: PacienteMap): string {
-    const estatus = (paciente.estatus || '').toUpperCase();
-    if (estatus === 'VISITADO' || estatus === 'COMPLETADA') return 'g1';
-    if (estatus === 'PENDIENTE' || estatus === 'SIN VISITA') return 'g2';
-    if (estatus === 'RECHAZO' || estatus === 'INCIDENCIA') return 'g3';
-    if (estatus === 'FINADO') return 'g4';
-    return 'g2';
+    return this.pacientesMapService.clasificarRiesgoPaciente(paciente);
   }
 
   private obtenerColorPaciente(paciente: PacienteMap): string {
@@ -660,25 +620,10 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
     const pDiscapacitado = total > 0 ? Math.round((discapacitado / total) * 100) : 0;
     const pFinado = total > 0 ? Math.round((finado / total) * 100) : 0;
 
-    const g1 = this.pacientesFiltrados.filter(p => {
-      const estatus = (p.estatus || '').toUpperCase();
-      return estatus === 'VISITADO' || estatus === 'COMPLETADA';
-    }).length;
-
-    const g2 = this.pacientesFiltrados.filter(p => {
-      const estatus = (p.estatus || '').toUpperCase();
-      return estatus === 'PENDIENTE' || estatus === 'SIN VISITA';
-    }).length;
-
-    const g3 = this.pacientesFiltrados.filter(p => {
-      const estatus = (p.estatus || '').toUpperCase();
-      return estatus === 'RECHAZO' || estatus === 'INCIDENCIA';
-    }).length;
-
-    const g4 = this.pacientesFiltrados.filter(p => {
-      const estatus = (p.estatus || '').toUpperCase();
-      return estatus === 'FINADO';
-    }).length;
+    const g1 = this.pacientesFiltrados.filter(p => this.asignarRiesgo(p) === 'g1').length;
+    const g2 = this.pacientesFiltrados.filter(p => this.asignarRiesgo(p) === 'g2').length;
+    const g3 = this.pacientesFiltrados.filter(p => this.asignarRiesgo(p) === 'g3').length;
+    const g4 = this.pacientesFiltrados.filter(p => this.asignarRiesgo(p) === 'g4').length;
 
     this.filteredData = {
       total: total,
@@ -907,5 +852,9 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.subscriptions.forEach(sub => sub.unsubscribe());
+    if (this._cambioEnfermeraListener) {
+      window.removeEventListener('cambioEnfermeraSupervisada', this._cambioEnfermeraListener);
+      this._cambioEnfermeraListener = null;
+    }
   }
 }

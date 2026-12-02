@@ -1102,8 +1102,18 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     this.subscriptions.push(
       this.store.select(state => state.app.filtrosPerfiles).subscribe(filtros => {
         if (filtros) {
-          const changed = JSON.stringify(filtros) !== JSON.stringify(this.filtrosPerfiles);
-          this.filtrosPerfiles = { ...this.filtrosPerfiles, ...filtros };
+          const next = {
+            adulto: Boolean(filtros.adulto),
+            discapacitado: Boolean(filtros.discapacitado),
+            referido: Boolean(filtros.referido),
+            finado: Boolean((filtros as any).finado)
+          };
+          const changed =
+            next.adulto !== this.filtrosPerfiles.adulto ||
+            next.discapacitado !== this.filtrosPerfiles.discapacitado ||
+            next.referido !== this.filtrosPerfiles.referido ||
+            next.finado !== (this.filtrosPerfiles as any).finado;
+          this.filtrosPerfiles = next;
           if (changed && this.datosCargados && this.mapInicializado) {
             this.aplicarFiltrosYEnfocar();
           }
@@ -1111,8 +1121,18 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       }),
       this.store.select(state => state.app.filtrosRiesgos).subscribe(filtros => {
         if (filtros) {
-          const changed = JSON.stringify(filtros) !== JSON.stringify(this.filtrosRiesgos);
-          this.filtrosRiesgos = { ...this.filtrosRiesgos, ...filtros };
+          const next = {
+            g1: Boolean(filtros.g1),
+            g2: Boolean(filtros.g2),
+            g3: Boolean(filtros.g3),
+            g4: Boolean(filtros.g4)
+          };
+          const changed =
+            next.g1 !== this.filtrosRiesgos.g1 ||
+            next.g2 !== this.filtrosRiesgos.g2 ||
+            next.g3 !== this.filtrosRiesgos.g3 ||
+            next.g4 !== this.filtrosRiesgos.g4;
+          this.filtrosRiesgos = next;
           if (changed && this.datosCargados && this.mapInicializado) {
             this.aplicarFiltrosYEnfocar();
           }
@@ -1659,27 +1679,23 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!this.map || !this.mapInicializado) return;
 
     const hayFiltros = this.hayFiltrosActivos();
-    const hayZona = !!(this.manzanaFiltro && this.manzanaFiltro.trim() !== '' && this.manzanaFiltro.toUpperCase() !== 'TODAS LAS ZONAS');
 
-    // Si no hay ningún filtro ni manzana seleccionada, y ya están los marcadores en pantalla,
-    // NO limpiar los marcadores ni cerrar el popup del paciente actual
-    if (!hayFiltros && !hayZona && this.marcadoresPacientes && this.marcadoresPacientes.length > 0) {
-      return;
-    }
+    // ⭐ Si hay una zona/colonia específica seleccionada, filtrar sobre esa zona;
+    //    si está en "Todas las zonas" (ultimaManzanaSeleccionada === null), filtrar sobre TODOS los pacientes válidos
+    const basePacientes = (this.ultimaManzanaSeleccionada && Array.isArray(this.ultimaManzanaSeleccionada.pacientes) && this.ultimaManzanaSeleccionada.pacientes.length > 0)
+      ? this.ultimaManzanaSeleccionada.pacientes
+      : (this.pacientesOriginal || []);
 
-    if (this.ultimaManzanaSeleccionada && this.ultimaManzanaSeleccionada.pacientes) {
-      this.pacientes = this.ultimaManzanaSeleccionada.pacientes.filter((p: any) =>
-        p.lat && p.lng && p.lat !== 0 && p.lng !== 0
-      );
-    } else {
-      this.pacientes = (this.pacientesOriginal || []).filter((p: any) =>
-        p.lat && p.lng && p.lat !== 0 && p.lng !== 0
-      );
-    }
+    const pacientesValidos = basePacientes.filter((p: any) => {
+      const lat = Number(p.lat);
+      const lng = Number(p.lng);
+      return Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0;
+    });
 
+    this.pacientes = pacientesValidos;
     this.agregarMarcadoresPacientes(false);
 
-    if (this.hayFiltrosActivos()) {
+    if (hayFiltros) {
       if (this.coordsPacientesFiltrados.length === 1) {
         this.map.setView(this.coordsPacientesFiltrados[0], 17, { animate: true });
         setTimeout(() => {
@@ -1695,7 +1711,8 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
           this.map.fitBounds(bounds, { padding: [60, 60], maxZoom: 17, animate: true });
         }
       } else {
-        this.mostrarToast('Sin pacientes', 'No se encontraron pacientes con este filtro en la zona seleccionada.', 'info', 2200);
+        const ambito = this.ultimaManzanaSeleccionada ? 'en la zona seleccionada' : 'en todas las zonas';
+        this.mostrarToast('Sin pacientes', `No se encontraron pacientes con este filtro ${ambito}.`, 'info', 2200);
         if (this.capaManzanaSeleccionada) {
           const circleBounds = this.capaManzanaSeleccionada.getBounds();
           if (circleBounds && circleBounds.isValid()) {
@@ -1710,18 +1727,8 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
         if (circleBounds && circleBounds.isValid()) {
           this.map.fitBounds(circleBounds, { padding: [45, 45], maxZoom: 16, animate: true });
         }
-      } else {
-        if (this.distritoActual) {
-          this.map.setView([this.distritoActual.lat, this.distritoActual.lng], this.distritoActual.zoom, { animate: true });
-        } else {
-          const coords = this.marcadoresPacientes.map(m => m.getLatLng());
-          if (coords.length > 0) {
-            const bounds = L.latLngBounds(coords);
-            if (bounds.isValid()) {
-              this.map.fitBounds(bounds, { padding: [60, 60], animate: true });
-            }
-          }
-        }
+      } else if (this.marcadoresPacientes.length > 0) {
+        this.enfocarZonaConMasPacientes(true, false);
       }
     }
   }
@@ -3194,13 +3201,14 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
         }
       }
 
+      const riesgoPaciente = this.pacientesMapService.clasificarRiesgoPaciente(paciente);
+
       if (hayFiltrosRiesgo && cumpleFiltros) {
-        const riesgo = this.asignarRiesgo(estatusUpper);
         const cumpleRiesgo =
-          (this.filtrosRiesgos.g1 && riesgo === 'g1') ||
-          (this.filtrosRiesgos.g2 && riesgo === 'g2') ||
-          (this.filtrosRiesgos.g3 && riesgo === 'g3') ||
-          (this.filtrosRiesgos.g4 && riesgo === 'g4');
+          (this.filtrosRiesgos.g1 && riesgoPaciente === 'g1') ||
+          (this.filtrosRiesgos.g2 && riesgoPaciente === 'g2') ||
+          (this.filtrosRiesgos.g3 && riesgoPaciente === 'g3') ||
+          (this.filtrosRiesgos.g4 && riesgoPaciente === 'g4');
 
         if (!cumpleRiesgo) {
           cumpleFiltros = false;
@@ -3221,7 +3229,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       let zIndexOffset = 0;
 
       if (hayFiltros && cumpleFiltros) {
-        // ⭐⭐⭐ SUPER RESALTADO PARA PACIENTES QUE CUMPLEN EL FILTRO ⭐⭐⭐
+        // ⭐⭐⭐ SUPER RESALTADO: COLOR E ÍCONO SEGÚN FILTRO ACTIVO (RIESGO vs PERFIL) ⭐⭐⭐
         const size = 46;
         const fontSize = 18;
         let bgGradient = 'linear-gradient(135deg, #3B82F6, #1D4ED8)';
@@ -3230,7 +3238,34 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
         let badgeText = '';
         let badgeBg = '#2563EB';
 
-        if (esFinado) {
+        if (hayFiltrosRiesgo) {
+          // 🎨 MODO DISTRIBUCIÓN DE RIESGO: COLOR E ÍCONO EXCLUSIVO POR GRUPO DE RIESGO
+          if (riesgoPaciente === 'g1') {
+            bgGradient = 'linear-gradient(135deg, #10B981, #047857)';
+            glowColor = 'rgba(16, 185, 129, 0.85)';
+            iconFinal = 'fa-shield-heart';
+            badgeText = 'G1 BAJO';
+            badgeBg = '#059669';
+          } else if (riesgoPaciente === 'g2') {
+            bgGradient = 'linear-gradient(135deg, #F59E0B, #D97706)';
+            glowColor = 'rgba(245, 158, 11, 0.85)';
+            iconFinal = 'fa-clock';
+            badgeText = 'G2 MEDIO';
+            badgeBg = '#D97706';
+          } else if (riesgoPaciente === 'g3') {
+            bgGradient = 'linear-gradient(135deg, #F97316, #EA580C)';
+            glowColor = 'rgba(249, 115, 22, 0.88)';
+            iconFinal = 'fa-triangle-exclamation';
+            badgeText = 'G3 ALTO';
+            badgeBg = '#EA580C';
+          } else {
+            bgGradient = 'linear-gradient(135deg, #EF4444, #991B1B)';
+            glowColor = 'rgba(239, 68, 68, 0.9)';
+            iconFinal = 'fa-heart-crack';
+            badgeText = 'G4 CRÍTICO';
+            badgeBg = '#DC2626';
+          }
+        } else if (esFinado) {
           bgGradient = 'linear-gradient(135deg, #1E293B, #0F172A)';
           glowColor = 'rgba(239, 68, 68, 0.85)';
           iconFinal = 'fa-skull';
@@ -3928,12 +3963,11 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     if (hayFiltrosRiesgo) {
-      const estatus = (paciente.estatus || '').toUpperCase();
-      const riesgo = this.asignarRiesgo(estatus);
-      if (this.filtrosRiesgos.g1 && riesgo === 'g1') return '#00b894';
-      if (this.filtrosRiesgos.g2 && riesgo === 'g2') return '#fdcb6e';
-      if (this.filtrosRiesgos.g3 && riesgo === 'g3') return '#e17055';
-      if (this.filtrosRiesgos.g4 && riesgo === 'g4') return '#d63031';
+      const riesgo = this.pacientesMapService.clasificarRiesgoPaciente(paciente);
+      if (this.filtrosRiesgos.g1 && riesgo === 'g1') return '#10B981';
+      if (this.filtrosRiesgos.g2 && riesgo === 'g2') return '#F59E0B';
+      if (this.filtrosRiesgos.g3 && riesgo === 'g3') return '#F97316';
+      if (this.filtrosRiesgos.g4 && riesgo === 'g4') return '#EF4444';
     }
 
     const estatus = (paciente.estatus || '').toUpperCase();
@@ -3945,12 +3979,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private asignarRiesgo(estatus: string): string {
-    const e = estatus.toUpperCase();
-    if (e === 'VISITADO' || e === 'COMPLETADA') return 'g1';
-    if (e === 'PENDIENTE' || e === 'SIN VISITA') return 'g2';
-    if (e === 'RECHAZO' || e === 'INCIDENCIA') return 'g3';
-    if (e === 'FINADO') return 'g4';
-    return 'g2';
+    return this.pacientesMapService.clasificarRiesgoPaciente({ estatus });
   }
 
   // ⭐⭐⭐ BÚSQUEDA SECUENCIAL INTELIGENTE (NOMBRE, CALLE, COLONIA, CURP, TEL, ID) ⭐⭐⭐

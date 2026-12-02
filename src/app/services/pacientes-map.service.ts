@@ -654,6 +654,22 @@ export class PacientesMapService {
     // ⭐ OBTENER PACIENTES CON FILTROS APLICADOS
     // ⭐ ============================================
 
+    public clasificarRiesgoPaciente(p: any): 'g1' | 'g2' | 'g3' | 'g4' {
+        const estatus = (p?.estatus || '').toUpperCase().trim();
+        if (p?.finado || estatus === 'FINADO' || Boolean(p?.fechaFinado)) return 'g4';
+        if (estatus === 'VISITADO' || estatus === 'COMPLETADA' || estatus === 'COMPLETADO') return 'g1';
+        if (
+            estatus.includes('RECHAZ') ||
+            estatus.includes('NO QUISO') ||
+            estatus.includes('INCIDENCIA') ||
+            estatus.includes('CAMBIO DE DOMICILIO') ||
+            estatus.includes('CAMBIO_DOMICILIO')
+        ) {
+            return 'g3';
+        }
+        return 'g2';
+    }
+
     getPacientesConFiltros(idEnfermera?: number, filtros?: {
         perfiles?: { adulto?: boolean; discapacitado?: boolean; finado?: boolean };
         riesgos?: { g1?: boolean; g2?: boolean; g3?: boolean; g4?: boolean };
@@ -662,13 +678,10 @@ export class PacientesMapService {
         const id = idEnfermera !== undefined ? idEnfermera : this.obtenerIdEnfermeraActual();
         let pacientes = this.cachePacientes;
 
-        if (pacientes.length === 0 || this.cacheEnfermeraId !== id) {
+        if (pacientes.length === 0 || (idEnfermera !== undefined && this.cacheEnfermeraId !== id)) {
             const offline = this.obtenerPacientesOfflineDirecto(id);
             if (offline && offline.length > 0) {
                 this.setPacientesCache(offline, id);
-                pacientes = this.cachePacientes;
-            } else {
-                this.getPacientesConCoordenadas(id);
                 pacientes = this.cachePacientes;
             }
         }
@@ -703,7 +716,7 @@ export class PacientesMapService {
                     p.discapacidades?.auditiva || p.discapacidades?.intelectual ||
                     p.discapacidades?.psicosocial
                 );
-                const esAdulto = Boolean(programa === 'PAM' || programa.includes('ADULTO') || programa.includes('PAM'));
+                const esAdulto = Boolean(!esDiscapacitado && (programa === 'PAM' || programa.includes('ADULTO') || programa.includes('PAM') || programa.includes('MAYOR')));
 
                 if (perfiles.finado && esFinado) return true;
                 if (perfiles.discapacitado && esDiscapacitado && !esFinado) return true;
@@ -717,13 +730,7 @@ export class PacientesMapService {
 
         if (hayFiltrosRiesgo) {
             resultado = resultado.filter(p => {
-                const estatus = (p.estatus || '').toUpperCase();
-                let riesgo = 'g2';
-                if (estatus === 'VISITADO' || estatus === 'COMPLETADA') riesgo = 'g1';
-                else if (estatus === 'PENDIENTE' || estatus === 'SIN VISITA') riesgo = 'g2';
-                else if (estatus === 'RECHAZO' || estatus === 'INCIDENCIA') riesgo = 'g3';
-                else if (estatus === 'FINADO') riesgo = 'g4';
-
+                const riesgo = this.clasificarRiesgoPaciente(p);
                 if (riesgos.g1 && riesgo === 'g1') return true;
                 if (riesgos.g2 && riesgo === 'g2') return true;
                 if (riesgos.g3 && riesgo === 'g3') return true;
