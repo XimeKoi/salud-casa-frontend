@@ -11,9 +11,9 @@
     content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
   <meta name="color-scheme" content="light">
   <meta name="supported-color-schemes" content="light">
-  <meta name="theme-color" content="#FAF8F5">
+  <meta name="theme-color" content="#4A0E17">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
   <!-- ⭐ FONT AWESOME, LEAFLET Y MARKERCLUSTER SE CARGAN DESDE EL BUNDLE LOCAL (sin duplicados CDN) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
@@ -33,7 +33,6 @@
   <!-- ⭐ FAVICON Y PWA ICONS CUIDALIA -->
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192x192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512x512.png">
-  <link rel="icon" type="image/png" href="cuidalia-logo.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-192x192.png">
   <link rel="apple-touch-icon" href="icons/icon-192x192.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -46,22 +45,23 @@
 <body>
   <app-root>
     <div
-      style="position: fixed; inset: 0; background: linear-gradient(160deg, #FDFBF9 0%, #F7F2EE 52%, #F3ECE7 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 999999; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;">
-      <div style="position: fixed; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #520D2F 0%, #8E1B3A 45%, #D4AF37 78%, #FF6B55 100%);"></div>
+      style="position: fixed; inset: 0; background: radial-gradient(circle at 25% 20%, rgba(250, 224, 138, 0.14) 0%, transparent 48%), linear-gradient(155deg, #2D0712 0%, #4A0E17 50%, #76162E 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; z-index: 999999; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;">
+      <div style="position: fixed; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #C6952C 0%, #FAE08A 50%, #C6952C 100%);"></div>
+      <div style="width: 112px; height: 112px; border-radius: 50%; padding: 4px; background: linear-gradient(135deg, #FAE08A 0%, #C6952C 100%); box-shadow: 0 20px 50px rgba(15, 2, 6, 0.55), 0 0 36px rgba(250, 224, 138, 0.22); display: flex; align-items: center; justify-content: center;">
+        <div style="width: 100%; height: 100%; border-radius: 50%; background: linear-gradient(145deg, #FFFFFF 0%, #F9F1EC 100%); display: flex; align-items: center; justify-content: center;">
+          <img src="cuidalia-casa-cuidados.png" alt="Cuidalia" style="width: 72px; height: auto;" />
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 5px;">
+        <span style="font-size: 28px; font-weight: 800; letter-spacing: -0.5px; color: #FFFFFF; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);">Cuidalia</span>
+        <span style="font-size: 12px; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; color: #FAE08A;">Cercanía que cuida</span>
+      </div>
       <div
-        style="background: rgba(255,255,255,0.92); border-radius: 28px; padding: 32px 38px; box-shadow: 0 24px 60px rgba(82, 13, 47, 0.09); display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: 88vw; border: 1px solid rgba(82, 13, 47, 0.09);">
-        <div style="width: 78px; height: 78px; border-radius: 22px; background: linear-gradient(145deg, #FFF7F5 0%, #FDF2F5 100%); border: 1.5px solid rgba(122, 25, 43, 0.14); display: flex; align-items: center; justify-content: center;">
-          <img src="cuidalia-casa-cuidados.png" alt="Cuidalia" style="width: 52px; height: auto;" />
-        </div>
-        <img src="cuidalia-wordmark.png" alt="Cuidalia" style="height: 34px; width: auto;" />
-        <span style="font-size: 12px; font-weight: 700; color: #64748B;">Cercanía que cuida</span>
+        style="margin-top: 10px; display: flex; align-items: center; gap: 9px; padding: 8px 16px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(250, 224, 138, 0.28); color: #FFF8EE; font-size: 12px; font-weight: 600;">
         <div
-          style="margin-top: 6px; display: flex; align-items: center; gap: 8px; color: #520D2F; font-size: 12px; font-weight: 700;">
-          <div
-            style="width: 15px; height: 15px; border: 2px solid #9F2241; border-top-color: transparent; border-radius: 50%; animation: pwaPreSpin 0.75s linear infinite;">
-          </div>
-          <span>Iniciando Cuidalia...</span>
+          style="width: 14px; height: 14px; border: 2px solid #FAE08A; border-top-color: transparent; border-radius: 50%; animation: pwaPreSpin 0.75s linear infinite;">
         </div>
+        <span>Iniciando plataforma...</span>
       </div>
     </div>
     <style>
