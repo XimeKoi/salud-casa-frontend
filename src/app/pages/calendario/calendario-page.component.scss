@@ -5905,75 +5905,110 @@ $shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.12);
 // ✨ MÓVIL PRO: BUSCAR Y AGREGAR PACIENTES (AMBOS MODALES DE CALENDARIO)
 // ============================================================================
 @media (max-width: 768px) {
-  // 1. Modal "Programar Visita": lista de sugerencias al buscar
-  .suggestions-flyout {
-    padding: 8px !important;
-    max-height: 300px !important;
-    gap: 8px !important;
-    border-radius: 12px !important;
-  }
+  // 1. Modal "Programar Visita": máximo ancho útil y tarjetas limpias al buscar
+  .modal-dialog-modern.dialog-schedule-wide {
+    width: calc(100vw - 14px) !important;
+    max-width: calc(100vw - 14px) !important;
+    max-height: 92dvh !important;
+    border-radius: 18px !important;
 
-  .suggestion-row {
-    display: grid !important;
-    grid-template-columns: 36px minmax(0, 1fr) !important;
-    align-items: start !important;
-    gap: 8px 10px !important;
-    padding: 10px 11px !important;
-    border-radius: 11px !important;
+    .dialog-header {
+      padding: 12px 14px !important;
 
-    .suggestion-avatar {
-      width: 36px !important;
-      height: 36px !important;
-      border-radius: 10px !important;
-      font-size: 12px !important;
-      margin-top: 1px;
+      .dialog-subtitle,
+      p {
+        display: none !important;
+      }
     }
 
-    .suggestion-info {
-      min-width: 0 !important;
-      width: 100% !important;
-      gap: 4px !important;
+    .dialog-body {
+      padding: 10px !important;
+      gap: 10px !important;
+      max-height: calc(92dvh - 125px) !important;
+    }
 
-      .patient-name-row {
-        display: flex !important;
-        flex-wrap: wrap !important;
-        align-items: center !important;
-        gap: 5px !important;
+    .patient-search-section {
+      padding: 10px !important;
+      border-radius: 13px !important;
+    }
 
-        .patient-name {
-          font-size: 13px !important;
-          line-height: 1.25 !important;
-          white-space: normal !important;
-          word-break: break-word !important;
-        }
+    .search-title-label {
+      margin-bottom: 8px !important;
+
+      .search-hint {
+        display: none !important;
+      }
+    }
+
+    .suggestions-flyout {
+      padding: 6px !important;
+      max-height: 320px !important;
+      gap: 8px !important;
+      border-radius: 12px !important;
+    }
+
+    .suggestion-row {
+      display: grid !important;
+      grid-template-columns: 36px minmax(0, 1fr) !important;
+      align-items: start !important;
+      gap: 8px 10px !important;
+      padding: 10px 11px !important;
+      border-radius: 11px !important;
+
+      .suggestion-avatar {
+        width: 36px !important;
+        height: 36px !important;
+        border-radius: 10px !important;
+        font-size: 12px !important;
+        margin-top: 1px;
       }
 
-      .patient-meta-badges {
-        display: flex !important;
-        flex-wrap: wrap !important;
+      .suggestion-info {
+        min-width: 0 !important;
+        width: 100% !important;
         gap: 4px !important;
 
-        .meta-pill {
-          font-size: 10px !important;
-          padding: 2px 6px !important;
-          max-width: 100% !important;
-          white-space: nowrap !important;
-          overflow: hidden !important;
-          text-overflow: ellipsis !important;
+        .patient-name-row {
+          display: flex !important;
+          flex-wrap: wrap !important;
+          align-items: center !important;
+          gap: 5px !important;
+
+          .patient-name {
+            font-size: 13px !important;
+            line-height: 1.25 !important;
+            white-space: normal !important;
+            word-break: break-word !important;
+          }
+        }
+
+        .patient-meta-badges {
+          display: flex !important;
+          flex-wrap: wrap !important;
+          gap: 4px !important;
+
+          .meta-pill {
+            font-size: 10px !important;
+            padding: 2px 6px !important;
+            max-width: 100% !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+          }
         }
       }
-    }
 
-    .suggestion-add-btn {
-      grid-column: 1 / -1 !important;
-      width: 100% !important;
-      height: 34px !important;
-      padding: 0 12px !important;
-      border-radius: 9px !important;
-      justify-content: center !important;
-      font-size: 12px !important;
-      font-weight: 800 !important;
-      margin-top: 2px !important;
+      .suggestion-add-btn {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+        height: 35px !important;
+        padding: 0 12px !important;
+        border-radius: 9px !important;
+        justify-content: center !important;
+        font-size: 12px !important;
+        font-weight: 800 !important;
+        margin-top: 2px !important;
+      }
     }
   }
 
