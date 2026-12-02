@@ -2551,6 +2551,37 @@ app-root {
   overflow-x: clip;
 }
 
+/* Garantiza que cada módulo ocupe el 100% de la altura visible sin franja blanca inferior */
+.content-area > router-outlet {
+  display: none;
+}
+
+.content-area > router-outlet + * {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  width: 100%;
+  min-height: 100%;
+}
+
+.content-area.is-map-route > router-outlet + * {
+  flex: 1 1 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.evidencias-page,
+.notificaciones-page,
+.distrital-page,
+.enlace-page,
+.enlace-evidencias-page,
+.ee-shell,
+.ep-shell,
+.perfil-page {
+  flex: 1 0 auto;
+  min-height: 100%;
+}
+
 img:not(.leaflet-tile):not(.leaflet-marker-icon):not(.leaflet-marker-shadow),
 video {
   max-width: 100%;
