@@ -5787,8 +5787,8 @@ $shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.12);
   .selection-mode-bar,
   .calendar-surface-card {
     width: 100%;
-    max-width: 1440px;
-    margin-inline: auto;
+    max-width: none;
+    margin-inline: 0;
   }
 }
 

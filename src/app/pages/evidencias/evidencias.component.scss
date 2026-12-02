@@ -1865,8 +1865,8 @@ $shadow-md: 0 4px 14px rgba(92, 20, 34, 0.08);
   .upload-section-card,
   .gallery-section {
     width: 100%;
-    max-width: 1440px;
-    margin-inline: auto;
+    max-width: none;
+    margin-inline: 0;
   }
 }
 

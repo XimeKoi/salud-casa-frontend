@@ -850,8 +850,8 @@ $purple-border: #C4B5FD;
 @media (min-width: 1600px) {
   .inbox-workspace {
     width: 100%;
-    max-width: 1440px;
-    margin-inline: auto;
+    max-width: none;
+    margin-inline: 0;
   }
 }
 

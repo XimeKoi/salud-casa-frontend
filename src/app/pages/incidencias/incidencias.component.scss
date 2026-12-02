@@ -2635,8 +2635,8 @@ $shadow-lg: 0 10px 28px rgba(0, 0, 0, 0.09);
   .controls-card,
   .incidencias-feed {
     width: 100%;
-    max-width: 1440px;
-    margin-inline: auto;
+    max-width: none;
+    margin-inline: 0;
   }
 }
 

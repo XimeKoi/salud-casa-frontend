@@ -2606,10 +2606,13 @@ video {
   overflow-y: auto !important;
 }
 
-/* Monitores grandes y Ultrawide (>= 1600px): lectura y proporción ejecutiva */
+/* Monitores grandes y Ultrawide (>= 1600px): pantalla completa sin recorte central */
 @media (min-width: 1600px) {
   .content-wrapper {
-    padding-inline: clamp(28px, 3.5vw, 56px);
+    width: 100%;
+    max-width: none !important;
+    margin-inline: 0 !important;
+    padding-inline: 20px;
   }
 }
 
