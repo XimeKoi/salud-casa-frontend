@@ -793,7 +793,7 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
         }
     }
 
-    async obtenerGeolocalizacionActual(): Promise<{ lat: number; lng: number; fuente: string; precision?: string }> {
+    async obtenerGeolocalizacionActual(): Promise<{ lat: number; lng: number; fuente: string; precision?: string; lugarGPS?: string }> {
         const fallbackLat = Number(this.datosPaciente?.lat) || 0;
         const fallbackLng = Number(this.datosPaciente?.lng) || 0;
 
@@ -802,39 +802,88 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
                 const pos: GeolocationPosition = await new Promise((resolve, reject) => {
                     navigator.geolocation.getCurrentPosition(resolve, reject, {
                         enableHighAccuracy: true,
-                        timeout: 5000,
-                        maximumAge: 10000
+                        timeout: 10000,
+                        maximumAge: 0
                     });
                 });
+                const lat = Number(pos.coords.latitude.toFixed(6));
+                const lng = Number(pos.coords.longitude.toFixed(6));
+                const lugarGPS = await this.obtenerLugarDesdeGPS(lat, lng);
                 return {
-                    lat: Number(pos.coords.latitude.toFixed(6)),
-                    lng: Number(pos.coords.longitude.toFixed(6)),
+                    lat,
+                    lng,
                     fuente: 'GPS en Vivo',
-                    precision: pos.coords.accuracy ? `±${Math.round(pos.coords.accuracy)}m` : 'Alta'
+                    precision: pos.coords.accuracy ? `±${Math.round(pos.coords.accuracy)}m` : 'Alta',
+                    lugarGPS
                 };
             } catch (err) {
-                console.warn('⚠️ No se pudo obtener GPS en vivo, usando coordenadas registradas:', err);
+                console.warn('⚠️ No se pudo obtener GPS en vivo:', err);
             }
         }
 
         if (fallbackLat !== 0 && fallbackLng !== 0) {
+            const lugarGPS = await this.obtenerLugarDesdeGPS(fallbackLat, fallbackLng);
             return {
                 lat: fallbackLat,
                 lng: fallbackLng,
-                fuente: 'Georreferencia Domiciliaria',
-                precision: 'Padrón Georreferenciado'
+                fuente: 'GPS no disponible (Coordenadas de referencia)',
+                precision: 'Aproximada',
+                lugarGPS
             };
         }
 
         return {
             lat: 21.1236,
             lng: -101.68,
-            fuente: 'Zona Operativa León, Gto.',
-            precision: 'Aproximada'
+            fuente: 'GPS no disponible',
+            precision: 'Sin señal',
+            lugarGPS: 'León, Guanajuato (GPS sin señal)'
         };
     }
 
-    calcularMetadatosEvidencia(coords: { lat: number; lng: number; fuente: string; precision?: string }) {
+    async obtenerLugarDesdeGPS(lat: number, lng: number): Promise<string> {
+        const fallbackCoords = `Ubicación GPS (${lat}, ${lng})`;
+        if (typeof fetch === 'undefined') return fallbackCoords;
+
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4500);
+        try {
+            const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&addressdetails=1&accept-language=es`;
+            const res = await fetch(url, {
+                signal: controller.signal,
+                headers: { 'Accept': 'application/json' }
+            });
+            if (!res.ok) return fallbackCoords;
+            const data: any = await res.json();
+            const addr = data?.address || {};
+
+            const calle = addr.road || addr.pedestrian || addr.footway || addr.path || addr.residential || '';
+            const num = addr.house_number ? `#${addr.house_number}` : '';
+            const calleCompleta = [calle, num].filter(Boolean).join(' ');
+            const colonia = addr.neighbourhood || addr.suburb || addr.quarter || addr.residential || addr.village || '';
+            const municipio = addr.city || addr.town || addr.municipality || addr.county || '';
+            const estado = addr.state || '';
+
+            const partes = [calleCompleta, colonia, municipio, estado]
+                .map(p => (p || '').trim())
+                .filter((p, idx, arr) => p.length > 0 && arr.findIndex(x => x.toLowerCase() === p.toLowerCase()) === idx);
+
+            if (partes.length > 0) {
+                return partes.join(', ');
+            }
+            if (data?.display_name) {
+                return String(data.display_name).split(',').slice(0, 4).join(',').trim();
+            }
+            return fallbackCoords;
+        } catch (err) {
+            console.warn('⚠️ No se pudo resolver dirección desde GPS en vivo:', err);
+            return fallbackCoords;
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
+    calcularMetadatosEvidencia(coords: { lat: number; lng: number; fuente: string; precision?: string; lugarGPS?: string }) {
         const ahora = new Date();
         const diasSemana = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
         const diaSemana = diasSemana[ahora.getDay()];
@@ -843,6 +892,8 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
         const fechaFormateada = `${pad(ahora.getDate())}/${pad(ahora.getMonth() + 1)}/${ahora.getFullYear()}`;
         const horaFormateada = `${pad(ahora.getHours())}:${pad(ahora.getMinutes())}:${pad(ahora.getSeconds())} hrs`;
 
+        const lugarRealGps = (coords.lugarGPS || '').trim() || `Ubicación GPS (${coords.lat}, ${coords.lng})`;
+
         this.metadatosEvidencia = {
             diaSemana: diaSemana,
             fechaFormateada: fechaFormateada,
@@ -850,7 +901,7 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
             lat: coords.lat,
             lng: coords.lng,
             coordenadas: `${coords.lat}, ${coords.lng}`,
-            direccion: this.direccionCompleta,
+            direccion: lugarRealGps,
             fuenteGPS: coords.fuente,
             precision: coords.precision || 'Normal',
             timestamp: ahora.toISOString()
@@ -978,12 +1029,14 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
                     const line2Y = line1Y + fontSizeMain + 5;
 
                     const line1 = `📅 ${metadatos.diaSemana}, ${metadatos.fechaFormateada} - ${metadatos.hora} | 📍 GPS: ${metadatos.coordenadas}`;
-                    ctx.fillText(line1, paddingX, line1Y);
+                    ctx.fillText(line1, paddingX, line1Y, width - paddingX * 2);
 
                     ctx.font = `500 ${fontSizeSub}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
                     ctx.fillStyle = '#cbd5e1';
-                    const line2 = `🏠 ${metadatos.direccion || 'Ubicación en territorio'} | 🛡️ CUIDALIA`;
-                    ctx.fillText(line2, paddingX, line2Y);
+                    const lugarTexto = (metadatos.direccion || `Ubicación GPS (${metadatos.coordenadas})`).trim();
+                    const lugarCorto = lugarTexto.length > 78 ? lugarTexto.slice(0, 75) + '...' : lugarTexto;
+                    const line2 = `📍 ${lugarCorto} | 🛡️ CUIDALIA`;
+                    ctx.fillText(line2, paddingX, line2Y, width - paddingX * 2);
                 }
 
                 const compressed = canvas.toDataURL('image/jpeg', 0.72);
