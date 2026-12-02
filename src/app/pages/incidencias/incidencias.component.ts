@@ -3,6 +3,7 @@
 import { Component, OnInit, AfterViewInit, OnDestroy, ViewChild, ElementRef, ChangeDetectorRef, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
@@ -77,7 +78,10 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
     fotosPreview: string[] = [];
     mostrarFormulario: boolean = false;
     fotoModal: string | null = null;
+    fotoModalSafe: SafeUrl | string | null = null;
     procesando: boolean = false;
+    private fotoUrlCache = new Map<string, SafeUrl | string>();
+    private blobUrlsCreados: string[] = [];
     datosPaciente: any = null;
     loading: boolean = false;
     usandoLocalStorage: boolean = false;
@@ -130,7 +134,8 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
         private router: Router,
         private http: HttpClient,
         private ngZone: NgZone,
-        private pacientesMapService: PacientesMapService
+        private pacientesMapService: PacientesMapService,
+        private sanitizer: DomSanitizer
     ) {
         console.log('🔍 [Incidencias] API URL:', this.apiUrl);
     }
@@ -356,6 +361,45 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
         window.removeEventListener('pacienteSeleccionadoParaIncidencia', this.pacienteSeleccionadoListener);
         sessionStorage.removeItem('pacienteParaIncidencia');
         sessionStorage.removeItem('fromMap');
+        this.blobUrlsCreados.forEach(url => {
+            try { URL.revokeObjectURL(url); } catch { }
+        });
+        this.blobUrlsCreados = [];
+        this.fotoUrlCache.clear();
+    }
+
+    /**
+     * Convierte data:image/...;base64,... a Blob Object URL una sola vez para que
+     * tanto la miniatura como el modal reutilicen la misma imagen ya decodificada al instante.
+     */
+    getFotoUrl(foto?: string | null): SafeUrl | string {
+        if (!foto) return '';
+        const cached = this.fotoUrlCache.get(foto);
+        if (cached) return cached;
+
+        if (typeof foto === 'string' && foto.startsWith('data:image/') && foto.includes(';base64,')) {
+            try {
+                const [meta, b64] = foto.split(',');
+                const mimeMatch = meta.match(/^data:([^;]+);base64$/i);
+                const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+                const binary = atob(b64);
+                const bytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) {
+                    bytes[i] = binary.charCodeAt(i);
+                }
+                const blobUrl = URL.createObjectURL(new Blob([bytes], { type: mime }));
+                this.blobUrlsCreados.push(blobUrl);
+                const safe = this.sanitizer.bypassSecurityTrustUrl(blobUrl);
+                this.fotoUrlCache.set(foto, safe);
+                return safe;
+            } catch {
+                this.fotoUrlCache.set(foto, foto);
+                return foto;
+            }
+        }
+
+        this.fotoUrlCache.set(foto, foto);
+        return foto;
     }
 
     // ⭐ ============================================
@@ -1309,12 +1353,25 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
         return found ? found.icono : 'fas fa-question-circle';
     }
 
-    openModal(foto: string) {
+    openModal(foto: string, event?: Event) {
+        if (event) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        if (!foto) return;
         this.fotoModal = foto;
+        this.fotoModalSafe = this.getFotoUrl(foto);
+        this.cdr.detectChanges();
     }
 
-    closeModal() {
+    closeModal(event?: Event) {
+        if (event) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
         this.fotoModal = null;
+        this.fotoModalSafe = null;
+        this.cdr.detectChanges();
     }
 
     // ⭐ ============================================

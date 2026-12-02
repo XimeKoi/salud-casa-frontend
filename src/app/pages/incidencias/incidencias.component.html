@@ -286,7 +286,7 @@
 
           <div class="fotos-preview-grid" *ngIf="fotosPreview.length > 0">
             <div class="foto-item" *ngFor="let foto of fotosPreview; let i = index">
-              <img [src]="foto" alt="Vista previa sellada" (click)="openModal(foto)">
+              <img [src]="getFotoUrl(foto)" alt="Vista previa sellada" (click)="openModal(foto, $event)">
               <div class="foto-watermark-tag">
                 <i class="fas fa-location-dot"></i> Sellada
               </div>
@@ -473,10 +473,10 @@
               <span class="photos-count-pill">{{ incidencia.fotos.length }} {{ incidencia.fotos.length === 1 ? 'foto' : 'fotos' }}</span>
             </div>
             <div class="photos-thumbnails">
-              <div class="thumb-wrap" *ngFor="let foto of incidencia.fotos" (click)="openModal(foto)">
-                <img [src]="foto" alt="Evidencia en campo">
+              <button type="button" class="thumb-wrap" *ngFor="let foto of incidencia.fotos" (click)="openModal(foto, $event)" title="Ver fotografía ampliada">
+                <img [src]="getFotoUrl(foto)" alt="Evidencia en campo" decoding="async">
                 <span class="thumb-zoom-hint"><i class="fas fa-magnifying-glass-plus"></i></span>
-              </div>
+              </button>
             </div>
           </div>
         </div>
@@ -506,9 +506,9 @@
 </div>
 
 <!-- ⭐ MODAL PARA FOTO AMPLIADA -->
-<div class="modal-foto-backdrop" *ngIf="fotoModal" (click)="closeModal()">
+<div class="modal-foto-backdrop" *ngIf="fotoModal" (click)="closeModal($event)">
   <div class="modal-foto-dialog" (click)="$event.stopPropagation()">
-    <img [src]="fotoModal" alt="Foto ampliada de evidencia">
-    <button class="btn-close-modal-foto" (click)="closeModal()" title="Cerrar vista">&times;</button>
+    <img [src]="fotoModalSafe || fotoModal" alt="Foto ampliada de evidencia" decoding="sync">
+    <button type="button" class="btn-close-modal-foto" (click)="closeModal($event)" title="Cerrar vista" aria-label="Cerrar">&times;</button>
   </div>
 </div>

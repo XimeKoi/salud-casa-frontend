@@ -444,14 +444,19 @@ export class EnlaceIncidenciasComponent implements OnInit {
   }
 
   abrirFoto(fotoUrl: string, event?: Event): void {
-    if (event) event.stopPropagation();
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
     this.fotoSeleccionada = fotoUrl;
     this.mostrarModalFoto = true;
+    this.cdr.detectChanges();
   }
 
   cerrarModalFoto(): void {
     this.mostrarModalFoto = false;
     this.fotoSeleccionada = null;
+    this.cdr.detectChanges();
   }
 
   abrirDetalle(inc: IncidenciaEnlace, event?: Event): void {
