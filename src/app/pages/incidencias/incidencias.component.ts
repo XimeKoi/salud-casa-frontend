@@ -5,11 +5,13 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import Swal from 'sweetalert2';
 
 interface Incidencia {
     id?: number;
+    idEnfermera?: number;
     tipo: string;
     otroTexto?: string;
     descripcion: string;
@@ -357,61 +359,190 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     // ⭐ ============================================
-    // ⭐ CARGAR INCIDENCIAS
+    // ⭐ IDENTIDAD Y AISLAMIENTO POR ENFERMERA / ROL
     // ⭐ ============================================
 
-    cargarIncidencias() {
+    esRolSupervisor(): boolean {
+        try {
+            const rolLS = (localStorage.getItem('rol') || '').toLowerCase().trim();
+            if (['enlace', 'distrital', 'admin', 'coordinador'].includes(rolLS)) return true;
+            const raw = localStorage.getItem('userData') || localStorage.getItem('usuario');
+            if (raw) {
+                const u = JSON.parse(raw);
+                const rolU = (u.role || u.rol || '').toLowerCase().trim();
+                if (['enlace', 'distrital', 'admin', 'coordinador'].includes(rolU)) return true;
+            }
+        } catch { }
+        return false;
+    }
+
+    private obtenerIdEnfermeraSesion(): number {
+        try {
+            const raw = localStorage.getItem('userData') || localStorage.getItem('usuario');
+            if (raw) {
+                const u = JSON.parse(raw);
+                const id = Number(u.id_personal_enfermeria || u.idEnfermera || u.id || 0);
+                if (!isNaN(id) && id > 0) return id;
+            }
+        } catch { }
+        return this.pacientesMapService.obtenerIdEnfermeraActual();
+    }
+
+    private obtenerClaveCacheIncidencias(): string {
+        if (this.esRolSupervisor()) {
+            return 'incidencias_supervisor';
+        }
+        return `incidencias_enf_${this.obtenerIdEnfermeraSesion()}`;
+    }
+
+    private obtenerIncidenciasPropiasIds(idEnfermera: number): Set<number> {
+        const set = new Set<number>();
+        try {
+            const raw = localStorage.getItem(`incidencias_propias_ids_${idEnfermera}`);
+            if (raw) {
+                const arr = JSON.parse(raw);
+                if (Array.isArray(arr)) {
+                    arr.forEach((v: any) => {
+                        const n = Number(v);
+                        if (!isNaN(n) && n > 0) set.add(n);
+                    });
+                }
+            }
+        } catch { }
+        return set;
+    }
+
+    private registrarIncidenciaPropiaId(idEnfermera: number, incidenciaId?: number): void {
+        const idNum = Number(incidenciaId || 0);
+        if (!idNum || !idEnfermera) return;
+        try {
+            const set = this.obtenerIncidenciasPropiasIds(idEnfermera);
+            set.add(idNum);
+            localStorage.setItem(`incidencias_propias_ids_${idEnfermera}`, JSON.stringify(Array.from(set)));
+        } catch { }
+    }
+
+    private async obtenerMisPacientesIds(idEnfermera: number): Promise<Set<number>> {
+        const ids = new Set<number>();
+        try {
+            const pacientes = await this.pacientesMapService.getPacientesEnfermera(idEnfermera);
+            if (Array.isArray(pacientes)) {
+                pacientes.forEach((p: any) => {
+                    const pid = Number(p?.id || 0);
+                    if (!isNaN(pid) && pid > 0) ids.add(pid);
+                });
+            }
+        } catch { }
+        return ids;
+    }
+
+    private perteneceAEnfermera(
+        inc: any,
+        idEnfermera: number,
+        misPacientesIds: Set<number>,
+        misIncidenciasIds: Set<number>
+    ): boolean {
+        const incEnfId = Number(
+            inc?.idEnfermera ??
+            inc?.id_enfermera ??
+            inc?.enfermeraId ??
+            inc?.datosPaciente?.idEnfermera ??
+            inc?.datosPaciente?.id_enfermera ??
+            0
+        );
+        if (incEnfId > 0) {
+            return incEnfId === idEnfermera;
+        }
+
+        const pacId = Number(inc?.pacienteId ?? inc?.paciente_id ?? inc?.datosPaciente?.id ?? 0);
+        if (pacId > 0) {
+            return misPacientesIds.has(pacId);
+        }
+
+        const incId = Number(inc?.id ?? 0);
+        if (incId > 0 && misIncidenciasIds.has(incId)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    // ⭐ ============================================
+    // ⭐ CARGAR INCIDENCIAS (SOLO PROPIAS PARA ENFERMERA; TODAS PARA ENLACE/DISTRITAL)
+    // ⭐ ============================================
+
+    async cargarIncidencias() {
         this.loading = true;
         this.usandoLocalStorage = false;
 
-        this.http.get<any[]>(`${this.apiUrl}/incidencias`)
-            .subscribe({
-                next: (data) => {
-                    console.log('✅ Incidencias cargadas desde BD:', data);
-                    if (Array.isArray(data)) {
-                        this.incidencias = data.map(inc => ({
-                            id: inc.id,
-                            tipo: inc.tipo,
-                            descripcion: inc.descripcion,
-                            direccion: inc.direccion,
-                            fecha: new Date(inc.fecha),
-                            fotos: inc.fotos || [],
-                            resuelta: inc.resuelta || inc.estado === 'resuelta' || inc.estado === 'resuelto' || false,
-                            estado: inc.estado || (inc.resuelta ? 'resuelta' : 'recibida'),
-                            pacienteId: inc.pacienteId,
-                            datosPaciente: inc.datosPaciente,
-                            otroTexto: inc.otroTexto || ''
-                        }));
-                    } else {
-                        this.incidencias = [];
-                    }
-                    this.aplicarFiltro();
-                    this.loading = false;
-                    this.guardarIncidencias();
-                    this.cdr.detectChanges();
-                },
-                error: () => {
-                    this.usandoLocalStorage = true;
-                    this.cargarIncidenciasLocal();
-                    this.loading = false;
-                    this.cdr.detectChanges();
-                }
-            });
+        const esSupervisor = this.esRolSupervisor();
+        const idEnfermera = this.obtenerIdEnfermeraSesion();
+        const misIncidenciasIds = esSupervisor ? new Set<number>() : this.obtenerIncidenciasPropiasIds(idEnfermera);
+
+        try {
+            const [data, misPacientesIds] = await Promise.all([
+                firstValueFrom(this.http.get<any[]>(`${this.apiUrl}/incidencias`)),
+                esSupervisor ? Promise.resolve(new Set<number>()) : this.obtenerMisPacientesIds(idEnfermera)
+            ]);
+
+            if (Array.isArray(data)) {
+                const filtradas = esSupervisor
+                    ? data
+                    : data.filter(inc => this.perteneceAEnfermera(inc, idEnfermera, misPacientesIds, misIncidenciasIds));
+
+                this.incidencias = filtradas.map(inc => ({
+                    id: inc.id,
+                    idEnfermera: Number(inc.idEnfermera ?? inc.id_enfermera ?? (esSupervisor ? 0 : idEnfermera)) || undefined,
+                    tipo: inc.tipo,
+                    descripcion: inc.descripcion,
+                    direccion: inc.direccion,
+                    fecha: new Date(inc.fecha),
+                    fotos: inc.fotos || [],
+                    resuelta: inc.resuelta || inc.estado === 'resuelta' || inc.estado === 'resuelto' || false,
+                    estado: inc.estado || (inc.resuelta ? 'resuelta' : 'recibida'),
+                    pacienteId: inc.pacienteId,
+                    datosPaciente: inc.datosPaciente,
+                    otroTexto: inc.otroTexto || ''
+                }));
+            } else {
+                this.incidencias = [];
+            }
+
+            this.aplicarFiltro();
+            this.loading = false;
+            this.guardarIncidencias();
+            this.cdr.detectChanges();
+        } catch {
+            this.usandoLocalStorage = true;
+            await this.cargarIncidenciasLocal();
+            this.loading = false;
+            this.cdr.detectChanges();
+        }
     }
 
-    cargarIncidenciasLocal() {
-        const guardadas = localStorage.getItem('incidencias');
+    async cargarIncidenciasLocal() {
+        const esSupervisor = this.esRolSupervisor();
+        const idEnfermera = this.obtenerIdEnfermeraSesion();
+        const claveCache = this.obtenerClaveCacheIncidencias();
+        const guardadas = localStorage.getItem(claveCache);
+
         if (guardadas) {
             try {
                 const data = JSON.parse(guardadas);
                 if (Array.isArray(data)) {
-                    this.incidencias = data.map((inc: any) => ({
+                    const misPacientesIds = esSupervisor ? new Set<number>() : await this.obtenerMisPacientesIds(idEnfermera);
+                    const misIncidenciasIds = esSupervisor ? new Set<number>() : this.obtenerIncidenciasPropiasIds(idEnfermera);
+                    const filtradas = esSupervisor
+                        ? data
+                        : data.filter((inc: any) => this.perteneceAEnfermera(inc, idEnfermera, misPacientesIds, misIncidenciasIds));
+
+                    this.incidencias = filtradas.map((inc: any) => ({
                         ...inc,
                         fecha: new Date(inc.fecha),
                         resuelta: inc.resuelta || inc.estado === 'resuelta' || inc.estado === 'resuelto' || false,
                         estado: inc.estado || (inc.resuelta ? 'resuelta' : 'recibida')
                     }));
-                    console.log(`📋 Cargadas ${this.incidencias.length} incidencias desde localStorage`);
+                    console.log(`📋 Cargadas ${this.incidencias.length} incidencias desde localStorage (${claveCache})`);
                 } else {
                     this.incidencias = [];
                 }
@@ -428,8 +559,9 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
 
     guardarIncidencias() {
         try {
-            localStorage.setItem('incidencias', JSON.stringify(this.incidencias));
-            console.log(`💾 Guardadas ${this.incidencias.length} incidencias en localStorage`);
+            const claveCache = this.obtenerClaveCacheIncidencias();
+            localStorage.setItem(claveCache, JSON.stringify(this.incidencias));
+            console.log(`💾 Guardadas ${this.incidencias.length} incidencias en localStorage (${claveCache})`);
         } catch (error) {
             console.error('Error al guardar en localStorage:', error);
         }
@@ -438,6 +570,7 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
     guardarIncidenciaEnBD(incidencia: Incidencia) {
         this.loading = true;
 
+        const idEnfermera = this.obtenerIdEnfermeraSesion();
         const nuevoEstatus = (incidencia.tipo === 'usuario_rechazo' ? 'RECHAZO' : 'INCIDENCIA');
 
         const incidenciaData = {
@@ -463,7 +596,14 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
             .subscribe({
                 next: (response: any) => {
                     console.log('✅ Incidencia y fotos guardadas en BD:', response);
-                    const nuevaIncidencia = { ...incidencia, id: response.id || Date.now(), estado: 'recibida' };
+                    const idGuardado = response?.id || response?.idIncidencias || Date.now();
+                    const nuevaIncidencia: Incidencia = {
+                        ...incidencia,
+                        id: idGuardado,
+                        idEnfermera,
+                        estado: 'recibida'
+                    };
+                    this.registrarIncidenciaPropiaId(idEnfermera, idGuardado);
                     this.incidencias.unshift(nuevaIncidencia);
                     this.guardarIncidencias();
                     this.aplicarFiltro();
@@ -481,7 +621,14 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
                 error: (error) => {
                     console.error('❌ Error al guardar incidencia en BD:', error);
                     this.loading = false;
-                    const nuevaIncidencia = { ...incidencia, id: Date.now(), estado: 'recibida' };
+                    const idLocal = Date.now();
+                    const nuevaIncidencia: Incidencia = {
+                        ...incidencia,
+                        id: idLocal,
+                        idEnfermera,
+                        estado: 'recibida'
+                    };
+                    this.registrarIncidenciaPropiaId(idEnfermera, idLocal);
                     this.incidencias.unshift(nuevaIncidencia);
                     this.guardarIncidencias();
                     this.aplicarFiltro();
