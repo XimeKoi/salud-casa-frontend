@@ -460,7 +460,7 @@
             </div>
           </div>
 
-          <div class="incident-address-row">
+          <div class="incident-address-row" [title]="incidencia.direccion || 'Dirección no especificada'">
             <i class="fas fa-location-dot"></i>
             <span>{{ incidencia.direccion || 'Dirección no especificada' }}</span>
           </div>
@@ -468,8 +468,7 @@
 
         <!-- ZONA 3: Detalle del reporte y evidencias -->
         <div class="incident-card-body">
-          <div class="incident-desc-box">
-            <span class="desc-kicker"><i class="fas fa-file-lines"></i> Reporte en campo</span>
+          <div class="incident-desc-box" [title]="incidencia.descripcion">
             <p>{{ incidencia.descripcion }}</p>
           </div>
 
