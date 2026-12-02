@@ -3777,8 +3777,9 @@ $shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.12);
     display: flex;
     align-items: center;
     gap: 8px;
-    flex: 1;
-    min-width: 280px;
+    flex: 1 1 220px;
+    min-width: 0;
+    width: 100%;
     justify-content: flex-end;
 
     .nurse-input-wrapper {
@@ -3786,6 +3787,8 @@ $shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.12);
       display: flex;
       align-items: center;
       flex: 1;
+      width: 100%;
+      min-width: 0;
       max-width: 340px;
 
       .input-nurse-lead-icon {
@@ -3798,6 +3801,9 @@ $shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.12);
 
       .input-nurse-name-field {
         width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
         padding: 7px 32px 7px 30px;
         font-size: 13px;
         font-weight: 600;
@@ -4628,17 +4634,22 @@ $shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.12);
   .btn-selection-toggle {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    justify-content: center;
+    gap: 7px;
     height: 38px;
     padding: 0 15px;
     border-radius: 11px;
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.18);
     color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.28);
+    border: 1.5px solid rgba(253, 224, 71, 0.55);
     font-size: 12.5px;
-    font-weight: 700;
+    font-weight: 800;
     cursor: pointer;
     transition: all 0.2s ease;
+
+    i {
+      color: #fde047;
+    }
 
     &:hover {
       background: rgba(255, 255, 255, 0.22);
@@ -5881,6 +5892,49 @@ $shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.12);
       overflow-x: hidden !important;
       overflow-y: auto !important;
       max-height: calc(92dvh - 125px) !important;
+    }
+
+    .general-message-card {
+      padding: 12px !important;
+      overflow: hidden !important;
+    }
+
+    .nurse-config-box {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      padding: 10px 11px !important;
+      gap: 8px !important;
+
+      .nurse-input-action-row {
+        width: 100% !important;
+        min-width: 0 !important;
+        flex: 0 0 auto !important;
+        justify-content: stretch !important;
+
+        .nurse-input-wrapper {
+          width: 100% !important;
+          max-width: 100% !important;
+          min-width: 0 !important;
+
+          .input-nurse-name-field {
+            width: 100% !important;
+            max-width: 100% !important;
+            font-size: 12.5px !important;
+          }
+        }
+      }
+    }
+
+    .general-msg-actions .global-actions-trio {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 7px !important;
+      width: 100% !important;
+
+      button {
+        width: 100% !important;
+        justify-content: center !important;
+      }
     }
 
     .recipients-list-wrapper {
