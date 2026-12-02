@@ -306,7 +306,8 @@ export class PacientesMapService {
         const origen = (coloniaOriginal || '').trim();
         if (origen && origen.length > 2) {
             const c = origen.toUpperCase();
-            if (!c.includes('DISPONIBLE') && !c.includes('SIN COLONIA') && !/^#|^\d+$/i.test(origen) && !c.startsWith('REFS')) {
+            const esCodigoZona = /^(?:11[\s-]+)?LEON(?:[\s-]+\d+)?$/i.test(c) || /^11020_LEON/i.test(c);
+            if (!esCodigoZona && !c.includes('DISPONIBLE') && !c.includes('SIN COLONIA') && !/^#|^\d+$/i.test(origen) && !c.startsWith('REFS')) {
                 if (c.includes('ROSA')) return 'Santa Rosa de Lima';
                 if (c.includes('NARANJO')) return 'Los Naranjos';
                 if (c.includes('MANANTIAL')) return 'Los Manantiales';
@@ -539,13 +540,17 @@ export class PacientesMapService {
 
             const nombreCompleto = this.construirNombreCompleto(p);
             const direccion = p.direccion || '';
-            const coloniaValida = p.colonia && p.colonia.length > 2 &&
-                !p.colonia.toUpperCase().includes('DISPONIBLE') &&
-                !p.colonia.toUpperCase().includes('SIN COLONIA') &&
-                !p.colonia.toUpperCase().includes('NO DISPONIBLE') &&
-                !/^#|^\d+$/i.test(p.colonia.trim()) &&
-                !p.colonia.toUpperCase().startsWith('REFS');
-            const colonia = coloniaValida ? p.colonia : this.extraerColonia(direccion, p.zonaTrabajo);
+            const colRaw = (p.colonia || '').trim();
+            const colRawUpper = colRaw.toUpperCase();
+            const colEsCodigoZona = /^(?:11[\s-]+)?LEON(?:[\s-]+\d+)?$/i.test(colRawUpper) || /^11020_LEON/i.test(colRawUpper);
+            const coloniaValida = colRaw.length > 2 &&
+                !colEsCodigoZona &&
+                !colRawUpper.includes('DISPONIBLE') &&
+                !colRawUpper.includes('SIN COLONIA') &&
+                !colRawUpper.includes('NO DISPONIBLE') &&
+                !/^#|^\d+$/i.test(colRaw) &&
+                !colRawUpper.startsWith('REFS');
+            const colonia = coloniaValida ? colRaw : this.extraerColonia(direccion, p.zonaTrabajo);
             const seccion = this.extraerSeccion(p.zonaTrabajo || p.seccion || '') || '277';
 
             let lat = p.lat ? parseFloat(p.lat) : null;

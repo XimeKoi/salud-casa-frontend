@@ -556,7 +556,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
                 nombre: this.construirNombreCompleto(p),
                 direccion: p.direccion || '',
                 telefono: p.telefonoCelular || p.telefonoFijo || p.telefono || '',
-                colonia: p.colonia || this.extraerColonia(p.direccion, p.zonaTrabajo),
+                colonia: this.extraerColonia(p.direccion, p.colonia || p.zonaTrabajo),
                 seccion: p.zonaTrabajo?.split('-').pop() || '',
                 estadoVisita: this.mapearEstatus(p.estatus),
                 fechaProgramada: p.fechaProgramada ? new Date(p.fechaProgramada) : new Date(),
@@ -814,7 +814,9 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
   private extraerColonia(direccion: string, coloniaOriginal?: string): string {
     if (coloniaOriginal && coloniaOriginal.length > 2) {
       const cUpper = coloniaOriginal.toUpperCase().trim();
-      if (!cUpper.includes('DISPONIBLE') &&
+      const esCodigoZona = /^(?:11[\s-]+)?LEON(?:[\s-]+\d+)?$/i.test(cUpper) || /^11020_LEON/i.test(cUpper);
+      if (!esCodigoZona &&
+          !cUpper.includes('DISPONIBLE') &&
           !cUpper.includes('SIN COLONIA') &&
           !/^#|^\d+$/i.test(coloniaOriginal.trim()) &&
           !cUpper.startsWith('REFS')) {
@@ -1331,7 +1333,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
       nombre: this.construirNombreCompleto(p),
       direccion: p.direccion || '',
       telefono: p.telefonoCelular || p.telefonoFijo || p.telefono || '',
-      colonia: p.colonia || this.extraerColonia(p.direccion, p.zonaTrabajo),
+      colonia: this.extraerColonia(p.direccion, p.colonia || p.zonaTrabajo),
       seccion: p.zonaTrabajo?.split('-').pop() || '',
       estadoVisita: this.mapearEstatus(p.estatus),
       fechaProgramada: p.fechaProgramada ? new Date(p.fechaProgramada) : new Date(),
