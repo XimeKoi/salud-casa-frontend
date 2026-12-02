@@ -418,8 +418,8 @@ export class PacientesMapService {
     }
 
     private esFinado(paciente: any): { finado: boolean; fechaFinado: string } {
-        const estatus = (paciente.estatus || '').toUpperCase();
-        if (estatus === 'FINADO' || paciente.fechaFinado) {
+        const estatus = (paciente.estatus || '').toUpperCase().trim();
+        if (estatus === 'FINADO' || estatus === 'DEFUNCIÓN' || estatus === 'DEFUNCION' || paciente.fechaFinado) {
             return {
                 finado: true,
                 fechaFinado: paciente.fechaFinado ? new Date(paciente.fechaFinado).toLocaleDateString('es-MX') : 'Fecha no registrada'
@@ -557,13 +557,13 @@ export class PacientesMapService {
             let lng = p.lng ? parseFloat(p.lng) : null;
 
             let estatus = p.estatus || 'pendiente';
-            const estatusUpper = estatus.toUpperCase();
-            if (estatusUpper === 'RECHAZO' || estatusUpper === 'RECHAZADO') estatus = 'rechazo';
+            const estatusUpper = estatus.toUpperCase().trim();
+            if (estatusUpper === 'RECHAZO' || estatusUpper === 'RECHAZADO' || estatusUpper.includes('NO QUISO') || estatusUpper.includes('RECHAZ')) estatus = 'rechazo';
             else if (estatusUpper === 'VISITADO' || estatusUpper === 'COMPLETADO' || estatusUpper === 'COMPLETADA') estatus = 'visitado';
             else if (estatusUpper === 'PENDIENTE DE VISITA' || estatusUpper === 'SIN VISITA' || estatusUpper === 'PENDIENTE') estatus = 'pendiente';
-            else if (estatusUpper === 'INCIDENCIA') estatus = 'incidencia';
             else if (estatusUpper === 'CAMBIO DE DOMICILIO') estatus = 'cambio_domicilio';
-            else if (estatusUpper === 'FINADO') estatus = 'finado';
+            else if (estatusUpper === 'INCIDENCIA' || estatusUpper.includes('NO ENCONTRAD') || estatusUpper.includes('NO SE ENCONTR') || estatusUpper.includes('NO LOCALIZ')) estatus = 'incidencia';
+            else if (estatusUpper === 'FINADO' || estatusUpper === 'DEFUNCIÓN' || estatusUpper === 'DEFUNCION') estatus = 'finado';
 
             const telefonoFijo = p.telefonoFijo || '';
             const telefonoCelular = p.telefonoCelular || '';

@@ -458,7 +458,8 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
               const discAuditiva = !!(p.discapacidadAuditiva || p.discapacidades?.auditiva);
               const discIntelectual = !!(p.discapacidadIntelectual || p.discapacidades?.intelectual);
               const discPsicosocial = !!(p.discapacidadPsicosocial || p.discapacidades?.psicosocial);
-              const esFinado = p.finado === true || (p.estatus || '').toUpperCase() === 'FINADO';
+              const estatusUpper = (p.estatus || '').toUpperCase().trim();
+              const esFinado = p.finado === true || estatusUpper === 'FINADO' || estatusUpper === 'DEFUNCIÓN' || estatusUpper === 'DEFUNCION';
 
               const paciente: Paciente = {
                 id: p.id,
@@ -469,7 +470,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
                 seccion: p.zonaTrabajo?.split('-').pop() || '',
                 estadoVisita: this.mapearEstatus(p.estatus),
                 fechaProgramada: p.fechaProgramada ? new Date(p.fechaProgramada) : new Date(),
-                tieneIncidencia: ['INCIDENCIA', 'CAMBIO DE DOMICILIO'].includes((p.estatus || '').toUpperCase()),
+                tieneIncidencia: this.mapearEstatus(p.estatus) === 'incidencia',
                 apellidoPaterno: p.apellidoPaterno || '',
                 apellidoMaterno: p.apellidoMaterno || '',
                 nombres: p.nombre || '',
@@ -558,7 +559,8 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
               const discAuditiva = !!(p.discapacidadAuditiva || p.discapacidades?.auditiva);
               const discIntelectual = !!(p.discapacidadIntelectual || p.discapacidades?.intelectual);
               const discPsicosocial = !!(p.discapacidadPsicosocial || p.discapacidades?.psicosocial);
-              const esFinado = p.finado === true || (p.estatus || '').toUpperCase() === 'FINADO';
+              const estatusUpper = (p.estatus || '').toUpperCase().trim();
+              const esFinado = p.finado === true || estatusUpper === 'FINADO' || estatusUpper === 'DEFUNCIÓN' || estatusUpper === 'DEFUNCION';
 
               return {
                 id: p.id,
@@ -569,7 +571,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
                 seccion: p.zonaTrabajo?.split('-').pop() || '',
                 estadoVisita: this.mapearEstatus(p.estatus),
                 fechaProgramada: p.fechaProgramada ? new Date(p.fechaProgramada) : new Date(),
-                tieneIncidencia: ['INCIDENCIA', 'CAMBIO DE DOMICILIO'].includes((p.estatus || '').toUpperCase()),
+                tieneIncidencia: this.mapearEstatus(p.estatus) === 'incidencia',
                 historialVisitas: [],
                 apellidoPaterno: p.apellidoPaterno || '',
                 apellidoMaterno: p.apellidoMaterno || '',
@@ -892,10 +894,21 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private mapearEstatus(estatus: string): 'completada' | 'pendiente' | 'incidencia' | 'rechazo' {
-    const s = (estatus || '').toUpperCase();
+    const s = (estatus || '').toUpperCase().trim();
     if (s === 'VISITADO' || s === 'COMPLETADA' || s === 'COMPLETADO') return 'completada';
-    if (s === 'RECHAZO' || s === 'RECHAZADO') return 'rechazo';
-    if (s === 'INCIDENCIA' || s === 'CAMBIO DE DOMICILIO') return 'incidencia';
+    if (
+      s === 'RECHAZO' ||
+      s === 'RECHAZADO' ||
+      s.includes('NO QUISO') ||
+      s.includes('RECHAZ')
+    ) return 'rechazo';
+    if (
+      s === 'INCIDENCIA' ||
+      s === 'CAMBIO DE DOMICILIO' ||
+      s.includes('NO ENCONTRAD') ||
+      s.includes('NO SE ENCONTR') ||
+      s.includes('NO LOCALIZ')
+    ) return 'incidencia';
     return 'pendiente';
   }
 
