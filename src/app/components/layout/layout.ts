@@ -95,6 +95,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
   }
 
   toggleSidebarMobile() {
+    this.sidebarCollapsed = false;
     this.sidebarMobileOpen = !this.sidebarMobileOpen;
     this.cdr.detectChanges();
   }

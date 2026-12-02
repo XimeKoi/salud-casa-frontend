@@ -874,29 +874,82 @@ $text-muted: #64748b;
     }
   }
 
-  // Sidebar como Drawer Flotante
+  // Sidebar como Drawer Flotante limpio (sin rayas repetidas)
   .new-sidebar {
     position: fixed;
     top: 56px;
     left: 0;
     bottom: 0;
-    width: 86vw;
+    width: min(86vw, 330px);
     max-width: 330px;
+    padding: 10px 11px calc(14px + env(safe-area-inset-bottom, 0px)) 11px;
+    gap: 8px;
     z-index: 1090;
-    box-shadow: 6px 0 28px rgba(0, 0, 0, 0.25);
-    transform: translateX(-105%);
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    background-color: #f1f5f9;
-    background-image: 
-      radial-gradient(at 0% 0%, rgba(212, 175, 55, 0.12) 0px, transparent 45%),
-      radial-gradient(at 100% 0%, rgba(59, 130, 246, 0.06) 0px, transparent 45%),
-      radial-gradient(at 50% 100%, rgba(148, 163, 184, 0.12) 0px, transparent 55%),
-      linear-gradient(180deg, #F9FBFC 0%, #EEF3F8 45%, #E3E9F0 100%),
-      radial-gradient(rgba(100, 116, 139, 0.14) 1.2px, transparent 1.2px);
-    background-size: 100% 100%, 100% 100%, 100% 100%, 16px 16px;
+    border-right: 1px solid #EBD0D9;
+    border-radius: 0 20px 20px 0;
+    box-shadow: 8px 0 32px rgba(15, 23, 42, 0.28);
+    transform: translateX(-108%);
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    background: linear-gradient(180deg, #FDF9FA 0%, #F7F4F6 55%, #F1EEF1 100%);
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
 
     &.mobile-open {
       transform: translateX(0);
+    }
+
+    .header-red {
+      padding: 10px 12px;
+      border-radius: 13px;
+
+      .header-red-title {
+        gap: 9px;
+
+        .header-icon-badge {
+          width: 32px;
+          height: 32px;
+          border-radius: 9px;
+
+          i {
+            font-size: 13.5px;
+          }
+        }
+
+        h2 {
+          font-size: 12.5px;
+          white-space: nowrap;
+          letter-spacing: 0.5px;
+        }
+
+        .header-sub-tag {
+          display: none;
+        }
+      }
+
+      .btn-collapse-sidebar {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+      }
+    }
+
+    .radar-card {
+      padding: 8px 9px;
+
+      .radar-info .radar-desc {
+        white-space: normal;
+        font-size: 10px;
+      }
+    }
+
+    .colonias-search-wrap .colonias-search-input {
+      height: 36px;
+      font-size: 12px;
+    }
+
+    .clean-colonia-card {
+      padding: 10px 11px;
+      border-radius: 12px;
     }
   }
 }
@@ -916,15 +969,11 @@ $text-muted: #64748b;
   .btn-colonias-floating-mobile {
     bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   }
-
-  .new-sidebar {
-    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-  }
 }
 
 @media (max-width: 390px) {
   .new-sidebar {
-    width: 92vw;
+    width: 90vw;
   }
 
   .btn-colonias-floating-mobile {
