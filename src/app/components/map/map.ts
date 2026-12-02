@@ -1284,7 +1284,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
         zoomControl: false,
         fadeAnimation: true,
         zoomAnimation: true,
-        attributionControl: true,
+        attributionControl: false,
         preferCanvas: true
       });
 

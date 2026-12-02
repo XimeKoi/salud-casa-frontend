@@ -2603,6 +2603,10 @@ video {
   max-height: none !important;
 }
 
+.leaflet-control-attribution {
+  display: none !important;
+}
+
 /* Evita que hijos de flex/grid empujen el ancho de la pantalla */
 .page-header,
 .header-main-row,
