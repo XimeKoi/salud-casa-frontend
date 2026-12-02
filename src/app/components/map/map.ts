@@ -102,6 +102,10 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
   searchQuery: string = '';
   isSearching: boolean = false;
   searchResults: any[] = [];
+  busquedaUltimaQuery: string = '';
+  busquedaResultados: any[] = [];
+  busquedaIndiceActual: number = -1;
+  busquedaYaFinalizo: boolean = false;
   currentZoom: number = 14;
   centerLat: number = 21.1165;
   centerLng: number = -101.6865;
@@ -896,6 +900,10 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.searchQuery = '';
     this.isSearching = false;
+    this.busquedaUltimaQuery = '';
+    this.busquedaResultados = [];
+    this.busquedaIndiceActual = -1;
+    this.busquedaYaFinalizo = false;
     if (this.searchMarker) {
       try { this.map?.removeLayer(this.searchMarker); } catch (e) { }
       this.searchMarker = null;
@@ -1353,6 +1361,10 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.searchQuery = '';
     this.isSearching = false;
+    this.busquedaUltimaQuery = '';
+    this.busquedaResultados = [];
+    this.busquedaIndiceActual = -1;
+    this.busquedaYaFinalizo = false;
     if (this.searchMarker) {
       try { this.map?.removeLayer(this.searchMarker); } catch (e) { }
       this.searchMarker = null;
@@ -3941,7 +3953,95 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     return 'g2';
   }
 
-  // ⭐⭐⭐ BÚSQUEDA DE DIRECCIÓN INTELIGENTE ⭐⭐⭐
+  // ⭐⭐⭐ BÚSQUEDA SECUENCIAL INTELIGENTE (NOMBRE, CALLE, COLONIA, CURP, TEL, ID) ⭐⭐⭐
+  private normalizarTextoBusqueda(txt: string): string {
+    if (!txt) return '';
+    return String(txt)
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toUpperCase()
+      .replace(/[#,.-]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  onSearchInputChange(valor: string) {
+    const normActual = this.normalizarTextoBusqueda(valor || '');
+    if (normActual !== this.busquedaUltimaQuery) {
+      this.busquedaUltimaQuery = '';
+      this.busquedaResultados = [];
+      this.busquedaIndiceActual = -1;
+      this.busquedaYaFinalizo = false;
+    }
+  }
+
+  navegarResultadoBusqueda(delta: number) {
+    const total = this.busquedaResultados.length;
+    if (total === 0) return;
+    const queryVisible = (this.searchQuery || '').trim() || this.busquedaUltimaQuery;
+
+    if (delta > 0) {
+      if (this.busquedaIndiceActual + 1 < total) {
+        this.busquedaIndiceActual++;
+        this.busquedaYaFinalizo = false;
+        this.enfocarResultadoBusqueda(this.busquedaIndiceActual, queryVisible);
+      } else if (!this.busquedaYaFinalizo) {
+        this.busquedaYaFinalizo = true;
+        this.mostrarToast(
+          'Sin más coincidencias',
+          total === 1
+            ? `Solo existe 1 resultado para "${queryVisible}".`
+            : `Ya viste los ${total} resultados para "${queryVisible}". Da clic de nuevo para volver al #1.`,
+          'warning',
+          3200
+        );
+        this.cdr.detectChanges();
+      } else {
+        // Reiniciar ciclo desde el #1
+        this.busquedaIndiceActual = 0;
+        this.busquedaYaFinalizo = false;
+        this.enfocarResultadoBusqueda(0, queryVisible);
+      }
+    } else if (delta < 0) {
+      this.busquedaYaFinalizo = false;
+      this.busquedaIndiceActual = this.busquedaIndiceActual > 0 ? this.busquedaIndiceActual - 1 : total - 1;
+      this.enfocarResultadoBusqueda(this.busquedaIndiceActual, queryVisible);
+    }
+  }
+
+  private enfocarResultadoBusqueda(indice: number, queryVisible: string) {
+    const paciente = this.busquedaResultados[indice];
+    const total = this.busquedaResultados.length;
+    if (!paciente) return;
+
+    // Asegurar que todos los marcadores existan en el mapa
+    if (this.pacientesOriginal && this.pacientesOriginal.length > 0 && this.pacientes.length < this.pacientesOriginal.length) {
+      this.pacientes = [...this.pacientesOriginal];
+      this.agregarMarcadoresPacientes(false);
+    } else if (!this.marcadoresPacientes || this.marcadoresPacientes.length === 0) {
+      this.agregarMarcadoresPacientes(false);
+    }
+
+    const lat = Number(paciente.lat);
+    const lng = Number(paciente.lng);
+    if (this.map && Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0) {
+      this.map.setView([lat, lng], 18, { animate: true });
+    }
+
+    setTimeout(() => {
+      this.abrirPopupDePaciente(paciente);
+    }, 220);
+
+    const nom = this.construirNombreCompletoPaciente(paciente) || paciente.nombreCompleto || paciente.nombre || 'Paciente';
+    const col = this.obtenerColonia(paciente.direccion || '', paciente.colonia || '');
+    const colTxt = col && col !== 'Sin colonia' ? ` · ${col}` : '';
+    const titulo = total === 1
+      ? `1 de 1 encontrado`
+      : `Resultado ${indice + 1} de ${total} ("${queryVisible}")`;
+    this.mostrarToast(titulo, `📍 ${nom}${colTxt}`, 'success', 2800);
+    this.cdr.detectChanges();
+  }
+
   buscarDireccion() {
     if (this.busquedaEnProgreso) {
       this.busquedaEnProgreso = false;
@@ -3950,9 +4050,24 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
 
     const query = this.searchQuery?.trim();
     if (!query) {
-      this.mostrarToast('Buscar', 'Ingresa un paciente, calle o colonia para localizar', 'info');
+      this.mostrarToast('Buscar', 'Ingresa un nombre, calle o colonia para localizar', 'info');
       return;
     }
+
+    const normalizar = (txt: string) => this.normalizarTextoBusqueda(txt);
+    const queryNorm = normalizar(query);
+
+    // ⭐ SI ES LA MISMA BÚSQUEDA Y YA HAY RESULTADOS, AVANZAR AL SIGUIENTE (1/20 -> 2/20 -> ...)
+    if (queryNorm === this.busquedaUltimaQuery && this.busquedaResultados.length > 0) {
+      this.navegarResultadoBusqueda(1);
+      return;
+    }
+
+    // Nueva búsqueda: limpiar ciclo previo
+    this.busquedaUltimaQuery = '';
+    this.busquedaResultados = [];
+    this.busquedaIndiceActual = -1;
+    this.busquedaYaFinalizo = false;
 
     this.busquedaEnProgreso = true;
     this.isSearching = true;
@@ -3983,22 +4098,10 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       ? [...this.pacientesOriginal]
       : [...this.pacientes];
 
-    const normalizar = (txt: string): string => {
-      if (!txt) return '';
-      return String(txt)
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toUpperCase()
-        .replace(/[#,.-]/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-    };
-
-    const queryNorm = normalizar(query);
     const queryTokens = queryNorm.split(' ').filter((t: string) => t.length > 0);
     const queryTelDigits = queryNorm.replace(/\D/g, '');
 
-    // 1. ¿COINCIDENCIA DIRECTA CON NOMBRE, CURP, TELÉFONO O ID DE UN PACIENTE REGISTRADO?
+    // 1. COINCIDENCIAS POR NOMBRE, APELLIDOS, CURP, TELÉFONO O ID
     const pacientesPorNombre = backupOriginal.filter((p: any) => {
       const pNombre = normalizar(`${p.nombre || ''} ${p.apellidoPaterno || ''} ${p.apellidoMaterno || ''}`);
       const pCompleto = normalizar(p.nombreCompleto || '');
@@ -4015,14 +4118,58 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       return false;
     });
 
-    if (pacientesPorNombre.length > 0) {
-      console.log(`✅ Paciente(s) encontrado(s) por nombre: ${pacientesPorNombre.length}`);
-      this.mostrarPacientesEncontrados(pacientesPorNombre, backupOriginal, query);
+    // 2. COINCIDENCIAS POR CALLE, DIRECCIÓN O COLONIA DE PACIENTES REGISTRADOS
+    const pacientesPorDireccion = backupOriginal.filter((p: any) => {
+      const pCalle = normalizar(p.calle || '');
+      const pDir = normalizar(p.direccion || '');
+      const pColRaw = normalizar(p.colonia || '');
+      const pColExtraida = normalizar(this.obtenerColonia(p.direccion || '', p.colonia || ''));
+      const fullDir = `${pCalle} ${pDir} ${pColRaw} ${pColExtraida}`;
+      if (pDir.includes(queryNorm) || pCalle.includes(queryNorm) || pColExtraida.includes(queryNorm) || pColRaw.includes(queryNorm)) return true;
+      if (queryTokens.length > 1 && queryTokens.every((tok: string) => fullDir.includes(tok))) return true;
+      return false;
+    });
+
+    // Combinar y deduplicar (primero coincidencias por nombre/ID/CURP, luego por calle/colonia)
+    const idsVistos = new Set<any>();
+    const coincidenciasMapa: any[] = [];
+    for (const p of [...pacientesPorNombre, ...pacientesPorDireccion]) {
+      const lat = Number(p.lat);
+      const lng = Number(p.lng);
+      const tieneCoords = Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0;
+      if (tieneCoords && !idsVistos.has(p.id)) {
+        idsVistos.add(p.id);
+        coincidenciasMapa.push(p);
+      }
+    }
+
+    if (coincidenciasMapa.length > 0) {
+      this.busquedaUltimaQuery = queryNorm;
+      this.busquedaResultados = coincidenciasMapa;
+      this.busquedaIndiceActual = 0;
+      this.busquedaYaFinalizo = false;
+      this.enfocarResultadoBusqueda(0, query);
       terminarBusqueda();
       return;
     }
 
-    // 2. ¿ES UNA COLONIA DE LEÓN, GTO? (Catálogo precalibrado de 418 colonias)
+    // Revisar si existe únicamente en "Sin Ubicación"
+    const sinUbMatches = (this.pacientesSinUbicacion || []).filter((p: any) => {
+      const texto = normalizar(`${p.nombreCompleto || ''} ${p.nombre || ''} ${p.apellidoPaterno || ''} ${p.apellidoMaterno || ''} ${p.direccion || ''} ${p.colonia || ''} ${p.curp || ''}`);
+      return texto.includes(queryNorm) || (queryTokens.length > 1 && queryTokens.every((tok: string) => texto.includes(tok)));
+    });
+    if (sinUbMatches.length > 0) {
+      this.mostrarToast(
+        'En "Sin Ubicación"',
+        `Se encontró "${query}" en ${sinUbMatches.length} paciente(s) sin coordenadas GPS. Ábrelos desde el botón "Sin Ubicación".`,
+        'warning',
+        3600
+      );
+      terminarBusqueda();
+      return;
+    }
+
+    // 3. SI NO HAY PACIENTES, BUSCAR COLONIA EN CATÁLOGO DE LEÓN O CALLE EN OSM
     const limpiarPrefijosColonia = (str: string): string => {
       return str
         .replace(/^(COLONIA|COL|FRACCIONAMIENTO|FRACC|RESIDENCIAL|BARRIO|POBLADO|EJIDO|VILLAS|VILLA|DE LA|DEL|DE LOS|DE LAS)\s+/i, '')
@@ -4060,17 +4207,6 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
         return;
       }
     }
-
-    // 3. ¿COINCIDENCIA CON CALLE O DIRECCIÓN DE PACIENTES REGISTRADOS?
-    const pacientesPorDireccion = backupOriginal.filter((p: any) => {
-      const pCalle = normalizar(p.calle || '');
-      const pDir = normalizar(p.direccion || '');
-      const pCol = normalizar(p.colonia || '');
-      const fullDir = `${pCalle} ${pDir} ${pCol}`;
-      if (pDir.includes(queryNorm) || pCalle.includes(queryNorm)) return true;
-      if (queryTokens.length > 1 && queryTokens.every((tok: string) => fullDir.includes(tok))) return true;
-      return false;
-    });
 
     // 4. BÚSQUEDA GEOGRÁFICA UNIVERSAL EN LEÓN (CALLE, NÚMERO, CRUCE O DIRECCIÓN GENERAL)
     this.buscarUbicacionGeograficaOSM(query, coloniaMatch, pacientesPorDireccion, backupOriginal, terminarBusqueda);
@@ -4497,6 +4633,10 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     this.searchQuery = '';
     this.isSearching = false;
     this.busquedaEnProgreso = false;
+    this.busquedaUltimaQuery = '';
+    this.busquedaResultados = [];
+    this.busquedaIndiceActual = -1;
+    this.busquedaYaFinalizo = false;
 
     if (this.searchMarker) {
       try { this.map?.removeLayer(this.searchMarker); } catch (e) { }

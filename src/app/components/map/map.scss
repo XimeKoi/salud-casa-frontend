@@ -599,6 +599,92 @@
   cursor: not-allowed;
 }
 
+.search-cycle-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+  flex-shrink: 0;
+
+  .search-counter-pill {
+    background: #FDF2F4;
+    color: #7E101F;
+    border: 1px solid rgba(126, 16, 31, 0.22);
+    border-radius: 999px;
+    padding: 3px 8px;
+    font-size: 11.5px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .btn-search-step {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    border: 1px solid rgba(126, 16, 31, 0.16);
+    background: #FFFFFF;
+    color: #7E101F;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10.5px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+
+    &:hover {
+      background: #7E101F;
+      color: #FFFFFF;
+      border-color: #7E101F;
+    }
+  }
+}
+
+.btn-search-clear {
+  width: 28px;
+  height: 28px;
+  margin-right: 4px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: #94A3B8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.16s ease;
+
+  &:hover {
+    background: #F1F5F9;
+    color: #475569;
+  }
+}
+
+@media (max-width: 480px) {
+  .search-cycle-controls {
+    gap: 2px;
+    padding: 0 2px;
+
+    .search-counter-pill {
+      padding: 2px 6px;
+      font-size: 10.5px;
+    }
+
+    .btn-search-step {
+      display: none;
+    }
+  }
+
+  .btn-search-clear {
+    width: 24px;
+    height: 24px;
+    margin-right: 2px;
+    font-size: 11px;
+  }
+}
+
 .search-container .search-box .btn-search {
   background: #7E101F;
   color: white;

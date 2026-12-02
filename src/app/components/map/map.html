@@ -91,12 +91,36 @@
         <div class="search-icon-wrapper">
           <i class="fas fa-search"></i>
         </div>
-        <input type="text" [(ngModel)]="searchQuery" placeholder="Buscar paciente, calle o colonia..."
+        <input type="text" [(ngModel)]="searchQuery" (ngModelChange)="onSearchInputChange($event)"
+          placeholder="Buscar paciente, calle o colonia..."
           (keyup.enter)="buscarDireccion()" [disabled]="isSearching" class="search-input" autocomplete="off" />
-        <button class="btn-search" (click)="buscarDireccion()" [disabled]="isSearching">
-          <i class="fas" [class.fa-search]="!isSearching" [class.fa-spinner]="isSearching"
-            [class.fa-spin]="isSearching"></i>
-          <span>{{ isSearching ? 'Buscando' : 'Buscar' }}</span>
+
+        <!-- ⭐ CONTADOR Y NAVEGACIÓN DE COINCIDENCIAS (1/20 ‹ › ×) -->
+        <div class="search-cycle-controls" *ngIf="busquedaResultados.length > 0">
+          <span class="search-counter-pill" [title]="'Coincidencia ' + (busquedaIndiceActual + 1) + ' de ' + busquedaResultados.length">
+            {{ busquedaIndiceActual + 1 }}/{{ busquedaResultados.length }}
+          </span>
+          <button *ngIf="busquedaResultados.length > 1" type="button" class="btn-search-step"
+            (click)="navegarResultadoBusqueda(-1)" title="Coincidencia anterior">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+          <button *ngIf="busquedaResultados.length > 1" type="button" class="btn-search-step"
+            (click)="navegarResultadoBusqueda(1)" title="Siguiente coincidencia">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+        </div>
+
+        <button *ngIf="searchQuery && searchQuery.trim().length > 0 && !isSearching" type="button"
+          class="btn-search-clear" (click)="limpiarBusqueda()" title="Limpiar búsqueda">
+          <i class="fas fa-times"></i>
+        </button>
+
+        <button class="btn-search" (click)="buscarDireccion()" [disabled]="isSearching"
+          [title]="busquedaResultados.length > 1 ? 'Ir a la siguiente coincidencia' : 'Buscar en el mapa'">
+          <i class="fas" [class.fa-search]="!isSearching && busquedaResultados.length <= 1"
+            [class.fa-arrow-right]="!isSearching && busquedaResultados.length > 1"
+            [class.fa-spinner]="isSearching" [class.fa-spin]="isSearching"></i>
+          <span>{{ isSearching ? 'Buscando' : (busquedaResultados.length > 1 ? 'Siguiente' : 'Buscar') }}</span>
         </button>
       </div>
 
