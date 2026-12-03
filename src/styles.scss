@@ -2865,3 +2865,28 @@ video {
     max-height: 50dvh !important;
   }
 }
+
+/* =====================================================================
+ * COMPATIBILIDAD iOS / iPHONE (Safari + PWA Standalone)
+ * - Evita el auto-zoom forzado de iOS Safari en inputs < 16px
+ * - Protege el texto y el área segura inferior (Home Indicator)
+ * ===================================================================== */
+html,
+body {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 768px) {
+    input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+
+    .content-area {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+  }
+}

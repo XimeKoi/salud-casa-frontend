@@ -74,7 +74,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
         (window.navigator as any).standalone === true;
 
       const ua = window.navigator.userAgent.toLowerCase();
-      this.isIos = /iphone|ipad|ipod/.test(ua) && !(window as any).MSStream;
+      const isIpadDesktop = navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1;
+      this.isIos = (/iphone|ipad|ipod/.test(ua) || isIpadDesktop) && !(window as any).MSStream;
 
       this.onlineListener = () => {
         this.isOnline = true;
@@ -102,7 +103,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
         (window as any).__cuidaliaInstallPrompt = null;
       });
     } else if (this.isIos) {
-      alert('Para instalar en iPhone/iPad: abre el enlace en Safari, toca Compartir y luego "Agregar a inicio".');
+      alert('En iPhone/iPad Apple requiere instalar desde Safari:\n1. Abre el enlace en Safari.\n2. Toca el botón Compartir (cuadro con flecha arriba).\n3. Elige "Agregar a inicio" y luego "Agregar".');
     } else {
       alert('Para instalar en tu celular o tablet: abre el enlace en Chrome, toca los 3 puntos (⋮) arriba a la derecha y selecciona "Instalar aplicación".');
     }

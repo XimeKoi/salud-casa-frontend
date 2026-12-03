@@ -775,7 +775,7 @@ $text-muted: #64748b;
   .sidebar-backdrop {
     display: block;
     position: fixed;
-    top: 56px;
+    top: calc(56px + env(safe-area-inset-top, 0px));
     left: 0;
     right: 0;
     bottom: 0;
@@ -796,8 +796,8 @@ $text-muted: #64748b;
     align-items: center;
     gap: 7px;
     position: fixed;
-    bottom: 18px;
-    left: 12px;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    left: max(12px, env(safe-area-inset-left, 0px));
     z-index: 1040;
     background: linear-gradient(135deg, $primary 0%, $primary-dark 100%);
     color: #ffffff;
@@ -877,7 +877,7 @@ $text-muted: #64748b;
   // Sidebar como Drawer Flotante limpio (sin rayas repetidas)
   .new-sidebar {
     position: fixed;
-    top: 56px;
+    top: calc(56px + env(safe-area-inset-top, 0px));
     left: 0;
     bottom: 0;
     width: min(86vw, 330px);

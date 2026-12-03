@@ -957,13 +957,16 @@ $border-color: #EBDCD5;
 .main-header {
   width: 100%;
   max-width: 100%;
-  padding-inline: clamp(10px, 2vw, 24px);
+  box-sizing: border-box;
+  height: calc(68px + env(safe-area-inset-top, 0px));
   padding-top: env(safe-area-inset-top, 0px);
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
 }
 
 @media (max-width: 1024px) {
   .main-header {
-    height: 62px;
+    height: calc(62px + env(safe-area-inset-top, 0px));
   }
 
   .header-right-area {
@@ -976,10 +979,20 @@ $border-color: #EBDCD5;
   }
 }
 
+@media (max-width: 768px) {
+  .main-header {
+    height: calc(56px + env(safe-area-inset-top, 0px));
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+    padding-right: max(8px, env(safe-area-inset-right, 0px));
+  }
+}
+
 @media (max-width: 380px) {
   .main-header {
-    height: 54px;
-    padding-inline: 8px;
+    height: calc(54px + env(safe-area-inset-top, 0px));
+    padding-left: max(6px, env(safe-area-inset-left, 0px));
+    padding-right: max(6px, env(safe-area-inset-right, 0px));
   }
 
   .header-left-area,

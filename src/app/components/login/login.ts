@@ -108,7 +108,8 @@ export class LoginComponent implements OnInit {
         (window.navigator as any).standalone === true;
 
       const userAgent = window.navigator.userAgent.toLowerCase();
-      this.isIos = /iphone|ipad|ipod/.test(userAgent) && !(window as any).MSStream;
+      const isIpadDesktop = navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1;
+      this.isIos = (/iphone|ipad|ipod/.test(userAgent) || isIpadDesktop) && !(window as any).MSStream;
 
       window.addEventListener('appinstalled', () => {
         this.canInstallPwa = false;
@@ -153,14 +154,25 @@ export class LoginComponent implements OnInit {
         confirmButtonColor: '#7A192B'
       });
     } else if (this.isIos) {
+      const esNavegadorNoSafariIos = /crios|fxios|edgios|opios/.test(ua);
       Swal.fire({
         title: '📲 Instalar en iPhone o iPad',
-        html: `
+        html: esNavegadorNoSafariIos ? `
           <div style="text-align: left; font-size: 13.5px; line-height: 1.6; color: #333;">
-            <p>Para guardar <b>Cuidalia</b> como app en tu pantalla de inicio (desde Safari):</p>
+            <p>En iPhone/iPad, <b>Apple solo permite instalar apps desde Safari</b> (estás en otro navegador como Chrome).</p>
+            <ol style="padding-left: 20px; margin-top: 10px;">
+              <li>Copia este enlace y ábrelo en <b>Safari</b> (o toca <b>Compartir</b> <i class="fas fa-arrow-up-from-bracket" style="color: #007aff;"></i> en la barra superior).</li>
+              <li>Toca <b>Compartir</b> <i class="fas fa-arrow-up-from-bracket" style="color: #007aff;"></i> abajo al centro.</li>
+              <li>Desliza y selecciona <b>"Agregar a inicio"</b> ➕ → <b>"Agregar"</b>.</li>
+            </ol>
+            <p style="margin-top: 10px; font-size: 12px; color: #666;">¡Listo! Se guardará el ícono de Cuidalia en tu pantalla principal a pantalla completa.</p>
+          </div>
+        ` : `
+          <div style="text-align: left; font-size: 13.5px; line-height: 1.6; color: #333;">
+            <p>En iPhone/iPad Apple no permite descarga automática con botón; se instala directo desde <b>Safari</b> en 3 pasos:</p>
             <ol style="padding-left: 20px; margin-top: 10px;">
               <li>Toca el botón <b>Compartir</b> <i class="fas fa-arrow-up-from-bracket" style="color: #007aff;"></i> (barra inferior en iPhone o superior en iPad).</li>
-              <li>Desliza y presiona <b>"Agregar a inicio"</b> ➕.</li>
+              <li>Desliza hacia abajo y presiona <b>"Agregar a inicio"</b> ➕.</li>
               <li>Toca <b>"Agregar"</b> arriba a la derecha.</li>
             </ol>
             <p style="margin-top: 10px; font-size: 12px; color: #666;">¡Listo! Aparecerá el ícono de Cuidalia como cualquier otra app y funcionará sin internet.</p>

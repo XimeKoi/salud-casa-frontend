@@ -119,13 +119,13 @@
   // Info Panel como Lateral Drawer (se desliza de lado, igual que el de Zonas)
   .info-wrapper {
     position: fixed;
-    top: 68px;
+    top: calc(62px + env(safe-area-inset-top, 0px));
     right: 0;
     bottom: 0;
     width: 86vw;
     max-width: 350px;
-    height: calc(100vh - 68px);
-    height: calc(100dvh - 68px);
+    height: calc(100vh - 62px - env(safe-area-inset-top, 0px));
+    height: calc(100dvh - 62px - env(safe-area-inset-top, 0px));
     background: #ffffff;
     border-radius: 18px 0 0 18px;
     box-shadow: -6px 0 32px rgba(0, 0, 0, 0.28);
@@ -138,7 +138,7 @@
     transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
     display: flex;
     flex-direction: column;
-    padding-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
 
     &.mobile-sheet-open {
       transform: translateX(0);
@@ -148,12 +148,12 @@
 
 @media (max-width: 768px) {
   .info-panel-backdrop {
-    top: 56px;
+    top: calc(56px + env(safe-area-inset-top, 0px));
   }
 
   .info-wrapper {
-    top: 56px;
-    height: calc(100vh - 56px);
-    height: calc(100dvh - 56px);
+    top: calc(56px + env(safe-area-inset-top, 0px));
+    height: calc(100vh - 56px - env(safe-area-inset-top, 0px));
+    height: calc(100dvh - 56px - env(safe-area-inset-top, 0px));
   }
 }
