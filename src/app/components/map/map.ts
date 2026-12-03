@@ -122,6 +122,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
   calleSeleccionadaLabel: string = '';
   filtroEstatusMapa: 'todos' | 'no_visitados' | 'pendientes' | 'visitados' | 'incidencias' | 'rechazos' = 'todos';
   modoListaBusquedaEnPanel: boolean = false;
+  ordenCallesPanel: 'cantidad' | 'alfabetico' = 'cantidad';
   currentZoom: number = 14;
   centerLat: number = 21.1165;
   centerLng: number = -101.6865;
@@ -4999,7 +5000,11 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       );
     }
 
-    lista.sort((a, b) => a.label.localeCompare(b.label, 'es'));
+    if (this.ordenCallesPanel === 'cantidad') {
+      lista.sort((a, b) => (b.total - a.total) || a.label.localeCompare(b.label, 'es'));
+    } else {
+      lista.sort((a, b) => a.label.localeCompare(b.label, 'es'));
+    }
     return lista;
   }
 

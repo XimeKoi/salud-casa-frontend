@@ -47,10 +47,12 @@ export function normalizarTextoPlano(texto: string): string {
 export function normalizarCalleKey(calle: string): string {
   if (!calle) return '';
   let s = normalizarTextoPlano(calle);
+  // Corregir error común de captura: dígito '0' en medio/final de letras (ej. ACER0 -> ACERO, HIDALG0 -> HIDALGO)
+  s = s.replace(/(?<=[A-Z])0(?=[A-Z]|$)/g, 'O').replace(/(?<=^|\s)0(?=[A-Z]{2,})/g, 'O');
   // Quitar prefijo genérico "CALLE " o "C " al inicio
   s = s.replace(/^(?:CALLE|C)\s+/i, '');
   // Unificar vialidades comunes
-  s = s.replace(/\b(?:BOULEVARD|BULEVARD|BULEVAR|BLVRD|BLV)\b/g, 'BLVD');
+  s = s.replace(/\b(?:BOULEVARD|BULEVARD|BULEVAR|BLVRD|BLD|BLV)\b/g, 'BLVD');
   s = s.replace(/\b(?:AVENIDA|AVDA)\b/g, 'AV');
   s = s.replace(/\b(?:PROLONGACION|PROL)\b/g, 'PROL');
   s = s.replace(/\b(?:PRIVADA|PRIV)\b/g, 'PRIV');
@@ -59,6 +61,22 @@ export function normalizarCalleKey(calle: string): string {
   s = s.replace(/\b(?:ANDADOR|AND)\b/g, 'AND');
   s = s.replace(/\s+/g, ' ').trim();
   return s;
+}
+
+/**
+ * Valida si una cadena corresponde realmente a un nombre de calle
+ * (descarta números sueltos como "119", "#S/N", "S/N", "SN", "N/A", etc.).
+ */
+export function esNombreCalleValido(calle: string): boolean {
+  const key = normalizarCalleKey(calle);
+  if (!key || key.length < 3) return false;
+  // Debe contener al menos 2 letras seguidas (descarta "119", "204-A", "#12", etc.)
+  if (!/[A-Z]{2,}/.test(key)) return false;
+  // Descartar valores vacíos o marcadores sin calle
+  if (/^(?:S\s*\/?\s*N|SN|S\s+N|NA|N\s*\/?\s*A|SIN\s+CALLE|SIN\s+DATO|SIN\s+DIRECCION|NO\s+ENCONTRAD[AO]|NINGUN[AO]|DESCONOCID[AO]|PENDIENTE|NULL|UNDEFINED)$/.test(key)) {
+    return false;
+  }
+  return true;
 }
 
 function esSegmentoCiudadOEstado(seg: string): boolean {
@@ -252,9 +270,18 @@ export function descomponerDireccion(p: any): DireccionDescompuesta {
 
   // Limpieza final de calle (quitar colonia si se coló al final, quitar comas sueltas)
   calle = calle
-    .replace(/^[-,.\s]+|[-,.\s]+$/g, '')
+    .replace(/^[-,.\s#]+|[-,.\s]+$/g, '')
     .replace(/^(?:DIRECCION NO ENCONTRADA|NO ENCONTRADA|SIN DIRECCION)$/i, '')
+    .replace(/(?<=[A-Z])0(?=[A-Z]|$)/g, 'O')
     .trim();
+
+  // Si lo que quedó en `calle` es solo un número o S/N, pasarlo a `numero` y dejar `calle` vacía
+  if (calle && !esNombreCalleValido(calle)) {
+    if (!numero && esSegmentoNumeroCasa(calle)) {
+      numero = limpiarNumeroCasa(calle);
+    }
+    calle = '';
+  }
 
   if (colonia && /^SIN COLONIA$/i.test(colonia)) {
     colonia = '';
@@ -266,7 +293,7 @@ export function descomponerDireccion(p: any): DireccionDescompuesta {
     colonia,
     codigoPostal,
     referencias: refsPartes.join(' / ').trim(),
-    calleNormalizada: normalizarCalleKey(calle)
+    calleNormalizada: esNombreCalleValido(calle) ? normalizarCalleKey(calle) : ''
   };
 }
 
