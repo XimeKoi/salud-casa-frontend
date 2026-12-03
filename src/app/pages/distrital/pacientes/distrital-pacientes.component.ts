@@ -6,6 +6,8 @@ import { Router, RouterModule, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { DistritalService, EnfermeraDistrital } from '../../../services/distrital.service';
 import { PageHeaderNavComponent } from '../../../components/page-header-nav/page-header-nav';
+import { descomponerDireccion } from '../../../utils/direccion.util';
+import { exportarAExcelProfesional } from '../../../utils/excel-exporter.util';
 
 @Component({
   selector: 'app-distrital-pacientes',
@@ -134,22 +136,29 @@ export class DistritalPacientesComponent implements OnInit {
 
   exportarPacientes(): void {
     const enf = this.enfermeraActual;
-    const data = this.pacientesFiltrados.map(p => ({
-      'ID': p.id,
-      'NOMBRE PACIENTE': p.nombreCompleto,
-      'PROGRAMA': p.programa,
-      'ESTATUS': p.estatus,
-      'DIRECCION': p.direccion,
-      'COLONIA': p.colonia,
-      'TELEFONO': p.telefono,
-      'CURP': p.curp,
-      'ENFERMERA': enf?.nombre_completo || 'N/A',
-      'ZONA': enf?.zona || 'N/A',
-      'LATITUD': p.lat || '0',
-      'LONGITUD': p.lng || '0'
-    }));
+    const data = this.pacientesFiltrados.map((p, idx) => {
+      const dir = descomponerDireccion(p);
+      return {
+        'No.': idx + 1,
+        'ID': p.id,
+        'NOMBRE PACIENTE': p.nombreCompleto,
+        'PROGRAMA': p.programa,
+        'ESTATUS': p.estatus,
+        'CALLE': dir.calle,
+        'NÚMERO': dir.numero,
+        'COLONIA': dir.colonia || p.colonia || '',
+        'CÓDIGO POSTAL': dir.codigoPostal,
+        'REFERENCIAS': dir.referencias,
+        'TELEFONO': p.telefono,
+        'CURP': p.curp,
+        'ENFERMERA': enf?.nombre_completo || 'N/A',
+        'ZONA': enf?.zona || 'N/A',
+        'LATITUD': p.lat || '0',
+        'LONGITUD': p.lng || '0'
+      };
+    });
 
-    this.distritalService.exportarCSV(data, `PADRON_PACIENTES_ENF_${this.enfermeraSeleccionadaId}`);
+    exportarAExcelProfesional(data, `PADRON_PACIENTES_ENF_${this.enfermeraSeleccionadaId}`, 'Padrón Pacientes');
   }
 
   navegarA(ruta: string): void {

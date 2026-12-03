@@ -8,6 +8,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { EnlaceService, EnfermeraResumen } from '../../../services/enlace.service';
 import { PageHeaderNavComponent } from '../../../components/page-header-nav/page-header-nav';
 import { exportarAExcelProfesional } from '../../../utils/excel-exporter.util';
+import { descomponerDireccion } from '../../../utils/direccion.util';
 
 export interface BarraSegmentoPaciente {
   key: string;
@@ -795,24 +796,29 @@ export class EnlacePacientesComponent implements OnInit {
     const enfZona = this.enfermeraActual?.zona || '';
     const enfZs = this.enfermeraActual?.zs || '';
 
-    const datosExcel = origen.map((p, idx) => ({
-      'No.': idx + 1,
-      'ID Paciente': p.id || '',
-      'Nombre del Beneficiario': p.nombreCompleto || p.nombre || '',
-      'Programa': p.programa || 'PAM',
-      'Estatus de Visita': p.estatus || 'PENDIENTE',
-      'Prioritario Enlace': this.esPrioritario(p) ? 'SÍ' : 'NO',
-      'Nota Supervisión': this.obtenerNotaPaciente(p) || '',
-      'Teléfono': p.telefono || 'Sin registro',
-      'Dirección Domiciliaria': p.direccion || '',
-      'Colonia / Localidad': p.colonia || '',
-      'Referencias': this.getReferenciasLimpia(p),
-      'Georreferenciado': this.esDireccionNoEncontrada(p) ? 'SIN UBICACIÓN GPS' : 'EN MAPA',
-      'Coordenadas GPS': (p.lat && p.lng && Number(p.lat) !== 0) ? `${p.lat}, ${p.lng}` : 'No disponible',
-      'Enfermera Asignada': p.enfermeraNombre || enfNom,
-      'Zona Territorial': p.enfermeraZona || enfZona,
-      'Zona de Supervisión': p.enfermeraZs ? `ZS ${p.enfermeraZs}` : (enfZs ? `ZS ${enfZs}` : '')
-    }));
+    const datosExcel = origen.map((p, idx) => {
+      const dir = descomponerDireccion(p);
+      return {
+        'No.': idx + 1,
+        'ID Paciente': p.id || '',
+        'Nombre del Beneficiario': p.nombreCompleto || p.nombre || '',
+        'Programa': p.programa || 'PAM',
+        'Estatus de Visita': p.estatus || 'PENDIENTE',
+        'Prioritario Enlace': this.esPrioritario(p) ? 'SÍ' : 'NO',
+        'Nota Supervisión': this.obtenerNotaPaciente(p) || '',
+        'Teléfono': p.telefono || 'Sin registro',
+        'Calle': dir.calle,
+        'Número': dir.numero,
+        'Colonia': dir.colonia || p.colonia || '',
+        'Código Postal': dir.codigoPostal,
+        'Referencias': dir.referencias || this.getReferenciasLimpia(p),
+        'Georreferenciado': this.esDireccionNoEncontrada(p) ? 'SIN UBICACIÓN GPS' : 'EN MAPA',
+        'Coordenadas GPS': (p.lat && p.lng && Number(p.lat) !== 0) ? `${p.lat}, ${p.lng}` : 'No disponible',
+        'Enfermera Asignada': p.enfermeraNombre || enfNom,
+        'Zona Territorial': p.enfermeraZona || enfZona,
+        'Zona de Supervisión': p.enfermeraZs ? `ZS ${p.enfermeraZs}` : (enfZs ? `ZS ${enfZs}` : '')
+      };
+    });
 
     const slug = (this.modoAlcance === 'global' ? 'busqueda_global' : enfNom)
       .toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_');

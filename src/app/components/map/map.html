@@ -95,7 +95,7 @@
           placeholder="Buscar paciente, calle o colonia..."
           (keyup.enter)="buscarDireccion()" [disabled]="isSearching" class="search-input" autocomplete="off" />
 
-        <!-- ⭐ CONTADOR Y NAVEGACIÓN DE COINCIDENCIAS (1/20 ‹ › ×) -->
+        <!-- ⭐ CONTADOR Y NAVEGACIÓN DE COINCIDENCIAS (1/20 ‹ › Ver todos) -->
         <div class="search-cycle-controls" *ngIf="busquedaResultados.length > 0">
           <span class="search-counter-pill" [title]="'Coincidencia ' + (busquedaIndiceActual + 1) + ' de ' + busquedaResultados.length">
             {{ busquedaIndiceActual + 1 }}/{{ busquedaResultados.length }}
@@ -107,6 +107,11 @@
           <button *ngIf="busquedaResultados.length > 1" type="button" class="btn-search-step"
             (click)="navegarResultadoBusqueda(1)" title="Siguiente coincidencia">
             <i class="fas fa-chevron-right"></i>
+          </button>
+          <button *ngIf="busquedaResultados.length > 1" type="button" class="btn-search-ver-todos"
+            (click)="abrirListaResultadosBusqueda()" title="Ver todos los resultados en lista y filtrar el mapa">
+            <i class="fas fa-list-ul"></i>
+            <span>Ver todos</span>
           </button>
         </div>
 
@@ -157,6 +162,15 @@
           <span class="btn-tooltip">Mi Ruta ({{ visitasHoyService.totalCount }})</span>
         </button>
 
+        <!-- ⭐ BOTÓN FILTRO EXCLUSIVO POR CALLE Y ESTATUS -->
+        <button class="btn-action btn-calles" (click)="togglePanelCalles()"
+          [class.active]="mostrarPanelCalles || tieneFiltroCalleOEstatusActivo"
+          title="Filtrar exclusivamente por calle y estatus (Visitados / No visitados)">
+          <i class="fas fa-road"></i>
+          <span class="btn-badge-count" *ngIf="tieneFiltroCalleOEstatusActivo">{{ pacientes.length }}</span>
+          <span class="btn-tooltip">Calles</span>
+        </button>
+
         <!-- ⭐ BOTÓN CAPAS (ESTILO GOOGLE MAPS) -->
         <button class="btn-action btn-capas" (click)="toggleMenuCapas()"
           [class.active]="mostrarMenuCapas"
@@ -166,6 +180,156 @@
         </button>
       </div>
 
+    </div>
+
+    <!-- ⭐ BANNER COMPACTO CUANDO HAY FILTRO DE CALLE/ESTATUS ACTIVO Y PANEL CERRADO -->
+    <div class="calle-active-banner" *ngIf="tieneFiltroCalleOEstatusActivo && !mostrarPanelCalles">
+      <div class="cab-info" (click)="mostrarPanelCalles = true">
+        <i class="fas fa-road"></i>
+        <span class="cab-text">
+          <strong *ngIf="calleSeleccionadaLabel">{{ calleSeleccionadaLabel }}</strong>
+          <strong *ngIf="!calleSeleccionadaLabel">Filtro activo</strong>
+          <span class="cab-sub">
+            · {{ pacientes.length }} en mapa
+            <ng-container *ngIf="filtroEstatusMapa !== 'todos'"> · {{ filtroEstatusMapa.replace('_', ' ') }}</ng-container>
+          </span>
+        </span>
+      </div>
+      <div class="cab-actions">
+        <button type="button" class="cab-btn-ver" (click)="mostrarPanelCalles = true">
+          <i class="fas fa-list-ul"></i> Lista
+        </button>
+        <button type="button" class="cab-btn-clear" (click)="limpiarFiltroCalleYEstatus()" title="Quitar filtro y ver todo el mapa">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ⭐ PANEL FLOTANTE: FILTRO EXCLUSIVO POR CALLE Y ESTATUS (VISITADOS / NO VISITADOS) -->
+    <div class="panel-calles-flotante" *ngIf="mostrarPanelCalles" (click)="$event.stopPropagation()">
+      <div class="pcf-header">
+        <div class="pcf-title">
+          <i class="fas fa-road"></i>
+          <div>
+            <h4>Filtrar por Calle y Estatus</h4>
+            <span>Filtra exclusivamente por calle (sin mezclar referencias)</span>
+          </div>
+        </div>
+        <button type="button" class="pcf-close" (click)="mostrarPanelCalles = false" title="Cerrar panel">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <!-- Chips rápidos de estatus (Visitados / No Visitados / Pendientes / Incidencias) -->
+      <div class="pcf-status-bar">
+        <button type="button" class="pcf-chip" [class.active]="filtroEstatusMapa === 'todos'"
+          (click)="cambiarFiltroEstatusMapa('todos')">Todos</button>
+        <button type="button" class="pcf-chip chip-warn" [class.active]="filtroEstatusMapa === 'no_visitados'"
+          (click)="cambiarFiltroEstatusMapa('no_visitados')">No visitados</button>
+        <button type="button" class="pcf-chip chip-amber" [class.active]="filtroEstatusMapa === 'pendientes'"
+          (click)="cambiarFiltroEstatusMapa('pendientes')">Pendientes</button>
+        <button type="button" class="pcf-chip chip-ok" [class.active]="filtroEstatusMapa === 'visitados'"
+          (click)="cambiarFiltroEstatusMapa('visitados')">Visitados</button>
+        <button type="button" class="pcf-chip chip-red" [class.active]="filtroEstatusMapa === 'incidencias'"
+          (click)="cambiarFiltroEstatusMapa('incidencias')">Incidencias</button>
+        <button type="button" class="pcf-chip chip-purple" [class.active]="filtroEstatusMapa === 'rechazos'"
+          (click)="cambiarFiltroEstatusMapa('rechazos')">Rechazos</button>
+      </div>
+
+      <!-- VISTA A: CATÁLOGO DE CALLES DEL PADRÓN -->
+      <ng-container *ngIf="!calleSeleccionadaKey && !modoListaBusquedaEnPanel">
+        <div class="pcf-search-box">
+          <i class="fas fa-magnifying-glass"></i>
+          <input type="text" [(ngModel)]="busquedaCallePanel"
+            placeholder="Escribe una calle (ej. Blvd Hidalgo, Uranio)..." autocomplete="off" />
+          <button *ngIf="busquedaCallePanel" type="button" class="pcf-search-clear" (click)="busquedaCallePanel = ''">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <div class="pcf-meta-row">
+          <span><strong>{{ callesDisponibles.length }}</strong> calles encontradas</span>
+          <button *ngIf="filtroEstatusMapa !== 'todos'" type="button" class="pcf-link-reset"
+            (click)="limpiarFiltroCalleYEstatus()">Restablecer</button>
+        </div>
+
+        <div class="pcf-list">
+          <button type="button" class="pcf-calle-item" *ngFor="let c of callesDisponibles"
+            (click)="seleccionarCalleEnMapa(c.key, c.label)">
+            <div class="pcf-calle-main">
+              <i class="fas fa-location-dot"></i>
+              <strong>{{ c.label }}</strong>
+            </div>
+            <div class="pcf-calle-badges">
+              <span class="pcf-badge-total">{{ c.total }} pac.</span>
+              <span class="pcf-badge-pend" *ngIf="c.sinVisitar > 0">{{ c.sinVisitar }} pend.</span>
+              <i class="fas fa-chevron-right pcf-chev"></i>
+            </div>
+          </button>
+
+          <div class="pcf-empty" *ngIf="callesDisponibles.length === 0">
+            <i class="fas fa-road-barrier"></i>
+            <p>No hay calles que coincidan con este filtro.</p>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- VISTA B: TODOS LOS PACIENTES DE LA CALLE SELECCIONADA -->
+      <ng-container *ngIf="calleSeleccionadaKey || modoListaBusquedaEnPanel">
+        <div class="pcf-selected-bar">
+          <button type="button" class="pcf-back-btn" (click)="volverAListaCalles()">
+            <i class="fas fa-arrow-left"></i> Calles
+          </button>
+          <div class="pcf-selected-title">
+            <strong>{{ calleSeleccionadaLabel }}</strong>
+            <span>{{ pacientesDeCalleSeleccionada.length }} paciente(s) en total</span>
+          </div>
+          <div class="pcf-selected-actions">
+            <button type="button" class="pcf-excel-btn" (click)="exportarCalleSeleccionadaExcel()"
+              title="Descargar Excel con Calle, Número, Colonia y CP separados">
+              <i class="fas fa-file-excel"></i> Excel
+            </button>
+            <button type="button" class="pcf-reset-btn" (click)="limpiarFiltroCalleYEstatus()" title="Quitar filtro">
+              <i class="fas fa-rotate-left"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="pcf-list pcf-patients-list">
+          <div class="pcf-pac-row" *ngFor="let p of pacientesDeCalleSeleccionada"
+            (click)="enfocarPacienteDesdePanelCalle(p)">
+            <div class="pcf-pac-num">
+              {{ getDireccionPartes(p).numero ? ('#' + getDireccionPartes(p).numero) : 'S/N' }}
+            </div>
+            <div class="pcf-pac-info">
+              <div class="pcf-pac-name">{{ construirNombreCompletoPaciente(p) || p.nombreCompleto || p.nombre }}</div>
+              <div class="pcf-pac-sub">
+                <span>{{ getDireccionPartes(p).colonia || 'Sin colonia' }}</span>
+                <span class="pcf-status-pill" [ngClass]="getEtiquetaEstatusMapa(p).clase">
+                  {{ getEtiquetaEstatusMapa(p).texto }}
+                </span>
+                <span class="pcf-nogps-pill" *ngIf="!p.lat || !p.lng || p.lat === 0">Sin GPS</span>
+              </div>
+            </div>
+            <div class="pcf-pac-btns">
+              <button *ngIf="!isEnlace" type="button" class="pcf-btn-ruta"
+                [class.en-ruta]="visitasHoyService.estaEnPlanHoy(p.id)"
+                (click)="toggleRutaDesdePanelCalle(p, $event)"
+                [title]="visitasHoyService.estaEnPlanHoy(p.id) ? 'En Ruta de Hoy' : 'Agregar a Ruta de Hoy'">
+                <i class="fas" [class.fa-check]="visitasHoyService.estaEnPlanHoy(p.id)" [class.fa-plus]="!visitasHoyService.estaEnPlanHoy(p.id)"></i>
+              </button>
+              <button type="button" class="pcf-btn-pin" title="Ubicar en mapa">
+                <i class="fas fa-location-crosshairs"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="pcf-empty" *ngIf="pacientesDeCalleSeleccionada.length === 0">
+            <i class="fas fa-user-check"></i>
+            <p>No hay pacientes en esta calle con el estatus seleccionado.</p>
+          </div>
+        </div>
+      </ng-container>
     </div>
   </div>
 

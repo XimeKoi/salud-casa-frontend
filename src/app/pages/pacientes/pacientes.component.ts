@@ -12,6 +12,12 @@ import { environment } from '../../../environments/environment';
 import { DistritalService, EnfermeraDistrital } from '../../services/distrital.service';
 import { PacientesMapService } from '../../services/pacientes-map.service';
 import { exportarAExcelProfesional } from '../../utils/excel-exporter.util';
+import {
+  descomponerDireccion,
+  normalizarCalleKey,
+  normalizarTextoPlano,
+  compararNumeroCasa
+} from '../../utils/direccion.util';
 import Swal from 'sweetalert2';
 
 interface VisitaCompletada {
@@ -108,6 +114,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
   pacientes: Paciente[] = [];
   pacientesFiltrados: Paciente[] = [];
   filtroBusqueda = '';
+  filtroCalle = 'todas';
   filtroEstado = 'todos';
   filtroRiesgo = 'todos';
   tabActivo: 'todos' | 'pendientes' | 'en_espera' | 'vencidos' | 'completadas' | 'incidencias' | 'rechazos' = 'todos';
@@ -365,9 +372,26 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  // ⭐ CATÁLOGO DE CALLES ÚNICAS DEL PADRÓN ACTUAL (EXCLUSIVO POR CALLE, SIN REFERENCIAS)
+  get callesDisponiblesPacientes(): { key: string; label: string; count: number }[] {
+    const mapa = new Map<string, { key: string; label: string; count: number }>();
+    for (const p of this.pacientes) {
+      const info = descomponerDireccion(p);
+      if (!info.calleNormalizada || info.calleNormalizada.length < 2) continue;
+      let item = mapa.get(info.calleNormalizada);
+      if (!item) {
+        item = { key: info.calleNormalizada, label: info.calle || info.calleNormalizada, count: 0 };
+        mapa.set(info.calleNormalizada, item);
+      }
+      item.count++;
+    }
+    return Array.from(mapa.values()).sort((a, b) => a.label.localeCompare(b.label, 'es'));
+  }
+
   // ⭐ LIMPIAR TODOS LOS FILTROS
   limpiarFiltros() {
     this.filtroBusqueda = '';
+    this.filtroCalle = 'todas';
     this.filtroEstado = 'todos';
     this.filtroRiesgo = 'todos';
     this.tabActivo = 'todos';
@@ -619,9 +643,18 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
     const idYo = this.idEnfermeraLogueada || Number(this.idEnfermeraSeleccionada) || 1;
     const enfYo = this.catalogoEnfermeras.find(e => Number(e.id) === Number(idYo)) || this.enfermeraActualObj;
 
-    // Si ya estamos viendo el padrón propio en pantalla, exportamos directamente
+    // Si ya estamos viendo el padrón propio en pantalla, exportamos (respetando filtro de calle/estatus si está activo)
     if (Number(this.idEnfermeraSeleccionada) === Number(idYo) && this.pacientes && this.pacientes.length > 0) {
-      this.procesarDescargaCsv(this.pacientes, enfYo);
+      const hayFiltroActivo =
+        this.filtroCalle !== 'todas' ||
+        this.filtroEstado !== 'todos' ||
+        this.filtroRiesgo !== 'todos' ||
+        this.tabActivo !== 'todos' ||
+        this.filtroBusqueda.trim().length > 0;
+      const listaExportar = hayFiltroActivo && this.pacientesFiltrados.length > 0
+        ? this.pacientesFiltrados
+        : this.pacientes;
+      this.procesarDescargaCsv(listaExportar, enfYo);
       return;
     }
 
@@ -753,7 +786,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
     const enfZs = enfInfo?.zs || '';
 
     const datosExcel = listaPacientes.map((p, index) => {
-      const direccionLimpia = this.limpiarDireccion ? this.limpiarDireccion(p.direccion) : (p.direccion || '');
+      const dir = descomponerDireccion(p);
       const estadoVisitaTexto = this.getEstadoTexto ? this.getEstadoTexto(p.estadoVisita) : (p.estadoVisita || '');
       const condicionVital = p.finado === true || (p.estatus || '').toUpperCase() === 'FINADO' ? 'FINADO' : 'VIVO';
       const nivelRiesgoTexto = p.nivelRiesgo ? p.nivelRiesgo.toUpperCase() : 'SIN ASIGNAR';
@@ -765,9 +798,11 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
         'CURP': p.curp || '',
         'Programa': p.programa || 'PAM',
         'Teléfono de Contacto': p.telefono || '',
-        'Calle y Número': direccionLimpia,
-        'Colonia / Fraccionamiento': p.colonia || '',
-        'Referencias': [p.ref1, p.ref2].filter(Boolean).join(' / '),
+        'Calle': dir.calle,
+        'Número': dir.numero,
+        'Colonia': dir.colonia || p.colonia || '',
+        'Código Postal': dir.codigoPostal,
+        'Referencias': dir.referencias,
         'Estado de Visita': estadoVisitaTexto,
         'Estatus en Sistema': p.estatus || '',
         'Condición Vital': condicionVital,
@@ -1205,23 +1240,40 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
       base = base.filter(p => p.estadoVisita === 'rechazo');
     }
 
-    // ⭐ FILTRO DE BÚSQUEDA
+    // ⭐ FILTRO EXCLUSIVO POR CALLE (SIN MEZCLAR REFERENCIAS)
+    if (this.filtroCalle && this.filtroCalle !== 'todas') {
+      base = base.filter(p => descomponerDireccion(p).calleNormalizada === this.filtroCalle);
+      base.sort((a, b) => compararNumeroCasa(descomponerDireccion(a).numero, descomponerDireccion(b).numero));
+    }
+
+    // ⭐ FILTRO DE BÚSQUEDA (BUSCA EN CALLE/COLONIA LIMPIAS, SIN MEZCLAR "| Refs.:")
     if (this.filtroBusqueda.trim()) {
       const query = this.filtroBusqueda.toLowerCase().trim();
-      base = base.filter(p =>
-        (p.nombre && p.nombre.toLowerCase().includes(query)) ||
-        (p.direccion && p.direccion.toLowerCase().includes(query)) ||
-        (p.colonia && p.colonia.toLowerCase().includes(query)) ||
-        (p.seccion && p.seccion.toLowerCase().includes(query)) ||
-        (p.curp && p.curp.toLowerCase().includes(query)) ||
-        (p.programa && p.programa.toLowerCase().includes(query)) ||
-        (p.telefono && p.telefono.includes(query))
-      );
+      const qPlano = normalizarTextoPlano(this.filtroBusqueda);
+      const qCalle = normalizarCalleKey(this.filtroBusqueda);
+      base = base.filter(p => {
+        const dir = descomponerDireccion(p);
+        return (
+          (p.nombre && normalizarTextoPlano(p.nombre).includes(qPlano)) ||
+          (dir.calleNormalizada && qCalle && dir.calleNormalizada.includes(qCalle)) ||
+          (dir.numero && dir.numero.toLowerCase().includes(query)) ||
+          (dir.colonia && normalizarTextoPlano(dir.colonia).includes(qPlano)) ||
+          (p.colonia && normalizarTextoPlano(p.colonia).includes(qPlano)) ||
+          (p.seccion && p.seccion.toLowerCase().includes(query)) ||
+          (p.curp && p.curp.toLowerCase().includes(query)) ||
+          (p.programa && p.programa.toLowerCase().includes(query)) ||
+          (p.telefono && p.telefono.includes(query))
+        );
+      });
     }
 
     // ⭐ FILTRO DE ESTADO
     if (this.filtroEstado !== 'todos') {
-      base = base.filter(p => p.estadoVisita === this.filtroEstado);
+      if (this.filtroEstado === 'no_visitados') {
+        base = base.filter(p => p.estadoVisita !== 'completada' && !p.finado && (p.estatus || '').toUpperCase() !== 'FINADO');
+      } else {
+        base = base.filter(p => p.estadoVisita === this.filtroEstado);
+      }
     }
 
     // ⭐ FILTRO DE NIVEL DE RIESGO

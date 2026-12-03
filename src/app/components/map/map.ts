@@ -85,6 +85,14 @@ import { EnlaceService, EnfermeraResumen } from '../../services/enlace.service';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { timeout } from 'rxjs';
+import {
+  descomponerDireccion,
+  normalizarCalleKey,
+  normalizarTextoPlano,
+  compararNumeroCasa,
+  DireccionDescompuesta
+} from '../../utils/direccion.util';
+import { exportarAExcelProfesional } from '../../utils/excel-exporter.util';
 
 declare const Toastify: any;
 
@@ -106,6 +114,14 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
   busquedaResultados: any[] = [];
   busquedaIndiceActual: number = -1;
   busquedaYaFinalizo: boolean = false;
+
+  // ⭐ FILTRO EXCLUSIVO POR CALLE Y ESTATUS DE VISITA (SIN MEZCLAR REFERENCIAS)
+  mostrarPanelCalles: boolean = false;
+  busquedaCallePanel: string = '';
+  calleSeleccionadaKey: string = '';
+  calleSeleccionadaLabel: string = '';
+  filtroEstatusMapa: 'todos' | 'no_visitados' | 'pendientes' | 'visitados' | 'incidencias' | 'rechazos' = 'todos';
+  modoListaBusquedaEnPanel: boolean = false;
   currentZoom: number = 14;
   centerLat: number = 21.1165;
   centerLng: number = -101.6865;
@@ -907,6 +923,11 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     this.busquedaResultados = [];
     this.busquedaIndiceActual = -1;
     this.busquedaYaFinalizo = false;
+    this.calleSeleccionadaKey = '';
+    this.calleSeleccionadaLabel = '';
+    this.filtroEstatusMapa = 'todos';
+    this.modoListaBusquedaEnPanel = false;
+    this.mostrarPanelCalles = false;
     if (this.searchMarker) {
       try { this.map?.removeLayer(this.searchMarker); } catch (e) { }
       this.searchMarker = null;
@@ -1418,6 +1439,11 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     this.busquedaResultados = [];
     this.busquedaIndiceActual = -1;
     this.busquedaYaFinalizo = false;
+    this.calleSeleccionadaKey = '';
+    this.calleSeleccionadaLabel = '';
+    this.filtroEstatusMapa = 'todos';
+    this.modoListaBusquedaEnPanel = false;
+    this.mostrarPanelCalles = false;
     if (this.searchMarker) {
       try { this.map?.removeLayer(this.searchMarker); } catch (e) { }
       this.searchMarker = null;
@@ -4159,6 +4185,11 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     this.busquedaResultados = [];
     this.busquedaIndiceActual = -1;
     this.busquedaYaFinalizo = false;
+    this.calleSeleccionadaKey = '';
+    this.calleSeleccionadaLabel = '';
+    this.filtroEstatusMapa = 'todos';
+    this.modoListaBusquedaEnPanel = false;
+    this.mostrarPanelCalles = false;
 
     this.busquedaEnProgreso = true;
     this.isSearching = true;
@@ -4209,17 +4240,57 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       return false;
     });
 
-    // 2. COINCIDENCIAS POR CALLE, DIRECCIÓN O COLONIA DE PACIENTES REGISTRADOS
-    const pacientesPorDireccion = backupOriginal.filter((p: any) => {
-      const pCalle = normalizar(p.calle || '');
-      const pDir = normalizar(p.direccion || '');
-      const pColRaw = normalizar(p.colonia || '');
-      const pColExtraida = normalizar(this.obtenerColonia(p.direccion || '', p.colonia || ''));
-      const fullDir = `${pCalle} ${pDir} ${pColRaw} ${pColExtraida}`;
-      if (pDir.includes(queryNorm) || pCalle.includes(queryNorm) || pColExtraida.includes(queryNorm) || pColRaw.includes(queryNorm)) return true;
-      if (queryTokens.length > 1 && queryTokens.every((tok: string) => fullDir.includes(tok))) return true;
-      return false;
-    });
+    // 2. COINCIDENCIAS EXCLUSIVAS POR CALLE O COLONIA (SIN MEZCLAR REFERENCIAS "| Refs.:")
+    const queryCalleNorm = normalizarCalleKey(query);
+    const pacientesPorCalle: any[] = [];
+    const pacientesPorColonia: any[] = [];
+
+    for (const p of backupOriginal) {
+      const info = descomponerDireccion(p);
+      const calleNorm = info.calleNormalizada;
+      const colNorm = normalizarTextoPlano(info.colonia);
+      const numNorm = normalizarTextoPlano(info.numero);
+      const calleConNum = `${calleNorm} ${numNorm}`.trim();
+
+      const matchCalle = Boolean(
+        calleNorm && queryCalleNorm && (
+          calleNorm === queryCalleNorm ||
+          calleNorm.includes(queryCalleNorm) ||
+          calleConNum.includes(queryCalleNorm) ||
+          (queryTokens.length > 1 && queryTokens.every((tok: string) => {
+            const tokCalle = normalizarCalleKey(tok) || tok;
+            return calleConNum.includes(tokCalle) || calleConNum.includes(tok);
+          }))
+        )
+      );
+
+      if (matchCalle) {
+        pacientesPorCalle.push(p);
+        continue;
+      }
+
+      const matchColonia = Boolean(
+        colNorm && (
+          colNorm === queryNorm ||
+          colNorm.includes(queryNorm) ||
+          (queryTokens.length > 1 && queryTokens.every((tok: string) => colNorm.includes(tok)))
+        )
+      );
+
+      if (matchColonia) {
+        pacientesPorColonia.push(p);
+      }
+    }
+
+    // Ordenar coincidencias de calle por número de casa
+    pacientesPorCalle.sort((a, b) =>
+      compararNumeroCasa(descomponerDireccion(a).numero, descomponerDireccion(b).numero)
+    );
+
+    // Prioridad: si hubo coincidencias exactas de calle, priorizarlas antes que colonias
+    const pacientesPorDireccion = pacientesPorCalle.length > 0
+      ? pacientesPorCalle
+      : pacientesPorColonia;
 
     // Combinar y deduplicar (primero coincidencias por nombre/ID/CURP, luego por calle/colonia)
     const idsVistos = new Set<any>();
@@ -4757,6 +4828,11 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     this.busquedaResultados = [];
     this.busquedaIndiceActual = -1;
     this.busquedaYaFinalizo = false;
+    this.calleSeleccionadaKey = '';
+    this.calleSeleccionadaLabel = '';
+    this.filtroEstatusMapa = 'todos';
+    this.modoListaBusquedaEnPanel = false;
+    this.mostrarPanelCalles = false;
 
     if (this.searchMarker) {
       try { this.map?.removeLayer(this.searchMarker); } catch (e) { }
@@ -4809,7 +4885,316 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
   hayFiltrosActivos(): boolean {
     const hayPerfil = this.filtrosPerfiles.adulto || this.filtrosPerfiles.discapacitado || this.filtrosPerfiles.referido || (this.filtrosPerfiles as any).finado;
     const hayRiesgo = this.filtrosRiesgos.g1 || this.filtrosRiesgos.g2 || this.filtrosRiesgos.g3 || this.filtrosRiesgos.g4;
-    return Boolean(hayPerfil || hayRiesgo);
+    return Boolean(hayPerfil || hayRiesgo || this.calleSeleccionadaKey || this.filtroEstatusMapa !== 'todos');
+  }
+
+  // ⭐⭐⭐ FILTRO EXCLUSIVO POR CALLE Y ESTATUS DE VISITA (SIN MEZCLAR REFERENCIAS) ⭐⭐⭐
+  getDireccionPartes(p: any): DireccionDescompuesta {
+    return descomponerDireccion(p);
+  }
+
+  esPacienteVisitadoMapa(p: any): boolean {
+    const e = normalizarTextoPlano(p?.estatus || '');
+    return e === 'VISITADO' || e === 'COMPLETADA' || e === 'COMPLETADO' || e === 'ATENDIDO' || e === 'REALIZADO' || e === 'REALIZADA';
+  }
+
+  esPacienteFinadoMapa(p: any): boolean {
+    const e = normalizarTextoPlano(p?.estatus || '');
+    return Boolean(p?.finado || p?.fechaFinado || e === 'FINADO' || e === 'DEFUNCION');
+  }
+
+  esPacienteRechazoMapa(p: any): boolean {
+    const e = normalizarTextoPlano(p?.estatus || '');
+    return e.includes('RECHAZ') || e.includes('NO QUISO');
+  }
+
+  esPacienteIncidenciaMapa(p: any): boolean {
+    const e = normalizarTextoPlano(p?.estatus || '');
+    return e.includes('INCIDENC') || e.includes('NO SE ENCONTR') || e.includes('NO LOCALIZ') || e.includes('DOMICILIO') || e.includes('CASA CERRADA') || e.includes('DIRECCION');
+  }
+
+  cumpleFiltroEstatusMapa(p: any): boolean {
+    if (this.filtroEstatusMapa === 'todos') return true;
+    const visitado = this.esPacienteVisitadoMapa(p);
+    const finado = this.esPacienteFinadoMapa(p);
+    const rechazo = this.esPacienteRechazoMapa(p);
+    const incidencia = this.esPacienteIncidenciaMapa(p);
+
+    if (this.filtroEstatusMapa === 'visitados') return visitado;
+    if (this.filtroEstatusMapa === 'no_visitados') return !visitado && !finado;
+    if (this.filtroEstatusMapa === 'pendientes') return !visitado && !finado && !rechazo && !incidencia;
+    if (this.filtroEstatusMapa === 'incidencias') return incidencia;
+    if (this.filtroEstatusMapa === 'rechazos') return rechazo;
+    return true;
+  }
+
+  getEtiquetaEstatusMapa(p: any): { texto: string; clase: string } {
+    if (this.esPacienteFinadoMapa(p)) return { texto: 'Finado', clase: 'st-finado' };
+    if (this.esPacienteVisitadoMapa(p)) return { texto: 'Visitado', clase: 'st-visitado' };
+    if (this.esPacienteRechazoMapa(p)) return { texto: 'Rechazo', clase: 'st-rechazo' };
+    if (this.esPacienteIncidenciaMapa(p)) return { texto: 'Incidencia', clase: 'st-incidencia' };
+    return { texto: 'Pendiente', clase: 'st-pendiente' };
+  }
+
+  private obtenerTodosPacientesUnicosParaCalles(): any[] {
+    const base = [
+      ...(this.pacientesOriginal && this.pacientesOriginal.length > 0 ? this.pacientesOriginal : this.pacientes),
+      ...(this.pacientesSinUbicacion || [])
+    ];
+    const vistos = new Set<string>();
+    const unicos: any[] = [];
+    for (const p of base) {
+      const k = String(p?.id ?? `${p?.nombreCompleto || p?.nombre}_${p?.direccion || ''}`);
+      if (!vistos.has(k)) {
+        vistos.add(k);
+        unicos.push(p);
+      }
+    }
+    return unicos;
+  }
+
+  get callesDisponibles(): { key: string; label: string; total: number; sinVisitar: number; visitados: number; conGps: number }[] {
+    const todos = this.obtenerTodosPacientesUnicosParaCalles();
+    const mapa = new Map<string, { key: string; label: string; total: number; sinVisitar: number; visitados: number; conGps: number }>();
+
+    for (const p of todos) {
+      if (!this.cumpleFiltroEstatusMapa(p)) continue;
+      const info = descomponerDireccion(p);
+      if (!info.calleNormalizada || info.calleNormalizada.length < 2) continue;
+
+      let item = mapa.get(info.calleNormalizada);
+      if (!item) {
+        item = {
+          key: info.calleNormalizada,
+          label: info.calle || info.calleNormalizada,
+          total: 0,
+          sinVisitar: 0,
+          visitados: 0,
+          conGps: 0
+        };
+        mapa.set(info.calleNormalizada, item);
+      }
+
+      item.total++;
+      if (this.esPacienteVisitadoMapa(p)) {
+        item.visitados++;
+      } else if (!this.esPacienteFinadoMapa(p)) {
+        item.sinVisitar++;
+      }
+      const lat = Number(p.lat);
+      const lng = Number(p.lng);
+      if (Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0) {
+        item.conGps++;
+      }
+    }
+
+    let lista = Array.from(mapa.values());
+    const q = normalizarCalleKey(this.busquedaCallePanel || '');
+    if (q) {
+      const tokens = q.split(' ').filter(Boolean);
+      lista = lista.filter(c =>
+        c.key.includes(q) ||
+        normalizarTextoPlano(c.label).includes(q) ||
+        (tokens.length > 1 && tokens.every(t => c.key.includes(t)))
+      );
+    }
+
+    lista.sort((a, b) => a.label.localeCompare(b.label, 'es'));
+    return lista;
+  }
+
+  get pacientesDeCalleSeleccionada(): any[] {
+    if (this.modoListaBusquedaEnPanel && this.busquedaResultados.length > 0) {
+      return this.busquedaResultados.filter(p => this.cumpleFiltroEstatusMapa(p));
+    }
+    if (!this.calleSeleccionadaKey) return [];
+
+    const todos = this.obtenerTodosPacientesUnicosParaCalles();
+    const filtrados = todos.filter(p => {
+      const info = descomponerDireccion(p);
+      return info.calleNormalizada === this.calleSeleccionadaKey && this.cumpleFiltroEstatusMapa(p);
+    });
+
+    filtrados.sort((a, b) =>
+      compararNumeroCasa(descomponerDireccion(a).numero, descomponerDireccion(b).numero)
+    );
+    return filtrados;
+  }
+
+  get tieneFiltroCalleOEstatusActivo(): boolean {
+    return Boolean(this.calleSeleccionadaKey || this.filtroEstatusMapa !== 'todos' || this.modoListaBusquedaEnPanel);
+  }
+
+  togglePanelCalles(): void {
+    this.mostrarPanelCalles = !this.mostrarPanelCalles;
+    if (this.mostrarPanelCalles && !this.calleSeleccionadaKey && !this.modoListaBusquedaEnPanel) {
+      this.busquedaCallePanel = '';
+    }
+    this.cdr.detectChanges();
+  }
+
+  abrirListaResultadosBusqueda(): void {
+    if (!this.busquedaResultados || this.busquedaResultados.length === 0) return;
+    this.modoListaBusquedaEnPanel = true;
+    this.calleSeleccionadaKey = '';
+    this.calleSeleccionadaLabel = (this.searchQuery || this.busquedaUltimaQuery || 'Resultados').toUpperCase();
+    this.mostrarPanelCalles = true;
+
+    // Filtrar mapa exclusivamente a los resultados encontrados para verlos todos juntos
+    const filtrados = this.busquedaResultados.filter(p => this.cumpleFiltroEstatusMapa(p));
+    this.pacientes = filtrados;
+    this.agregarMarcadoresPacientes(false);
+    this.enfocarLimitesFiltradosMapa();
+    this.cdr.detectChanges();
+  }
+
+  seleccionarCalleEnMapa(key: string, label: string): void {
+    this.modoListaBusquedaEnPanel = false;
+    this.calleSeleccionadaKey = key;
+    this.calleSeleccionadaLabel = label;
+    this.aplicarFiltroCalleYEstatusEnMapa(true);
+  }
+
+  volverAListaCalles(): void {
+    this.modoListaBusquedaEnPanel = false;
+    this.calleSeleccionadaKey = '';
+    this.calleSeleccionadaLabel = '';
+    this.aplicarFiltroCalleYEstatusEnMapa(true);
+  }
+
+  cambiarFiltroEstatusMapa(estatus: 'todos' | 'no_visitados' | 'pendientes' | 'visitados' | 'incidencias' | 'rechazos'): void {
+    this.filtroEstatusMapa = estatus;
+    this.aplicarFiltroCalleYEstatusEnMapa(true);
+  }
+
+  private enfocarLimitesFiltradosMapa(): void {
+    if (!this.map || this.coordsPacientesFiltrados.length === 0) return;
+    if (this.coordsPacientesFiltrados.length === 1) {
+      this.map.setView(this.coordsPacientesFiltrados[0], 18, { animate: true });
+    } else {
+      const bounds = L.latLngBounds(this.coordsPacientesFiltrados);
+      if (bounds.isValid()) {
+        this.map.fitBounds(bounds, { padding: [65, 65], maxZoom: 18, animate: true });
+      }
+    }
+  }
+
+  aplicarFiltroCalleYEstatusEnMapa(ajustarZoom: boolean = true): void {
+    const baseConCoords = (this.pacientesOriginal && this.pacientesOriginal.length > 0)
+      ? [...this.pacientesOriginal]
+      : [...this.pacientes];
+
+    let filtrados = this.modoListaBusquedaEnPanel && this.busquedaResultados.length > 0
+      ? [...this.busquedaResultados]
+      : baseConCoords;
+
+    if (this.calleSeleccionadaKey) {
+      filtrados = filtrados.filter(p => descomponerDireccion(p).calleNormalizada === this.calleSeleccionadaKey);
+    }
+    if (this.filtroEstatusMapa !== 'todos') {
+      filtrados = filtrados.filter(p => this.cumpleFiltroEstatusMapa(p));
+    }
+
+    this.pacientes = filtrados;
+    this.agregarMarcadoresPacientes(false);
+    if (ajustarZoom) {
+      this.enfocarLimitesFiltradosMapa();
+    }
+
+    if (this.calleSeleccionadaKey) {
+      const totalCalle = this.pacientesDeCalleSeleccionada.length;
+      this.mostrarToast(
+        `Calle: ${this.calleSeleccionadaLabel}`,
+        `Mostrando exclusivamente ${totalCalle} paciente(s) de esta calle`,
+        'info',
+        2600
+      );
+    }
+    this.cdr.detectChanges();
+  }
+
+  limpiarFiltroCalleYEstatus(): void {
+    this.calleSeleccionadaKey = '';
+    this.calleSeleccionadaLabel = '';
+    this.filtroEstatusMapa = 'todos';
+    this.busquedaCallePanel = '';
+    this.modoListaBusquedaEnPanel = false;
+    if (this.pacientesOriginal && this.pacientesOriginal.length > 0) {
+      this.pacientes = [...this.pacientesOriginal];
+      this.agregarMarcadoresPacientes(true);
+    }
+    this.cdr.detectChanges();
+  }
+
+  enfocarPacienteDesdePanelCalle(p: any): void {
+    const lat = Number(p?.lat);
+    const lng = Number(p?.lng);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat === 0 || lng === 0) {
+      this.mostrarToast('Sin coordenadas GPS', 'Este paciente está en el apartado "Sin Ubicación".', 'warning', 2800);
+      return;
+    }
+    if (typeof window !== 'undefined' && window.innerWidth <= 900) {
+      this.mostrarPanelCalles = false;
+    }
+    if (this.map) {
+      this.map.setView([lat, lng], 18, { animate: true });
+    }
+    setTimeout(() => {
+      this.abrirPopupDePaciente(p);
+    }, 220);
+    this.cdr.detectChanges();
+  }
+
+  toggleRutaDesdePanelCalle(p: any, event: Event): void {
+    event.stopPropagation();
+    const agregado = this.visitasHoyService.togglePaciente(p);
+    this.agregarMarcadoresPacientes(false);
+    const nom = this.construirNombreCompletoPaciente(p) || p.nombreCompleto || p.nombre || 'Paciente';
+    this.mostrarToast(
+      agregado ? 'Agregado a Ruta de Hoy' : 'Quitado de Ruta de Hoy',
+      nom,
+      agregado ? 'success' : 'info',
+      2000
+    );
+    this.cdr.detectChanges();
+  }
+
+  exportarCalleSeleccionadaExcel(): void {
+    const lista = this.pacientesDeCalleSeleccionada.length > 0
+      ? this.pacientesDeCalleSeleccionada
+      : this.obtenerTodosPacientesUnicosParaCalles().filter(p => this.cumpleFiltroEstatusMapa(p));
+
+    if (!lista || lista.length === 0) {
+      this.mostrarToast('Sin datos', 'No hay pacientes para exportar con este filtro.', 'warning', 2400);
+      return;
+    }
+
+    const datosExcel = lista.map((p, idx) => {
+      const dir = descomponerDireccion(p);
+      return {
+        'No.': idx + 1,
+        'ID Paciente': p.id || '',
+        'Nombre Completo': this.construirNombreCompletoPaciente(p) || p.nombreCompleto || p.nombre || '',
+        'Programa': p.programa || 'PAM',
+        'Estatus': p.estatus || 'PENDIENTE',
+        'Calle': dir.calle,
+        'Número': dir.numero,
+        'Colonia': dir.colonia,
+        'Código Postal': dir.codigoPostal,
+        'Referencias': dir.referencias,
+        'Teléfono': p.telefonoCelular || p.telefonoFijo || p.telefono || '',
+        'CURP': p.curp || '',
+        'Zona': p.zonaTrabajo || ''
+      };
+    });
+
+    const slug = (this.calleSeleccionadaLabel || 'Padron_Filtrado')
+      .toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '');
+
+    exportarAExcelProfesional(datosExcel, `Pacientes_${slug}`, 'Pacientes por Calle');
   }
 
   mostrarToast(titulo: string, mensaje: string, tipo: 'success' | 'error' | 'info' | 'warning' = 'info', duracion: number = 1000) {

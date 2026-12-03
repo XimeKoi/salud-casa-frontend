@@ -145,11 +145,23 @@
                 </div>
 
                 <div class="filters-group">
+                    <!-- Filtro Exclusivo por Calle -->
+                    <div class="select-wrapper">
+                        <i class="fas fa-road select-icon"></i>
+                        <select [(ngModel)]="filtroCalle" (change)="aplicarFiltros()" class="custom-select">
+                            <option value="todas">Todas las calles ({{ callesDisponiblesPacientes.length }})</option>
+                            <option *ngFor="let c of callesDisponiblesPacientes" [value]="c.key">
+                                {{ c.label }} ({{ c.count }})
+                            </option>
+                        </select>
+                    </div>
+
                     <!-- Filtro de Estado -->
                     <div class="select-wrapper">
                         <i class="fas fa-filter select-icon"></i>
                         <select [(ngModel)]="filtroEstado" (change)="aplicarFiltros()" class="custom-select">
                             <option value="todos">Todos los estados</option>
+                            <option value="no_visitados">No visitados</option>
                             <option value="pendiente">Pendientes</option>
                             <option value="completada">Completadas</option>
                             <option value="incidencia">Incidencias</option>
@@ -172,7 +184,7 @@
 
                     <!-- Botón Limpiar Filtros -->
                     <button
-                        *ngIf="filtroBusqueda || filtroEstado !== 'todos' || filtroRiesgo !== 'todos' || tabActivo !== 'todos'"
+                        *ngIf="filtroBusqueda || filtroCalle !== 'todas' || filtroEstado !== 'todos' || filtroRiesgo !== 'todos' || tabActivo !== 'todos'"
                         class="btn-reset-filters" (click)="limpiarFiltros()" title="Restablecer todos los filtros">
                         <i class="fas fa-filter-circle-xmark"></i> <span>Limpiar Filtros</span>
                     </button>
