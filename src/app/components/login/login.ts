@@ -62,6 +62,7 @@ import Swal from 'sweetalert2';
 import { AppState } from '../../store/app.state';
 import * as AppActions from '../../store/app.actions';
 import { environment } from '../../../environments/environment';
+import { guardarFirmaSesionDesdeStorage } from '../../utils/security.util';
 
 @Component({
   selector: 'app-login',
@@ -261,9 +262,6 @@ export class LoginComponent implements OnInit {
         if (response.success) {
           const userData = response.user;
 
-          console.log('✅ Login exitoso:', userData);
-          console.log('📌 Recordar sesión:', this.rememberMe);
-
           if (this.rememberMe) {
             localStorage.setItem('rememberMe', 'true');
           } else {
@@ -276,7 +274,7 @@ export class LoginComponent implements OnInit {
             userData: userData
           }));
 
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', userData.role);
           localStorage.setItem('userData', JSON.stringify(userData));
 
@@ -344,7 +342,7 @@ export class LoginComponent implements OnInit {
       userData: distritalUser
     }));
 
-    localStorage.setItem('isAuthenticated', 'true');
+    localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
     localStorage.setItem('rol', distritalUser.role);
     localStorage.setItem('user_role', distritalUser.role);
     localStorage.setItem('usuario', JSON.stringify(distritalUser));
@@ -383,7 +381,7 @@ export class LoginComponent implements OnInit {
                 role: cachedUser.role,
                 userData: cachedUser
               }));
-              localStorage.setItem('isAuthenticated', 'true');
+              localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
 
               Swal.fire({
                 icon: 'info',
@@ -437,7 +435,7 @@ export class LoginComponent implements OnInit {
             role: enlaceUser.role,
             userData: enlaceUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', enlaceUser.role);
           localStorage.setItem('usuario', JSON.stringify(enlaceUser));
           localStorage.setItem('userData', JSON.stringify(enlaceUser));
@@ -486,7 +484,7 @@ export class LoginComponent implements OnInit {
             role: yatanaUser.role,
             userData: yatanaUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', yatanaUser.role);
           localStorage.setItem('userData', JSON.stringify(yatanaUser));
           Swal.fire({
@@ -534,7 +532,7 @@ export class LoginComponent implements OnInit {
             role: gloriaUser.role,
             userData: gloriaUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', gloriaUser.role);
           localStorage.setItem('userData', JSON.stringify(gloriaUser));
           Swal.fire({
@@ -582,7 +580,7 @@ export class LoginComponent implements OnInit {
             role: luisUser.role,
             userData: luisUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', luisUser.role);
           localStorage.setItem('userData', JSON.stringify(luisUser));
           Swal.fire({
@@ -630,7 +628,7 @@ export class LoginComponent implements OnInit {
             role: rosarioUser.role,
             userData: rosarioUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', rosarioUser.role);
           localStorage.setItem('userData', JSON.stringify(rosarioUser));
           Swal.fire({
@@ -678,7 +676,7 @@ export class LoginComponent implements OnInit {
             role: normaUser.role,
             userData: normaUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', normaUser.role);
           localStorage.setItem('userData', JSON.stringify(normaUser));
           Swal.fire({
@@ -726,7 +724,7 @@ export class LoginComponent implements OnInit {
             role: susanaUser.role,
             userData: susanaUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', susanaUser.role);
           localStorage.setItem('userData', JSON.stringify(susanaUser));
           Swal.fire({
@@ -774,7 +772,7 @@ export class LoginComponent implements OnInit {
             role: josefinaUser.role,
             userData: josefinaUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', josefinaUser.role);
           localStorage.setItem('userData', JSON.stringify(josefinaUser));
           Swal.fire({
@@ -822,7 +820,7 @@ export class LoginComponent implements OnInit {
             role: marisolUser.role,
             userData: marisolUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', marisolUser.role);
           localStorage.setItem('userData', JSON.stringify(marisolUser));
           Swal.fire({
@@ -870,7 +868,7 @@ export class LoginComponent implements OnInit {
             role: yolandaUser.role,
             userData: yolandaUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', yolandaUser.role);
           localStorage.setItem('userData', JSON.stringify(yolandaUser));
           Swal.fire({
@@ -918,7 +916,7 @@ export class LoginComponent implements OnInit {
             role: fatimaUser.role,
             userData: fatimaUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', fatimaUser.role);
           localStorage.setItem('userData', JSON.stringify(fatimaUser));
           Swal.fire({
@@ -966,7 +964,7 @@ export class LoginComponent implements OnInit {
             role: beatrizUser.role,
             userData: beatrizUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', beatrizUser.role);
           localStorage.setItem('userData', JSON.stringify(beatrizUser));
           Swal.fire({
@@ -1014,7 +1012,7 @@ export class LoginComponent implements OnInit {
             role: dulceUser.role,
             userData: dulceUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', dulceUser.role);
           localStorage.setItem('userData', JSON.stringify(dulceUser));
           Swal.fire({
@@ -1062,7 +1060,7 @@ export class LoginComponent implements OnInit {
             role: guillermoUser.role,
             userData: guillermoUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', guillermoUser.role);
           localStorage.setItem('userData', JSON.stringify(guillermoUser));
           Swal.fire({
@@ -1111,7 +1109,7 @@ export class LoginComponent implements OnInit {
             role: ulisesUser.role,
             userData: ulisesUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', ulisesUser.role);
           localStorage.setItem('userData', JSON.stringify(ulisesUser));
           Swal.fire({
@@ -1159,7 +1157,7 @@ export class LoginComponent implements OnInit {
             role: lauraUser.role,
             userData: lauraUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', lauraUser.role);
           localStorage.setItem('userData', JSON.stringify(lauraUser));
           Swal.fire({
@@ -1207,7 +1205,7 @@ export class LoginComponent implements OnInit {
             role: peralesUser.role,
             userData: peralesUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', peralesUser.role);
           localStorage.setItem('userData', JSON.stringify(peralesUser));
           Swal.fire({
@@ -1255,7 +1253,7 @@ export class LoginComponent implements OnInit {
             role: silviaUser.role,
             userData: silviaUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', silviaUser.role);
           localStorage.setItem('userData', JSON.stringify(silviaUser));
           Swal.fire({
@@ -1303,7 +1301,7 @@ export class LoginComponent implements OnInit {
             role: lauraElenaUser.role,
             userData: lauraElenaUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', lauraElenaUser.role);
           localStorage.setItem('userData', JSON.stringify(lauraElenaUser));
           Swal.fire({
@@ -1351,7 +1349,7 @@ export class LoginComponent implements OnInit {
             role: elviaUser.role,
             userData: elviaUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', elviaUser.role);
           localStorage.setItem('userData', JSON.stringify(elviaUser));
           Swal.fire({
@@ -1399,7 +1397,7 @@ export class LoginComponent implements OnInit {
             role: rosarioUser.role,
             userData: rosarioUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', rosarioUser.role);
           localStorage.setItem('userData', JSON.stringify(rosarioUser));
           Swal.fire({
@@ -1447,7 +1445,7 @@ export class LoginComponent implements OnInit {
             role: cristinaUser.role,
             userData: cristinaUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', cristinaUser.role);
           localStorage.setItem('userData', JSON.stringify(cristinaUser));
           Swal.fire({
@@ -1495,7 +1493,7 @@ export class LoginComponent implements OnInit {
             role: jaquelineUser.role,
             userData: jaquelineUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', jaquelineUser.role);
           localStorage.setItem('userData', JSON.stringify(jaquelineUser));
           Swal.fire({
@@ -1543,7 +1541,7 @@ export class LoginComponent implements OnInit {
             role: carolinUser.role,
             userData: carolinUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', carolinUser.role);
           localStorage.setItem('userData', JSON.stringify(carolinUser));
           Swal.fire({
@@ -1591,7 +1589,7 @@ export class LoginComponent implements OnInit {
             role: christianUser.role,
             userData: christianUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', christianUser.role);
           localStorage.setItem('userData', JSON.stringify(christianUser));
           Swal.fire({
@@ -1639,7 +1637,7 @@ export class LoginComponent implements OnInit {
             role: joseUser.role,
             userData: joseUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', joseUser.role);
           localStorage.setItem('userData', JSON.stringify(joseUser));
           Swal.fire({
@@ -1687,7 +1685,7 @@ export class LoginComponent implements OnInit {
             role: marianaUser.role,
             userData: marianaUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', marianaUser.role);
           localStorage.setItem('userData', JSON.stringify(marianaUser));
           Swal.fire({
@@ -1735,7 +1733,7 @@ export class LoginComponent implements OnInit {
             role: karinaUser.role,
             userData: karinaUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', karinaUser.role);
           localStorage.setItem('userData', JSON.stringify(karinaUser));
           Swal.fire({
@@ -1783,7 +1781,7 @@ export class LoginComponent implements OnInit {
             role: claudiaUser.role,
             userData: claudiaUser
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', claudiaUser.role);
           localStorage.setItem('userData', JSON.stringify(claudiaUser));
           Swal.fire({
@@ -1831,7 +1829,7 @@ export class LoginComponent implements OnInit {
             role: uData.role,
             userData: uData
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', uData.role);
           localStorage.setItem('userData', JSON.stringify(uData));
           Swal.fire({
@@ -1879,7 +1877,7 @@ export class LoginComponent implements OnInit {
             role: uData.role,
             userData: uData
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', uData.role);
           localStorage.setItem('userData', JSON.stringify(uData));
           Swal.fire({
@@ -1927,7 +1925,7 @@ export class LoginComponent implements OnInit {
             role: uData.role,
             userData: uData
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', uData.role);
           localStorage.setItem('userData', JSON.stringify(uData));
           Swal.fire({
@@ -1975,7 +1973,7 @@ export class LoginComponent implements OnInit {
             role: uData.role,
             userData: uData
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', uData.role);
           localStorage.setItem('userData', JSON.stringify(uData));
           Swal.fire({
@@ -2023,7 +2021,7 @@ export class LoginComponent implements OnInit {
             role: uData.role,
             userData: uData
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', uData.role);
           localStorage.setItem('userData', JSON.stringify(uData));
           Swal.fire({
@@ -2087,7 +2085,7 @@ export class LoginComponent implements OnInit {
             role: uData.role,
             userData: uData
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', uData.role);
           sessionStorage.setItem('usuario', JSON.stringify(uData));
           localStorage.setItem('usuario', JSON.stringify(uData));
@@ -2137,7 +2135,7 @@ export class LoginComponent implements OnInit {
             role: uData.role,
             userData: uData
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', uData.role);
           localStorage.setItem('userData', JSON.stringify(uData));
           Swal.fire({
@@ -2185,7 +2183,7 @@ export class LoginComponent implements OnInit {
             role: uData.role,
             userData: uData
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', uData.role);
           localStorage.setItem('userData', JSON.stringify(uData));
           Swal.fire({
@@ -2233,7 +2231,7 @@ export class LoginComponent implements OnInit {
             role: uData.role,
             userData: uData
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', uData.role);
           localStorage.setItem('userData', JSON.stringify(uData));
           Swal.fire({
@@ -2281,7 +2279,7 @@ export class LoginComponent implements OnInit {
             role: uData.role,
             userData: uData
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', uData.role);
           localStorage.setItem('userData', JSON.stringify(uData));
           Swal.fire({
@@ -2329,7 +2327,7 @@ export class LoginComponent implements OnInit {
             role: uData.role,
             userData: uData
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', uData.role);
           localStorage.setItem('userData', JSON.stringify(uData));
           Swal.fire({
@@ -2386,7 +2384,7 @@ export class LoginComponent implements OnInit {
             role: uData.role,
             userData: uData
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', uData.role);
           localStorage.setItem('usuario', JSON.stringify(uData));
           localStorage.setItem('userData', JSON.stringify(uData));
@@ -2438,7 +2436,7 @@ export class LoginComponent implements OnInit {
             role: uData.role,
             userData: uData
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', uData.role);
           localStorage.setItem('usuario', JSON.stringify(uData));
           localStorage.setItem('userData', JSON.stringify(uData));
@@ -2489,7 +2487,7 @@ export class LoginComponent implements OnInit {
             role: uData.role,
             userData: uData
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', uData.role);
           localStorage.setItem('usuario', JSON.stringify(uData));
           localStorage.setItem('userData', JSON.stringify(uData));
@@ -2541,7 +2539,7 @@ export class LoginComponent implements OnInit {
             role: uData.role,
             userData: uData
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', uData.role);
           localStorage.setItem('usuario', JSON.stringify(uData));
           localStorage.setItem('userData', JSON.stringify(uData));
@@ -2593,7 +2591,7 @@ export class LoginComponent implements OnInit {
             role: uData.role,
             userData: uData
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', uData.role);
           localStorage.setItem('usuario', JSON.stringify(uData));
           localStorage.setItem('userData', JSON.stringify(uData));
@@ -2645,7 +2643,7 @@ export class LoginComponent implements OnInit {
             role: uData.role,
             userData: uData
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', uData.role);
           sessionStorage.setItem('usuario', JSON.stringify(uData));
           localStorage.setItem('usuario', JSON.stringify(uData));
@@ -2706,7 +2704,7 @@ export class LoginComponent implements OnInit {
             role: uData.role,
             userData: uData
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', uData.role);
           sessionStorage.setItem('usuario', JSON.stringify(uData));
           localStorage.setItem('usuario', JSON.stringify(uData));
@@ -2759,7 +2757,7 @@ export class LoginComponent implements OnInit {
             role: uData.role,
             userData: uData
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', uData.role);
           sessionStorage.setItem('usuario', JSON.stringify(uData));
           localStorage.setItem('usuario', JSON.stringify(uData));
@@ -2808,7 +2806,7 @@ export class LoginComponent implements OnInit {
             role: uData.role,
             userData: uData
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', uData.role);
           localStorage.setItem('userData', JSON.stringify(uData));
           Swal.fire({
@@ -2855,7 +2853,7 @@ export class LoginComponent implements OnInit {
             role: uData.role,
             userData: uData
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', uData.role);
           localStorage.setItem('userData', JSON.stringify(uData));
           Swal.fire({
@@ -2902,7 +2900,7 @@ export class LoginComponent implements OnInit {
             role: uData.role,
             userData: uData
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', uData.role);
           localStorage.setItem('userData', JSON.stringify(uData));
           Swal.fire({
@@ -2950,7 +2948,7 @@ export class LoginComponent implements OnInit {
             role: uData.role,
             userData: uData
           }));
-          localStorage.setItem('isAuthenticated', 'true');
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', uData.role);
           localStorage.setItem('userData', JSON.stringify(uData));
           Swal.fire({

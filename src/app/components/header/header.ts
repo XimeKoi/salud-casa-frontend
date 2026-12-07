@@ -5,6 +5,7 @@ import { filter } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
 import { MenuService } from '../../services/menu.service';
 import { NotificacionesService } from '../../services/notificaciones.service';
+import { limpiarCachesSensiblesAlSalir } from '../../utils/security.util';
 import { EnlaceService } from '../../services/enlace.service';
 
 @Component({
@@ -285,22 +286,11 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   logout() {
-    console.log('Cerrando sesión...');
     if (typeof document !== 'undefined') {
       document.body.classList.remove('theme-distrital');
     }
     this.notificacionesService.limpiarEstadoEnMemoria();
-    localStorage.removeItem('token');
-    localStorage.removeItem('rol');
-    localStorage.removeItem('user_role');
-    localStorage.removeItem('userData');
-    localStorage.removeItem('usuario');
-    localStorage.removeItem('currentUser');
-    localStorage.removeItem('isAuthenticated');
-    sessionStorage.removeItem('rol');
-    sessionStorage.removeItem('user_role');
-    sessionStorage.removeItem('usuario');
-    sessionStorage.removeItem('enlace_enfermera_mapa');
+    limpiarCachesSensiblesAlSalir();
     this.router.navigate(['/login']);
   }
 }

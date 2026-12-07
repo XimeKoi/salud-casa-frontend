@@ -2,19 +2,25 @@
 
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
+import { generarFirmaSesion } from '../utils/security.util';
 
 function obtenerRolActual(): string {
   try {
+    const userStr = localStorage.getItem('userData');
+    let rolUser = '';
+    if (userStr && userStr !== 'null' && userStr !== 'undefined') {
+      const u = JSON.parse(userStr);
+      rolUser = (u?.role || u?.rol || '').toString().trim().toLowerCase();
+    }
     const rolDirecto = (localStorage.getItem('rol') || '').trim().toLowerCase();
+    if (rolDirecto && rolUser && rolDirecto !== rolUser) {
+      // Si alguien alteró manualmente 'rol' distinto a su userData real, confiar en userData o invalidar
+      return '';
+    }
     if (rolDirecto && rolDirecto !== 'null' && rolDirecto !== 'undefined') {
       return rolDirecto;
     }
-    const userStr = localStorage.getItem('userData');
-    if (userStr && userStr !== 'null' && userStr !== 'undefined') {
-      const u = JSON.parse(userStr);
-      const r = (u?.role || u?.rol || '').toString().trim().toLowerCase();
-      if (r) return r;
-    }
+    if (rolUser) return rolUser;
   } catch (e) { }
   return '';
 }
@@ -26,16 +32,26 @@ function tieneSesionValida(): boolean {
 
     const userStr = localStorage.getItem('userData');
     let userValido = false;
+    let parsed: any = null;
     if (checkVal(userStr)) {
-      const parsed = JSON.parse(userStr!);
+      parsed = JSON.parse(userStr!);
       userValido = Boolean(parsed && typeof parsed === 'object' && (parsed.id || parsed.nombre || parsed.nombreCompleto || parsed.role || parsed.rol));
     }
 
+    const rolValido = obtenerRolActual();
+    const sigGuardada = localStorage.getItem('cuidalia_session_sig');
+    if (sigGuardada && parsed && rolValido) {
+      const uid = parsed?.id ?? parsed?.idEnfermera ?? parsed?.username ?? '';
+      const esperada = generarFirmaSesion(uid, rolValido);
+      if (sigGuardada !== esperada) {
+        return false;
+      }
+    }
+
     const tokenValido = checkVal(localStorage.getItem('token'));
-    const rolValido = Boolean(obtenerRolActual());
     const isAuthFlag = localStorage.getItem('isAuthenticated') === 'true';
 
-    return userValido || (isAuthFlag && (rolValido || tokenValido));
+    return (userValido && Boolean(rolValido)) || (isAuthFlag && (Boolean(rolValido) || tokenValido));
   } catch (e) {
     return false;
   }

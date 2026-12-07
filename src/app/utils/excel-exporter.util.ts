@@ -1,6 +1,7 @@
 // src/app/utils/excel-exporter.util.ts
 
 import * as XLSX from 'xlsx';
+import { escapeHtml } from './security.util';
 
 declare const Toastify: any;
 
@@ -50,7 +51,7 @@ export function mostrarToastExcel(nombreArchivo: string, totalRegistros: number)
               ¡Reporte Excel Descargado!
             </div>
             <div style="font-size: 12.5px; color: #475569; line-height: 1.35;">
-              <strong>${nombreArchivo}</strong> (${totalRegistros} registros con columnas y filas auto-ajustadas).
+              <strong>${escapeHtml(nombreArchivo)}</strong> (${totalRegistros} registros con columnas y filas auto-ajustadas).
             </div>
           </div>
           <button onclick="this.closest('.custom-toast-excel').remove()" style="background: none; border: none; color: #94A3B8; cursor: pointer; padding: 8px 14px; font-size: 15px; flex-shrink: 0;">

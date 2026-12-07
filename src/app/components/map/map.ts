@@ -93,6 +93,7 @@ import {
   DireccionDescompuesta
 } from '../../utils/direccion.util';
 import { exportarAExcelProfesional } from '../../utils/excel-exporter.util';
+import { escapeHtml } from '../../utils/security.util';
 
 declare const Toastify: any;
 
@@ -2791,6 +2792,12 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     const telefonoMostrar = paciente.telefonoCelular || paciente.telefonoFijo || paciente.telefono || '';
     const curpMostrar = paciente.curp || '';
 
+    const nombreHtml = escapeHtml(nombreLimpio);
+    const direccionHtml = escapeHtml(direccionLimpia);
+    const coloniaHtml = escapeHtml(coloniaMostrar);
+    const seccionHtml = escapeHtml(paciente.seccion || '');
+    const programaHtml = escapeHtml(paciente.programa || 'PAM');
+
     const nombreEscapado = nombreLimpio.replace(/'/g, "\\'");
     const telefonoEscapado = telefonoMostrar.replace(/'/g, "\\'");
     const direccionEscapada = direccionLimpia.replace(/'/g, "\\'");
@@ -2801,6 +2808,8 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     const referenciasEscapada = referenciasMostrar.replace(/'/g, "\\'");
     const zonaMostrar = this.determinarZona(paciente);
     const zonaEscapada = zonaMostrar.replace(/'/g, "\\'");
+    const referenciasHtml = escapeHtml(referenciasMostrar);
+    const zonaHtml = escapeHtml(zonaMostrar);
 
     const tieneCoords = paciente.lat && paciente.lng && paciente.lat !== 0 && paciente.lng !== 0;
     const urlRuta = tieneCoords
@@ -2817,9 +2826,9 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
           <div class="cp-badges">
             <span class="cp-badge cp-badge-prog" style="background:${p.badgeBg}; border: 1px solid ${p.badgeBorder};">
               <i class="fas ${esDiscapacidad ? 'fa-wheelchair' : (esReferido ? 'fa-user-nurse' : 'fa-user-shield')}"></i>
-              ${paciente.programa || 'PAM'}
+              ${programaHtml}
             </span>
-            ${paciente.seccion ? `<span class="cp-badge cp-badge-sec">Sec. ${paciente.seccion}</span>` : ''}
+            ${paciente.seccion ? `<span class="cp-badge cp-badge-sec">Sec. ${seccionHtml}</span>` : ''}
             ${this.hayFiltrosActivos() ? `<span class="cp-badge cp-badge-filtrado"><i class="fas fa-filter"></i> Filtrado</span>` : ''}
           </div>
           ${paciente.id ? `<span class="cp-id-tag"><i class="fas fa-hashtag"></i>${paciente.id}</span>` : ''}
@@ -2828,7 +2837,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
         <div class="cp-profile">
           <div class="cp-avatar">${iniciales}</div>
           <div class="cp-profile-info">
-            <h4 class="cp-name" title="${nombreEscapado}">${nombreLimpio}</h4>
+            <h4 class="cp-name" title="${nombreHtml}">${nombreHtml}</h4>
             <div class="cp-status-pill" style="background: ${st.bg}; color: ${st.color};">
               <span class="cp-dot" style="background: ${st.dot};"></span>
               <i class="fas ${st.icon}"></i>
@@ -2848,16 +2857,16 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
           <div class="cp-card-details">
             <div class="cp-card-header-line">
               <span class="cp-card-label">UBICACIÓN</span>
-              <span class="cp-zona-chip" title="Zona: ${zonaEscapada}">
-                <i class="fas fa-layer-group"></i> ${zonaEscapada}
+              <span class="cp-zona-chip" title="Zona: ${zonaHtml}">
+                <i class="fas fa-layer-group"></i> ${zonaHtml}
               </span>
             </div>
-            <div class="cp-colonia" title="${coloniaEscapada}">${coloniaMostrar}</div>
-            <div class="cp-direccion" title="${direccionEscapada}">${direccionLimpia}</div>
+            <div class="cp-colonia" title="${coloniaHtml}">${coloniaHtml}</div>
+            <div class="cp-direccion" title="${direccionHtml}">${direccionHtml}</div>
             ${referenciasMostrar ? `
-            <div class="cp-referencias-box" title="${referenciasEscapada}">
+            <div class="cp-referencias-box" title="${referenciasHtml}">
               <span class="cp-ref-lbl"><i class="fas fa-signs-post"></i> Ref:</span>
-              <span class="cp-ref-txt">${referenciasEscapada}</span>
+              <span class="cp-ref-txt">${referenciasHtml}</span>
             </div>` : ''}
           </div>
         </div>
