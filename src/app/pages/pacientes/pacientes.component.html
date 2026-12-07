@@ -19,9 +19,9 @@
 
             <div class="header-actions">
                 <button class="btn-header-csv" (click)="descargarCsvCompletoPacientes()" [disabled]="loading || pacientes.length === 0"
-                    title="Descargar padrón completo de pacientes con toda su información en CSV (Excel)">
+                    title="Descargar padrón completo de pacientes en Excel con Calle, Número, Colonia y CP separados">
                     <i class="fas fa-file-excel"></i>
-                    <span>Descargar Padrón CSV</span>
+                    <span>Descargar Padrón Excel</span>
                 </button>
                 <button class="btn-header-refresh" (click)="cargarPacientes()" [disabled]="loading"
                     title="Recargar datos">

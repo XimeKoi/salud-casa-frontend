@@ -1165,7 +1165,7 @@ export class DistritalService {
             zs: enf.zs,
             datosPaciente: {
               id: paciente.id || item.pacienteId,
-              nombre: paciente.nombre || 'Paciente Registrado',
+              nombre: this.limpiarNombreDuplicadoSimple(paciente.nombre) || 'Paciente Registrado',
               direccion: paciente.direccion || item.direccion,
               telefono: paciente.telefono || 'Sin teléfono',
               colonia: paciente.colonia || '',
@@ -1216,6 +1216,20 @@ export class DistritalService {
    */
   public exportarCSV(datos: any[], nombreArchivo: string): void {
     exportarAExcelProfesional(datos, nombreArchivo, 'Reporte Oficial');
+  }
+
+  private limpiarNombreDuplicadoSimple(nombre: string | undefined): string {
+    const raw = (nombre || '').trim().replace(/\s+/g, ' ');
+    if (!raw) return '';
+    const words = raw.split(' ');
+    for (let k = Math.min(3, Math.floor(words.length / 2)); k >= 1; k--) {
+      const head = words.slice(0, k).join(' ').toUpperCase();
+      const tail = words.slice(words.length - k).join(' ').toUpperCase();
+      if (head === tail) {
+        return words.slice(0, words.length - k).join(' ').trim();
+      }
+    }
+    return raw;
   }
 
   private formatearPaciente(p: any, idEnfermera: number): any {
