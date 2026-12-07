@@ -181,6 +181,6 @@ export class DistritalDashboardComponent implements OnInit {
     const cleanTel = tel.replace(/\D/g, '');
     const num = cleanTel.length === 10 ? '52' + cleanTel : cleanTel;
     const msg = encodeURIComponent(`Estimada/o ${nombre}, le saluda Rafael Gomez Moreno, Coordinador Distrital de Cuidalia Distrito 03.`);
-    window.open(`https://wa.me/${num}?text=${msg}`, '_blank');
+    window.open(`https://wa.me/${num}?text=${msg}`, '_blank', 'noopener,noreferrer');
   }
 }

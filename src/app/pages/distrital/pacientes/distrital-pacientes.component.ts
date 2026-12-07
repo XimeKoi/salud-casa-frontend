@@ -124,7 +124,7 @@ export class DistritalPacientesComponent implements OnInit {
 
   abrirEnMaps(lat: number, lng: number): void {
     if (lat && lng) {
-      window.open(`https://www.google.com/maps?q=${lat},${lng}`, '_blank');
+      window.open(`https://www.google.com/maps?q=${lat},${lng}`, '_blank', 'noopener,noreferrer');
     }
   }
 

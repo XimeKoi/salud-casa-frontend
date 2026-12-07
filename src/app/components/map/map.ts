@@ -329,7 +329,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       if (rol === 'distrital') return true;
       const raw = localStorage.getItem('userData');
       if (raw) return (JSON.parse(raw)?.role || '').toLowerCase() === 'distrital';
-    } catch {}
+    } catch { }
     return false;
   }
 
@@ -588,10 +588,10 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
 
     if (dir) {
       let cleaned = dir.replace(/no se encontr[oó] a la persona en el domicilio/gi, '')
-                       .replace(/no encontrada/gi, '')
-                       .replace(/no encontrado/gi, '')
-                       .replace(/\|.*$/gi, '')
-                       .trim();
+        .replace(/no encontrada/gi, '')
+        .replace(/no encontrado/gi, '')
+        .replace(/\|.*$/gi, '')
+        .trim();
       const parts = cleaned.split(',');
       if (parts.length > 0) {
         calle = parts[0].trim();
@@ -681,7 +681,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
           lat = parseFloat(data[0].lat);
           lng = parseFloat(data[0].lon);
         }
-      } catch (e) {}
+      } catch (e) { }
     }
 
     // Fallback por centro de colonia
@@ -694,7 +694,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
           lat = parseFloat(dataCol[0].lat);
           lng = parseFloat(dataCol[0].lon);
         }
-      } catch (e) {}
+      } catch (e) { }
     }
 
     // Fallback general centro León (con ligero desplazamiento único para no apilar marcadores)
@@ -783,7 +783,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
             const u = JSON.parse(uStr);
             editor = u.nombre_completo || u.nombreCompleto || u.nombre || editor;
           }
-        } catch {}
+        } catch { }
         auditMap[p.id] = {
           direccion: nuevaDir,
           colonia: col,
@@ -876,7 +876,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!tel) return;
     const numLimpio = tel.replace(/[^0-9]/g, '');
     if (numLimpio) {
-      window.open(`https://wa.me/52${numLimpio}`, '_blank');
+      window.open(`https://wa.me/52${numLimpio}`, '_blank', 'noopener,noreferrer');
     }
   }
 
@@ -2201,7 +2201,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
         const u = JSON.parse(uStr);
         editorNombre = (u.nombreCompleto || `${u.nombre || ''} ${u.apellidoPaterno || ''}`.trim() || u.username || 'ENFERMERA').toUpperCase();
       }
-    } catch(e) {}
+    } catch (e) { }
     let dir = (this.nuevoPaciente.direccion || '').trim();
     if (!dir) {
       dir = `${calle} ${numero ? '#' + numero : ''}, ${colonia}, LEÓN, GUANAJUATO`.replace(/\s+,/g, ',').trim();
@@ -2339,9 +2339,9 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
 
   abrirEnGoogleMaps(lat: number, lng: number, direccion: string) {
     if (lat && lng) {
-      window.open(`https://www.google.com/maps?q=${lat},${lng}`, '_blank');
+      window.open(`https://www.google.com/maps?q=${lat},${lng}`, '_blank', 'noopener,noreferrer');
     } else if (direccion) {
-      window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccion)}`, '_blank');
+      window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccion)}`, '_blank', 'noopener,noreferrer');
     }
   }
 
@@ -2483,10 +2483,10 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       const cUpper = coloniaOriginal.toUpperCase().trim();
       const esCodigoZona = /^(?:11[\s-]+)?LEON(?:[\s-]+\d+)?$/i.test(cUpper) || /^11020_LEON/i.test(cUpper);
       if (!esCodigoZona &&
-          !cUpper.includes('DISPONIBLE') &&
-          !cUpper.includes('SIN COLONIA') &&
-          !/^#|^\d+$/i.test(coloniaOriginal.trim()) &&
-          !cUpper.startsWith('REFS')) {
+        !cUpper.includes('DISPONIBLE') &&
+        !cUpper.includes('SIN COLONIA') &&
+        !/^#|^\d+$/i.test(coloniaOriginal.trim()) &&
+        !cUpper.startsWith('REFS')) {
         let limpia = coloniaOriginal
           .replace(/^(?:COLONIA|COL\.|FRACCIONAMIENTO|FRACC\.|RESIDENCIAL|BARRIO|LOCALIDAD)\s+/i, '')
           .replace(/\s+/g, ' ')
@@ -2580,31 +2580,31 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // 2. ZONA SAN JOSÉ DEL CONSUELO
     if (texto.includes('SAN JOSE DEL CONSUELO') || texto.includes('CONSUELO') ||
-        texto.includes('CORRALES AYALA') || texto.includes('RAFAEL RANGEL') ||
-        texto.includes('MANUEL BARANDA') || texto.includes('MANUEL BRANDA') ||
-        texto.includes('OBREGON GONZALES') || texto.includes('OBREGON COLE') ||
-        texto.includes('SANTO TOMAS DE AQUINO') || texto.includes('TELLEZ CRUCES') ||
-        texto.includes('SAN JOSE DE CEMENTOS')) {
+      texto.includes('CORRALES AYALA') || texto.includes('RAFAEL RANGEL') ||
+      texto.includes('MANUEL BARANDA') || texto.includes('MANUEL BRANDA') ||
+      texto.includes('OBREGON GONZALES') || texto.includes('OBREGON COLE') ||
+      texto.includes('SANTO TOMAS DE AQUINO') || texto.includes('TELLEZ CRUCES') ||
+      texto.includes('SAN JOSE DE CEMENTOS')) {
       return 'Zona San José del Consuelo';
     }
 
     // 3. ZONA MISIÓN DE SAN JOSÉ
     if (texto.includes('MISION DE SAN JOSE') || texto.includes('MIS CATEQUISTAS') ||
-        texto.includes('MISION CATEQUISTA') || texto.includes('MISION EVANGELICA') ||
-        texto.includes('MISION CRISTIANA') || texto.includes('MISION SANTA FE')) {
+      texto.includes('MISION CATEQUISTA') || texto.includes('MISION EVANGELICA') ||
+      texto.includes('MISION CRISTIANA') || texto.includes('MISION SANTA FE')) {
       return 'Zona Misión de San José';
     }
 
     // 4. ZONA REAL DE SAN JOSÉ
     if (texto.includes('REAL DE SAN JOSE') || texto.includes('VALLE DE SAN JOSE') ||
-        texto.includes('ARBOLEDAS DE SAN JOSE') || texto.includes('FRAY ') ||
-        texto.includes('FRAYLES') || texto.includes('VALLE CASTELLAL')) {
+      texto.includes('ARBOLEDAS DE SAN JOSE') || texto.includes('FRAY ') ||
+      texto.includes('FRAYLES') || texto.includes('VALLE CASTELLAL')) {
       return 'Zona Real de San José';
     }
 
     // 5. ZONA RESIDENCIAL VICTORIA
     if (texto.includes('VICTORIA') || texto.includes('RECIDENCIAL VICTORIA') ||
-        texto.includes('DE LA FAMA') || texto.includes('RENTERIA')) {
+      texto.includes('DE LA FAMA') || texto.includes('RENTERIA')) {
       return 'Zona Residencial Victoria';
     }
 
@@ -2620,7 +2620,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // 8. ZONA VALLE DE SEÑORA
     if (texto.includes('VALLE DE SEÑORA') || texto.includes('VALLE DE SENORA') ||
-        texto.includes('BISMUTO') || texto.includes('ACTINIO') || texto.includes('OSMIO')) {
+      texto.includes('BISMUTO') || texto.includes('ACTINIO') || texto.includes('OSMIO')) {
       return 'Zona Valle de Señora';
     }
 
@@ -3051,13 +3051,13 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       if (this.marcadoresPacientes && this.marcadoresPacientes.length > 0) {
         const cercano: any = (!isNaN(lat) && !isNaN(lng) && lat !== 0 && lng !== 0)
           ? (this.marcadoresPacientes.find((m: any) => {
-              try {
-                const mll = m.getLatLng ? m.getLatLng() : null;
-                return mll && Math.abs(mll.lat - lat) < 0.0015 && Math.abs(mll.lng - lng) < 0.0015;
-              } catch (e) {
-                return false;
-              }
-            }) || this.marcadoresPacientes[0])
+            try {
+              const mll = m.getLatLng ? m.getLatLng() : null;
+              return mll && Math.abs(mll.lat - lat) < 0.0015 && Math.abs(mll.lng - lng) < 0.0015;
+            } catch (e) {
+              return false;
+            }
+          }) || this.marcadoresPacientes[0])
           : this.marcadoresPacientes[0];
 
         if (cercano && typeof cercano.openPopup === 'function') {
@@ -5308,7 +5308,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
 
     try {
       localStorage.setItem('cuidalia_capa_mapa', tipo);
-    } catch (e) {}
+    } catch (e) { }
 
     // Garantizar que los pacientes sigan presentes y en primer plano visual
     if (!this.pacientes || this.pacientes.length === 0) {
@@ -5373,7 +5373,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       if (direccion) {
         this.mostrarToast('Buscando fachada', 'Abriendo ubicación por dirección...', 'info', 1500);
         const query = encodeURIComponent(`${direccion}, ${colonia || ''}, León, Guanajuato, Mexico`);
-        window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank');
+        window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank', 'noopener,noreferrer');
         return;
       }
       Swal.fire({
@@ -5402,7 +5402,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
 
   abrirStreetViewApp(): void {
     if (this.streetViewExternalUrl) {
-      window.open(this.streetViewExternalUrl, '_blank');
+      window.open(this.streetViewExternalUrl, '_blank', 'noopener,noreferrer');
     }
   }
 
@@ -5431,7 +5431,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
         toast: true,
         position: 'top-end'
       });
-    }).catch(() => {});
+    }).catch(() => { });
   }
 
   abrirNotaSupervisionDesdeFicha(): void {

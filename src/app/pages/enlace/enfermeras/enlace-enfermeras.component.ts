@@ -220,7 +220,7 @@ export class EnlaceEnfermerasComponent implements OnInit {
     const numLimpio = telefono.replace(/\D/g, '');
     const telFinal = numLimpio.length === 10 ? `52${numLimpio}` : numLimpio;
     const texto = encodeURIComponent(`Hola ${nombre || 'Enfermera'}, te contacto desde la Supervisión Enlace del Distrito 03 León.`);
-    window.open(`https://wa.me/${telFinal}?text=${texto}`, '_blank');
+    window.open(`https://wa.me/${telFinal}?text=${texto}`, '_blank', 'noopener,noreferrer');
   }
 
   exportarDirectorioCSV(): void {

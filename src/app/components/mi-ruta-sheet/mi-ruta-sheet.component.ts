@@ -333,7 +333,7 @@ export class MiRutaSheetComponent implements OnInit, OnDestroy {
       const q = encodeURIComponent(`${paciente.direccion}, ${paciente.colonia}, León, Gto`);
       url = `https://www.google.com/maps/dir/?api=1&destination=${q}`;
     }
-    window.open(url, '_blank');
+    window.open(url, '_blank', 'noopener,noreferrer');
   }
 
   enfocarEnMapa(paciente: PacientePlanHoy) {
