@@ -1,12 +1,11 @@
 import { Routes } from '@angular/router';
-import { LoginComponent } from './components/login/login';
 import { LayoutComponent } from './components/layout/layout';
-import { authGuard, publicGuard, distritalGuard, enlaceGuard } from './guards/auth.guard';
+import { authGuard, publicGuard, distritalGuard, enlaceGuard, enfermeraGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   {
     path: 'login',
-    component: LoginComponent,
+    loadComponent: () => import('./components/login/login').then(m => m.LoginComponent),
     canActivate: [publicGuard]
   },
   {
@@ -87,6 +86,7 @@ export const routes: Routes = [
       // Módulos generales y de personal de enfermería (lazy-loaded)
       {
         path: 'dashboard',
+        canActivate: [enfermeraGuard],
         loadComponent: () => import('./pages/dashboard/dashboard.component').then(m => m.DashboardComponent)
       },
       {

@@ -1,54 +1,3 @@
-import { PACIENTES_ADRIANA_XIMENA_DEFAULT } from '../../data/pacientes-adriana-ximena';
-import { PACIENTES_DANIEL_RETANA_DEFAULT } from '../../data/pacientes-daniel-retana';
-import { PACIENTES_JUAN_LOPEZ_DEFAULT } from '../../data/pacientes-juan-lopez';
-import { PACIENTES_MONICA_MAGALLANES_DEFAULT } from '../../data/pacientes-monica-magallanes';
-import { PACIENTES_REYNA_GOMEZ_DEFAULT } from '../../data/pacientes-reyna-gomez';
-import { PACIENTES_ANA_GABRIELA_DEFAULT } from '../../data/pacientes-ana-gabriela';
-import { PACIENTES_BRENDA_PEREZ_DEFAULT } from '../../data/pacientes-brenda-perez';
-import { PACIENTES_SOLEDAD_MONTES_DEFAULT } from '../../data/pacientes-soledad-montes';
-import { PACIENTES_XITLALI_DEFAULT } from '../../data/pacientes-xitlali';
-import { PACIENTES_CECILIA_GODINEZ_DEFAULT } from '../../data/pacientes-cecilia-godinez';
-import { PACIENTES_MARIA_MILAGROS_DEFAULT } from '../../data/pacientes-maria-milagros';
-import { PACIENTES_MARIA_MARTINEZ_DEFAULT } from '../../data/pacientes-maria-martinez';
-import { PACIENTES_BRENDA_MUNOZ_DEFAULT } from '../../data/pacientes-brenda-munoz';
-import { PACIENTES_BEATRIZ_GALVAN_DEFAULT } from '../../data/pacientes-beatriz-galvan';
-import { PACIENTES_ALEJANDRA_GARCIA_DEFAULT } from '../../data/pacientes-alejandra-garcia';
-import { PACIENTES_JESSICA_ANDRADE_DEFAULT } from '../../data/pacientes-jessica-andrade';
-import { PACIENTES_GLORIA_GONZALEZ_DEFAULT } from '../../data/pacientes-gloria-gonzalez';
-import { PACIENTES_ARACELI_HERNANDEZ_DEFAULT } from '../../data/pacientes-araceli-hernandez';
-import { PACIENTES_CLAUDIA_SOLIS_DEFAULT } from '../../data/pacientes-claudia-solis';
-import { PACIENTES_CLAUDIA_RESENDIZ_DEFAULT } from '../../data/pacientes-claudia-resendiz';
-import { PACIENTES_BRENDA_BECERRA_DEFAULT } from '../../data/pacientes-brenda-becerra';
-import { PACIENTES_MARIA_BECERRA_DEFAULT } from '../../data/pacientes-maria-becerra';
-import { PACIENTES_YOLANDA_TORRES_DEFAULT } from '../../data/pacientes-yolanda-torres';
-import { PACIENTES_CLAUDIA_JIMENEZ_DEFAULT } from '../../data/pacientes-claudia-jimenez';
-import { PACIENTES_KARINA_PEDROZA_DEFAULT } from '../../data/pacientes-karina-pedroza';
-import { PACIENTES_MARIANA_ROSAS_DEFAULT } from '../../data/pacientes-mariana-rosas';
-import { PACIENTES_JOSE_CASTILLO_DEFAULT } from '../../data/pacientes-jose-castillo';
-import { PACIENTES_CHRISTIAN_MARTINEZ_DEFAULT } from '../../data/pacientes-christian-martinez';
-import { PACIENTES_CAROLINA_MUNOZ_DEFAULT } from '../../data/pacientes-carolina-munoz';
-import { PACIENTES_JAQUELINE_LEDEZMA_DEFAULT } from '../../data/pacientes-jaqueline-ledezma';
-import { PACIENTES_CRISTINA_MARTINEZ_DEFAULT } from '../../data/pacientes-cristina-martinez';
-import { PACIENTES_ROSARIO_RAMIREZ_DEFAULT } from '../../data/pacientes-rosario-ramirez';
-import { PACIENTES_ELVIA_ANDREA_DEFAULT } from '../../data/pacientes-elvia-andrea';
-import { PACIENTES_LAURA_ELENA_DEFAULT } from '../../data/pacientes-laura-elena';
-import { PACIENTES_SILVIA_MARTINEZ_DEFAULT } from '../../data/pacientes-silvia-martinez';
-import { PACIENTES_GUADALUPE_PERALES_DEFAULT } from '../../data/pacientes-guadalupe-perales';
-import { PACIENTES_LAURA_MONJARAZ_DEFAULT } from '../../data/pacientes-laura-monjaraz';
-import { PACIENTES_ULISES_DEFAULT } from '../../data/pacientes-ulises';
-import { PACIENTES_GUILLERMO_DEFAULT } from '../../data/pacientes-guillermo';
-import { PACIENTES_DULCE_DEFAULT } from '../../data/pacientes-dulce';
-import { PACIENTES_BEATRIZ_DEFAULT } from '../../data/pacientes-beatriz';
-import { PACIENTES_FATIMA_DEFAULT } from '../../data/pacientes-fatima';
-import { PACIENTES_YOLANDA_DEFAULT } from '../../data/pacientes-yolanda';
-import { PACIENTES_MARISOL_DEFAULT } from '../../data/pacientes-marisol';
-import { PACIENTES_JOSEFINA_DEFAULT } from '../../data/pacientes-josefina';
-import { PACIENTES_SUSANA_DEFAULT } from '../../data/pacientes-susana';
-import { PACIENTES_NORMA_DEFAULT } from '../../data/pacientes-norma';
-import { PACIENTES_ROSARIO_DEFAULT } from '../../data/pacientes-rosario';
-import { PACIENTES_LUIS_DEFAULT } from '../../data/pacientes-luis';
-import { PACIENTES_GLORIA_DEFAULT } from '../../data/pacientes-gloria';
-import { PACIENTES_YATANA_DEFAULT } from '../../data/pacientes-yatana';
 // src/app/components/login/login.ts
 
 import { Component, OnInit } from '@angular/core';
@@ -63,6 +12,7 @@ import { AppState } from '../../store/app.state';
 import * as AppActions from '../../store/app.actions';
 import { environment } from '../../../environments/environment';
 import { guardarFirmaSesionDesdeStorage } from '../../utils/security.util';
+import { cargarPacientesOfflinePorId } from '../../data/pacientes-offline-loader';
 
 @Component({
   selector: 'app-login',
@@ -72,6 +22,17 @@ import { guardarFirmaSesionDesdeStorage } from '../../utils/security.util';
   styleUrl: './login.scss'
 })
 export class LoginComponent implements OnInit {
+  private precargarPacientesEnSegundoPlano(idEnfermera: number): void {
+    cargarPacientesOfflinePorId(idEnfermera).then((lista) => {
+      if (!lista || lista.length === 0) return;
+      try {
+        const json = JSON.stringify(lista);
+        localStorage.setItem('cuidalia_pacientes_raw_' + idEnfermera, json);
+        localStorage.setItem('cuidalia_map_pacientes_' + idEnfermera, json);
+      } catch { }
+    }).catch(() => { });
+  }
+
   // ============================================
   // PROPIEDADES DEL FORMULARIO
   // ============================================
@@ -476,8 +437,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_7', JSON.stringify(PACIENTES_YATANA_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_7', JSON.stringify(PACIENTES_YATANA_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(7);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: yatanaUser.username },
@@ -524,8 +484,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_39', JSON.stringify(PACIENTES_GLORIA_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_39', JSON.stringify(PACIENTES_GLORIA_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(39);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: gloriaUser.username },
@@ -572,8 +531,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_38', JSON.stringify(PACIENTES_LUIS_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_38', JSON.stringify(PACIENTES_LUIS_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(38);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: luisUser.username },
@@ -620,8 +578,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_54', JSON.stringify(PACIENTES_ROSARIO_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_54', JSON.stringify(PACIENTES_ROSARIO_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(54);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: rosarioUser.username },
@@ -668,8 +625,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_53', JSON.stringify(PACIENTES_NORMA_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_53', JSON.stringify(PACIENTES_NORMA_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(53);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: normaUser.username },
@@ -716,8 +672,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_57', JSON.stringify(PACIENTES_SUSANA_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_57', JSON.stringify(PACIENTES_SUSANA_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(57);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: susanaUser.username },
@@ -764,8 +719,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_56', JSON.stringify(PACIENTES_JOSEFINA_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_56', JSON.stringify(PACIENTES_JOSEFINA_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(56);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: josefinaUser.username },
@@ -812,8 +766,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_52', JSON.stringify(PACIENTES_MARISOL_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_52', JSON.stringify(PACIENTES_MARISOL_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(52);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: marisolUser.username },
@@ -860,8 +813,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_10', JSON.stringify(PACIENTES_YOLANDA_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_10', JSON.stringify(PACIENTES_YOLANDA_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(10);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: yolandaUser.username },
@@ -908,8 +860,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_51', JSON.stringify(PACIENTES_FATIMA_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_51', JSON.stringify(PACIENTES_FATIMA_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(51);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: fatimaUser.username },
@@ -956,8 +907,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_46', JSON.stringify(PACIENTES_BEATRIZ_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_46', JSON.stringify(PACIENTES_BEATRIZ_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(46);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: beatrizUser.username },
@@ -1004,8 +954,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_45', JSON.stringify(PACIENTES_DULCE_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_45', JSON.stringify(PACIENTES_DULCE_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(45);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: dulceUser.username },
@@ -1052,8 +1001,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_58', JSON.stringify(PACIENTES_GUILLERMO_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_58', JSON.stringify(PACIENTES_GUILLERMO_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(58);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: guillermoUser.username },
@@ -1101,8 +1049,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_61', JSON.stringify(PACIENTES_ULISES_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_61', JSON.stringify(PACIENTES_ULISES_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(61);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: ulisesUser.username },
@@ -1149,8 +1096,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_48', JSON.stringify(PACIENTES_LAURA_MONJARAZ_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_48', JSON.stringify(PACIENTES_LAURA_MONJARAZ_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(48);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: lauraUser.username },
@@ -1197,8 +1143,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_65', JSON.stringify(PACIENTES_GUADALUPE_PERALES_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_65', JSON.stringify(PACIENTES_GUADALUPE_PERALES_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(65);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: peralesUser.username },
@@ -1245,8 +1190,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_64', JSON.stringify(PACIENTES_SILVIA_MARTINEZ_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_64', JSON.stringify(PACIENTES_SILVIA_MARTINEZ_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(64);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: silviaUser.username },
@@ -1293,8 +1237,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_35', JSON.stringify(PACIENTES_LAURA_ELENA_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_35', JSON.stringify(PACIENTES_LAURA_ELENA_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(35);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: lauraElenaUser.username },
@@ -1341,8 +1284,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_63', JSON.stringify(PACIENTES_ELVIA_ANDREA_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_63', JSON.stringify(PACIENTES_ELVIA_ANDREA_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(63);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: elviaUser.username },
@@ -1389,8 +1331,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_50', JSON.stringify(PACIENTES_ROSARIO_RAMIREZ_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_50', JSON.stringify(PACIENTES_ROSARIO_RAMIREZ_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(50);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: rosarioUser.username },
@@ -1437,8 +1378,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_66', JSON.stringify(PACIENTES_CRISTINA_MARTINEZ_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_66', JSON.stringify(PACIENTES_CRISTINA_MARTINEZ_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(66);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: cristinaUser.username },
@@ -1485,8 +1425,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_55', JSON.stringify(PACIENTES_JAQUELINE_LEDEZMA_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_55', JSON.stringify(PACIENTES_JAQUELINE_LEDEZMA_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(55);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: jaquelineUser.username },
@@ -1533,8 +1472,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_67', JSON.stringify(PACIENTES_CAROLINA_MUNOZ_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_67', JSON.stringify(PACIENTES_CAROLINA_MUNOZ_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(67);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: carolinUser.username },
@@ -1581,8 +1519,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_69', JSON.stringify(PACIENTES_CHRISTIAN_MARTINEZ_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_69', JSON.stringify(PACIENTES_CHRISTIAN_MARTINEZ_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(69);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: christianUser.username },
@@ -1629,8 +1566,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_59', JSON.stringify(PACIENTES_JOSE_CASTILLO_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_59', JSON.stringify(PACIENTES_JOSE_CASTILLO_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(59);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: joseUser.username },
@@ -1677,8 +1613,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_70', JSON.stringify(PACIENTES_MARIANA_ROSAS_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_70', JSON.stringify(PACIENTES_MARIANA_ROSAS_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(70);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: marianaUser.username },
@@ -1725,8 +1660,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_68', JSON.stringify(PACIENTES_KARINA_PEDROZA_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_68', JSON.stringify(PACIENTES_KARINA_PEDROZA_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(68);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: karinaUser.username },
@@ -1773,8 +1707,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_76', JSON.stringify(PACIENTES_CLAUDIA_JIMENEZ_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_76', JSON.stringify(PACIENTES_CLAUDIA_JIMENEZ_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(76);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: claudiaUser.username },
@@ -1821,8 +1754,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_24', JSON.stringify(PACIENTES_BEATRIZ_GALVAN_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_24', JSON.stringify(PACIENTES_BEATRIZ_GALVAN_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(24);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: uData.username },
@@ -1869,8 +1801,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_25', JSON.stringify(PACIENTES_ALEJANDRA_GARCIA_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_25', JSON.stringify(PACIENTES_ALEJANDRA_GARCIA_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(25);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: uData.username },
@@ -1917,8 +1848,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_26', JSON.stringify(PACIENTES_JESSICA_ANDRADE_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_26', JSON.stringify(PACIENTES_JESSICA_ANDRADE_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(26);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: uData.username },
@@ -1965,8 +1895,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_27', JSON.stringify(PACIENTES_GLORIA_GONZALEZ_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_27', JSON.stringify(PACIENTES_GLORIA_GONZALEZ_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(27);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: uData.username },
@@ -2013,8 +1942,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_28', JSON.stringify(PACIENTES_ARACELI_HERNANDEZ_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_28', JSON.stringify(PACIENTES_ARACELI_HERNANDEZ_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(28);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: uData.username },
@@ -2077,8 +2005,7 @@ export class LoginComponent implements OnInit {
             sessionStorage.removeItem('rol');
             sessionStorage.removeItem('user_role');
             sessionStorage.removeItem('enlace_enfermera_mapa');
-            localStorage.setItem('cuidalia_pacientes_raw_29', JSON.stringify(PACIENTES_CLAUDIA_SOLIS_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_29', JSON.stringify(PACIENTES_CLAUDIA_SOLIS_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(29);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: uData.username },
@@ -2127,8 +2054,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_30', JSON.stringify(PACIENTES_CLAUDIA_RESENDIZ_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_30', JSON.stringify(PACIENTES_CLAUDIA_RESENDIZ_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(30);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: uData.username },
@@ -2175,8 +2101,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_31', JSON.stringify(PACIENTES_BRENDA_BECERRA_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_31', JSON.stringify(PACIENTES_BRENDA_BECERRA_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(31);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: uData.username },
@@ -2223,8 +2148,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_32', JSON.stringify(PACIENTES_MARIA_BECERRA_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_32', JSON.stringify(PACIENTES_MARIA_BECERRA_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(32);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: uData.username },
@@ -2271,8 +2195,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_33', JSON.stringify(PACIENTES_YOLANDA_TORRES_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_33', JSON.stringify(PACIENTES_YOLANDA_TORRES_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(33);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: uData.username },
@@ -2319,8 +2242,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_60', JSON.stringify(PACIENTES_BRENDA_MUNOZ_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_60', JSON.stringify(PACIENTES_BRENDA_MUNOZ_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(60);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: uData.username },
@@ -2376,8 +2298,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_42', JSON.stringify(PACIENTES_MONICA_MAGALLANES_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_42', JSON.stringify(PACIENTES_MONICA_MAGALLANES_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(42);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: uData.username },
@@ -2428,8 +2349,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_36', JSON.stringify(PACIENTES_DANIEL_RETANA_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_36', JSON.stringify(PACIENTES_DANIEL_RETANA_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(36);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: uData.username },
@@ -2479,8 +2399,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_40', JSON.stringify(PACIENTES_JUAN_LOPEZ_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_40', JSON.stringify(PACIENTES_JUAN_LOPEZ_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(40);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: uData.username },
@@ -2531,8 +2450,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_34', JSON.stringify(PACIENTES_REYNA_GOMEZ_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_34', JSON.stringify(PACIENTES_REYNA_GOMEZ_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(34);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: uData.username },
@@ -2583,8 +2501,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_49', JSON.stringify(PACIENTES_BRENDA_PEREZ_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_49', JSON.stringify(PACIENTES_BRENDA_PEREZ_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(49);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: uData.username },
@@ -2635,8 +2552,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_43', JSON.stringify(PACIENTES_ANA_GABRIELA_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_43', JSON.stringify(PACIENTES_ANA_GABRIELA_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(43);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: uData.username },
@@ -2696,8 +2612,7 @@ export class LoginComponent implements OnInit {
             sessionStorage.removeItem('rol');
             sessionStorage.removeItem('user_role');
             sessionStorage.removeItem('enlace_enfermera_mapa');
-            localStorage.setItem('cuidalia_pacientes_raw_71', JSON.stringify(PACIENTES_SOLEDAD_MONTES_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_71', JSON.stringify(PACIENTES_SOLEDAD_MONTES_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(71);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: uData.username },
@@ -2749,8 +2664,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_77', JSON.stringify(PACIENTES_XITLALI_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_77', JSON.stringify(PACIENTES_XITLALI_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(77);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: uData.username },
@@ -2798,8 +2712,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_75', JSON.stringify(PACIENTES_CECILIA_GODINEZ_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_75', JSON.stringify(PACIENTES_CECILIA_GODINEZ_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(75);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: uData.username },
@@ -2845,8 +2758,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_72', JSON.stringify(PACIENTES_MARIA_MILAGROS_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_72', JSON.stringify(PACIENTES_MARIA_MILAGROS_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(72);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: uData.username },
@@ -2892,8 +2804,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_73', JSON.stringify(PACIENTES_MARIA_MARTINEZ_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_73', JSON.stringify(PACIENTES_MARIA_MARTINEZ_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(73);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: uData.username },
@@ -2940,8 +2851,7 @@ export class LoginComponent implements OnInit {
             turno: 'TRABAJA POR LA MAÑANA'
           };
           try {
-            localStorage.setItem('cuidalia_pacientes_raw_78', JSON.stringify(PACIENTES_ADRIANA_XIMENA_DEFAULT));
-            localStorage.setItem('cuidalia_map_pacientes_78', JSON.stringify(PACIENTES_ADRIANA_XIMENA_DEFAULT));
+            this.precargarPacientesEnSegundoPlano(78);
           } catch (e) { }
           this.store.dispatch(AppActions.loginSuccess({
             user: { username: uData.username },

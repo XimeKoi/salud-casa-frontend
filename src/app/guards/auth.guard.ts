@@ -110,3 +110,19 @@ export const enlaceGuard: CanActivateFn = () => {
   console.warn('⛔ Acceso restringido a Supervisión Enlace. Rol actual:', rol);
   return router.createUrlTree(['/dashboard']);
 };
+
+/** Redirige a cada rol a su panel principal si intenta abrir /dashboard */
+export const enfermeraGuard: CanActivateFn = () => {
+  const router = inject(Router);
+  if (!tieneSesionValida()) {
+    return router.createUrlTree(['/login']);
+  }
+  const rol = obtenerRolActual();
+  if (rol === 'distrital') {
+    return router.createUrlTree(['/distrital/dashboard']);
+  }
+  if (rol === 'enlace') {
+    return router.createUrlTree(['/enlace/dashboard']);
+  }
+  return true;
+};

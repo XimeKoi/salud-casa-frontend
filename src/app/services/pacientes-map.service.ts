@@ -1,61 +1,11 @@
-import { PACIENTES_ADRIANA_XIMENA_DEFAULT } from '../data/pacientes-adriana-ximena';
-import { PACIENTES_DANIEL_RETANA_DEFAULT } from '../data/pacientes-daniel-retana';
-import { PACIENTES_JUAN_LOPEZ_DEFAULT } from '../data/pacientes-juan-lopez';
-import { PACIENTES_MONICA_MAGALLANES_DEFAULT } from '../data/pacientes-monica-magallanes';
-import { PACIENTES_REYNA_GOMEZ_DEFAULT } from '../data/pacientes-reyna-gomez';
-import { PACIENTES_CLAUDIA_JIMENEZ_DEFAULT } from '../data/pacientes-claudia-jimenez';
-import { PACIENTES_BEATRIZ_GALVAN_DEFAULT } from '../data/pacientes-beatriz-galvan';
-import { PACIENTES_ALEJANDRA_GARCIA_DEFAULT } from '../data/pacientes-alejandra-garcia';
-import { PACIENTES_JESSICA_ANDRADE_DEFAULT } from '../data/pacientes-jessica-andrade';
-import { PACIENTES_GLORIA_GONZALEZ_DEFAULT } from '../data/pacientes-gloria-gonzalez';
-import { PACIENTES_ARACELI_HERNANDEZ_DEFAULT } from '../data/pacientes-araceli-hernandez';
-import { PACIENTES_CLAUDIA_SOLIS_DEFAULT } from '../data/pacientes-claudia-solis';
-import { PACIENTES_CLAUDIA_RESENDIZ_DEFAULT } from '../data/pacientes-claudia-resendiz';
-import { PACIENTES_BRENDA_BECERRA_DEFAULT } from '../data/pacientes-brenda-becerra';
-import { PACIENTES_MARIA_BECERRA_DEFAULT } from '../data/pacientes-maria-becerra';
-import { PACIENTES_YOLANDA_TORRES_DEFAULT } from '../data/pacientes-yolanda-torres';
-import { PACIENTES_BRENDA_MUNOZ_DEFAULT } from '../data/pacientes-brenda-munoz';
-import { PACIENTES_MARIA_MARTINEZ_DEFAULT } from '../data/pacientes-maria-martinez';
-import { PACIENTES_MARIA_MILAGROS_DEFAULT } from '../data/pacientes-maria-milagros';
-import { PACIENTES_CECILIA_GODINEZ_DEFAULT } from '../data/pacientes-cecilia-godinez';
-import { PACIENTES_XITLALI_DEFAULT } from '../data/pacientes-xitlali';
-import { PACIENTES_ANA_GABRIELA_DEFAULT } from '../data/pacientes-ana-gabriela';
-import { PACIENTES_BRENDA_PEREZ_DEFAULT } from '../data/pacientes-brenda-perez';
-import { PACIENTES_SOLEDAD_MONTES_DEFAULT } from '../data/pacientes-soledad-montes';
-import { PACIENTES_KARINA_PEDROZA_DEFAULT } from '../data/pacientes-karina-pedroza';
-import { PACIENTES_MARIANA_ROSAS_DEFAULT } from '../data/pacientes-mariana-rosas';
-import { PACIENTES_JOSE_CASTILLO_DEFAULT } from '../data/pacientes-jose-castillo';
-import { PACIENTES_CHRISTIAN_MARTINEZ_DEFAULT } from '../data/pacientes-christian-martinez';
-import { PACIENTES_CAROLINA_MUNOZ_DEFAULT } from '../data/pacientes-carolina-munoz';
-import { PACIENTES_JAQUELINE_LEDEZMA_DEFAULT } from '../data/pacientes-jaqueline-ledezma';
-import { PACIENTES_CRISTINA_MARTINEZ_DEFAULT } from '../data/pacientes-cristina-martinez';
-import { PACIENTES_ROSARIO_RAMIREZ_DEFAULT } from '../data/pacientes-rosario-ramirez';
-import { PACIENTES_ELVIA_ANDREA_DEFAULT } from '../data/pacientes-elvia-andrea';
-import { PACIENTES_LAURA_ELENA_DEFAULT } from '../data/pacientes-laura-elena';
-import { PACIENTES_GUILLERMO_DEFAULT } from '../data/pacientes-guillermo';
-import { PACIENTES_ULISES_DEFAULT } from '../data/pacientes-ulises';
-import { PACIENTES_LAURA_MONJARAZ_DEFAULT } from '../data/pacientes-laura-monjaraz';
-import { PACIENTES_GUADALUPE_PERALES_DEFAULT } from '../data/pacientes-guadalupe-perales';
-import { PACIENTES_SILVIA_MARTINEZ_DEFAULT } from '../data/pacientes-silvia-martinez';
-import { PACIENTES_DULCE_DEFAULT } from '../data/pacientes-dulce';
-import { PACIENTES_BEATRIZ_DEFAULT } from '../data/pacientes-beatriz';
-import { PACIENTES_FATIMA_DEFAULT } from '../data/pacientes-fatima';
-import { PACIENTES_YOLANDA_DEFAULT } from '../data/pacientes-yolanda';
-import { PACIENTES_MARISOL_DEFAULT } from '../data/pacientes-marisol';
 // src/app/services/pacientes-map.service.ts
 
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { firstValueFrom, Observable, of } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { firstValueFrom, from, Observable, of } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
-import { PACIENTES_YATANA_DEFAULT } from '../data/pacientes-yatana';
-import { PACIENTES_GLORIA_DEFAULT } from '../data/pacientes-gloria';
-import { PACIENTES_LUIS_DEFAULT } from '../data/pacientes-luis';
-import { PACIENTES_ROSARIO_DEFAULT } from '../data/pacientes-rosario';
-import { PACIENTES_NORMA_DEFAULT } from '../data/pacientes-norma';
-import { PACIENTES_SUSANA_DEFAULT } from '../data/pacientes-susana';
-import { PACIENTES_JOSEFINA_DEFAULT } from '../data/pacientes-josefina';
+import { cargarPacientesOfflinePorId } from '../data/pacientes-offline-loader';
 
 export interface PacienteMap {
     id: number;
@@ -94,6 +44,7 @@ export class PacientesMapService {
     private cachePacientes: PacienteMap[] = [];
     private cacheTimestamp: number = 0;
     private readonly CACHE_TTL = 30000; // 30 segundos
+    private memoriaOffline: Map<number, any[]> = new Map();
 
     // ⭐ CACHE PARA NIVELES DE RIESGO
     private nivelesRiesgoCache: Map<number, string> = new Map();
@@ -149,17 +100,19 @@ export class PacientesMapService {
     getPacientes(idEnfermera?: number): Observable<PacienteMap[]> {
         const id = idEnfermera !== undefined ? idEnfermera : this.obtenerIdEnfermeraActual();
         return this.http.get<any[]>(`${this.apiUrl}/pacientes/enfermera/${id}`).pipe(
-            map(data => {
-                let items = (data && Array.isArray(data) && data.length > 0) ? data : null;
-                if (!items) {
-                    items = this.obtenerPacientesOfflineDirecto(id);
+            switchMap(data => {
+                if (data && Array.isArray(data) && data.length > 0) {
+                    return of(this.procesarPacientes(data));
                 }
-                return this.procesarPacientes(items || []);
+                return from(this.obtenerPacientesOfflineAsync(id)).pipe(
+                    map(items => this.procesarPacientes(items || []))
+                );
             }),
-            catchError(() => {
-                const items = this.obtenerPacientesOfflineDirecto(id);
-                return of(this.procesarPacientes(items || []));
-            })
+            catchError(() =>
+                from(this.obtenerPacientesOfflineAsync(id)).pipe(
+                    map(items => this.procesarPacientes(items || []))
+                )
+            )
         );
     }
 
@@ -185,14 +138,33 @@ export class PacientesMapService {
             }
 
             // Si el backend devolvió un array vacío [] (caso de enfermeras 77..92):
-            return this.obtenerPacientesOfflineDirecto(id);
+            return await this.obtenerPacientesOfflineAsync(id);
         } catch {
-            return this.obtenerPacientesOfflineDirecto(id);
+            return await this.obtenerPacientesOfflineAsync(id);
         }
     }
 
-    public obtenerPacientesOfflineDirecto(idEnfermera: number): any[] {
+    public async obtenerPacientesOfflineAsync(idEnfermera: number): Promise<any[]> {
+        const directo = this.leerCacheOfflineSync(idEnfermera);
+        if (directo.length > 0) return directo;
+
         const id = Number(idEnfermera);
+        const cargado = await cargarPacientesOfflinePorId(id);
+        if (cargado.length > 0) {
+            this.memoriaOffline.set(id, cargado);
+            try {
+                localStorage.setItem('cuidalia_pacientes_raw_' + id, JSON.stringify(cargado));
+                localStorage.setItem('cuidalia_map_pacientes_' + id, JSON.stringify(cargado));
+            } catch { }
+        }
+        return cargado;
+    }
+
+    private leerCacheOfflineSync(idEnfermera: number): any[] {
+        const id = Number(idEnfermera);
+        if (this.memoriaOffline.has(id)) {
+            return this.memoriaOffline.get(id)!;
+        }
         try {
             const localData = localStorage.getItem('cuidalia_pacientes_raw_' + id);
             if (localData) {
@@ -205,64 +177,14 @@ export class PacientesMapService {
                 if (Array.isArray(parsed) && parsed.length > 0) return parsed;
             }
         } catch (e) { }
+        return [];
+    }
 
-        const mapaOffline: { [key: number]: any[] } = {
-            7: PACIENTES_YATANA_DEFAULT,
-            10: PACIENTES_YOLANDA_DEFAULT,
-            35: PACIENTES_LAURA_ELENA_DEFAULT,
-            38: PACIENTES_LUIS_DEFAULT,
-            39: PACIENTES_GLORIA_DEFAULT,
-            45: PACIENTES_DULCE_DEFAULT,
-            46: PACIENTES_BEATRIZ_DEFAULT,
-            48: PACIENTES_LAURA_MONJARAZ_DEFAULT,
-            50: PACIENTES_ROSARIO_RAMIREZ_DEFAULT,
-            51: PACIENTES_FATIMA_DEFAULT,
-            52: PACIENTES_MARISOL_DEFAULT,
-            53: PACIENTES_NORMA_DEFAULT,
-            54: PACIENTES_ROSARIO_DEFAULT,
-            55: PACIENTES_JAQUELINE_LEDEZMA_DEFAULT,
-            56: PACIENTES_JOSEFINA_DEFAULT,
-            57: PACIENTES_SUSANA_DEFAULT,
-            58: PACIENTES_GUILLERMO_DEFAULT,
-            59: PACIENTES_JOSE_CASTILLO_DEFAULT,
-            61: PACIENTES_ULISES_DEFAULT,
-            63: PACIENTES_ELVIA_ANDREA_DEFAULT,
-            64: PACIENTES_SILVIA_MARTINEZ_DEFAULT,
-            65: PACIENTES_GUADALUPE_PERALES_DEFAULT,
-            66: PACIENTES_CRISTINA_MARTINEZ_DEFAULT,
-            67: PACIENTES_CAROLINA_MUNOZ_DEFAULT,
-            68: PACIENTES_KARINA_PEDROZA_DEFAULT,
-            69: PACIENTES_CHRISTIAN_MARTINEZ_DEFAULT,
-            70: PACIENTES_MARIANA_ROSAS_DEFAULT,
-            76: PACIENTES_CLAUDIA_JIMENEZ_DEFAULT,
-            24: PACIENTES_BEATRIZ_GALVAN_DEFAULT,
-            25: PACIENTES_ALEJANDRA_GARCIA_DEFAULT,
-            26: PACIENTES_JESSICA_ANDRADE_DEFAULT,
-            27: PACIENTES_GLORIA_GONZALEZ_DEFAULT,
-            28: PACIENTES_ARACELI_HERNANDEZ_DEFAULT,
-            29: PACIENTES_CLAUDIA_SOLIS_DEFAULT,
-            30: PACIENTES_CLAUDIA_RESENDIZ_DEFAULT,
-            31: PACIENTES_BRENDA_BECERRA_DEFAULT,
-            32: PACIENTES_MARIA_BECERRA_DEFAULT,
-            33: PACIENTES_YOLANDA_TORRES_DEFAULT,
-            34: PACIENTES_REYNA_GOMEZ_DEFAULT,
-            36: PACIENTES_DANIEL_RETANA_DEFAULT,
-            40: PACIENTES_JUAN_LOPEZ_DEFAULT,
-            42: PACIENTES_MONICA_MAGALLANES_DEFAULT,
-            43: PACIENTES_ANA_GABRIELA_DEFAULT,
-            49: PACIENTES_BRENDA_PEREZ_DEFAULT,
-            60: PACIENTES_BRENDA_MUNOZ_DEFAULT,
-            71: PACIENTES_SOLEDAD_MONTES_DEFAULT,
-            72: PACIENTES_MARIA_MILAGROS_DEFAULT,
-            73: PACIENTES_MARIA_MARTINEZ_DEFAULT,
-            75: PACIENTES_CECILIA_GODINEZ_DEFAULT,
-            77: PACIENTES_XITLALI_DEFAULT,
-            78: PACIENTES_ADRIANA_XIMENA_DEFAULT
-        };
-
-        if (mapaOffline[id]) {
-            return mapaOffline[id];
-        }
+    public obtenerPacientesOfflineDirecto(idEnfermera: number): any[] {
+        const directo = this.leerCacheOfflineSync(idEnfermera);
+        if (directo.length > 0) return directo;
+        // Dispara precarga en segundo plano para próximas lecturas sin incluir los ~20 MB en el bundle inicial
+        this.obtenerPacientesOfflineAsync(idEnfermera).catch(() => { });
         return [];
     }
 
