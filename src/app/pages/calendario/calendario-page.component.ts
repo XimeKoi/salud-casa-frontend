@@ -697,6 +697,31 @@ export class CalendarioPageComponent implements OnInit {
         return info.numero ? `${info.calle} #${info.numero}` : info.calle;
     }
 
+    /** Devuelve la dirección completa legible (calle, número y colonia, sin referencias internas) */
+    obtenerDireccionVisible(p: any): string {
+        if (!p) return '';
+        const info = descomponerDireccion(p);
+        const calleNum = info.calle
+            ? (info.numero ? `${info.calle} #${info.numero}` : info.calle)
+            : '';
+        const dirSinRefs = typeof p.direccion === 'string'
+            ? p.direccion.split('| Refs.:')[0].trim()
+            : '';
+        const colonia = info.colonia && info.colonia !== 'Sin colonia'
+            ? info.colonia
+            : (p.colonia && p.colonia !== 'Sin colonia' ? p.colonia : '');
+
+        if (calleNum) {
+            return colonia ? `${calleNum}, ${colonia}` : calleNum;
+        }
+        if (dirSinRefs) {
+            return colonia && !dirSinRefs.toLowerCase().includes(colonia.toLowerCase())
+                ? `${dirSinRefs}, ${colonia}`
+                : dirSinRefs;
+        }
+        return colonia || 'Sin dirección registrada';
+    }
+
     /** Filtra pacientes por calle exacta (desplegable) y/o búsqueda de texto o calle (p. ej. "calle zinc") */
     private filtrarPacientesPorCalleYTexto(filtroCalle: string, textoBusqueda: string): any[] {
         const textoTrim = (textoBusqueda || '').trim();
