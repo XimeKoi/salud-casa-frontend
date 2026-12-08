@@ -697,9 +697,10 @@ export class CalendarioPageComponent implements OnInit {
         return info.numero ? `${info.calle} #${info.numero}` : info.calle;
     }
 
-    /** Devuelve el número de visita actual/programada del paciente (mínimo 1) */
+    /** Devuelve el número de visita actual/programada del paciente (base: 3ª visita) */
     obtenerNumeroVisitaCalendario(item: any): number {
-        if (!item) return 1;
+        const baseVisita = 3;
+        if (!item) return baseVisita;
         const explicito = Number(item.numVisita || item.numeroVisita || item.numero_visita || 0);
         if (explicito > 0) return explicito;
 
@@ -723,9 +724,9 @@ export class CalendarioPageComponent implements OnInit {
         const hechas = Math.max(historialCount, completadasCalendario, Number(item.visitasCompletadas || 0));
 
         if (hechas > 0) {
-            return item.estado === 'completada' ? hechas : hechas + 1;
+            return item.estado === 'completada' ? Math.max(baseVisita, hechas) : baseVisita + hechas;
         }
-        return 1;
+        return baseVisita;
     }
 
     /** Devuelve la dirección completa legible (calle, número y colonia, sin referencias internas) */
