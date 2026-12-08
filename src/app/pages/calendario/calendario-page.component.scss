@@ -6364,3 +6364,29 @@ $shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.12);
     font-size: 11.5px;
   }
 }
+
+.patient-id-visit-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.visit-num-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #92400e;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+
+  i {
+    color: #b45309;
+    font-size: 10px;
+  }
+}

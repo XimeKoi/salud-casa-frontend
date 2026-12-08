@@ -697,6 +697,37 @@ export class CalendarioPageComponent implements OnInit {
         return info.numero ? `${info.calle} #${info.numero}` : info.calle;
     }
 
+    /** Devuelve el número de visita actual/programada del paciente (mínimo 1) */
+    obtenerNumeroVisitaCalendario(item: any): number {
+        if (!item) return 1;
+        const explicito = Number(item.numVisita || item.numeroVisita || item.numero_visita || 0);
+        if (explicito > 0) return explicito;
+
+        const pacienteId = Number(item.pacienteId || item.id || 0);
+        let historialCount = 0;
+        if (pacienteId > 0) {
+            try {
+                const raw = localStorage.getItem('historialVisitasPacientes');
+                if (raw) {
+                    const mapa = JSON.parse(raw);
+                    if (Array.isArray(mapa?.[pacienteId])) {
+                        historialCount = mapa[pacienteId].length;
+                    }
+                }
+            } catch { }
+        }
+
+        const completadasCalendario = pacienteId > 0
+            ? this.visitasProgramadas.filter((v: VisitaProgramada) => Number(v.pacienteId) === pacienteId && v.estado === 'completada').length
+            : 0;
+        const hechas = Math.max(historialCount, completadasCalendario, Number(item.visitasCompletadas || 0));
+
+        if (hechas > 0) {
+            return item.estado === 'completada' ? hechas : hechas + 1;
+        }
+        return 1;
+    }
+
     /** Devuelve la dirección completa legible (calle, número y colonia, sin referencias internas) */
     obtenerDireccionVisible(p: any): string {
         if (!p) return '';

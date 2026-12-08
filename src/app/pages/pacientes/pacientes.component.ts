@@ -1456,6 +1456,21 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  /** Devuelve el número de visita actual/correspondiente del paciente (mínimo 1) */
+  obtenerNumeroVisita(paciente: any): number {
+    if (!paciente) return 1;
+    const explicito = Number(paciente.numVisita || paciente.numeroVisita || paciente.numero_visita || 0);
+    if (explicito > 0) return explicito;
+
+    const historialLen = Array.isArray(paciente.historialVisitas) ? paciente.historialVisitas.length : 0;
+    const completadas = Number(paciente.visitasCompletadas || 0);
+    const hechas = Math.max(historialLen, completadas);
+    if (hechas > 0) {
+      return paciente.estadoVisita === 'completado' ? hechas : hechas + 1;
+    }
+    return 1;
+  }
+
   guardarHistorialEnLocalStorage() {
     try {
       const historial: any = {};

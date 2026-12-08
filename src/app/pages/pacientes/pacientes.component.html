@@ -266,6 +266,9 @@
                                                 [class.badge-pcd]="(paciente.programa || '').includes('PCD') || (paciente.programa || '').includes('DISC')">
                                                 <i class="fas fa-tag"></i> {{ paciente.programa }}
                                             </span>
+                                            <span class="visita-num-badge" title="Número de visita">
+                                                <i class="fas fa-stethoscope"></i> Visita #{{ obtenerNumeroVisita(paciente) }}
+                                            </span>
                                         </div>
 
                                         <!-- Badge de alerta rápida para días -->
@@ -551,6 +554,9 @@
                         </span>
                         <span *ngIf="paciente.programa" class="programa-badge">
                             <i class="fas fa-tag"></i> {{ paciente.programa }}
+                        </span>
+                        <span class="visita-num-badge" title="Número de visita">
+                            <i class="fas fa-stethoscope"></i> Visita #{{ obtenerNumeroVisita(paciente) }}
                         </span>
                     </div>
 
