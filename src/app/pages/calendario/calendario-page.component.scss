@@ -6390,3 +6390,13 @@ $shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.12);
     font-size: 10px;
   }
 }
+
+.ctrl-group.ctrl-visita {
+  max-width: 150px;
+  min-width: 120px;
+
+  .input-field-pro {
+    text-align: center;
+    font-weight: 700;
+  }
+}

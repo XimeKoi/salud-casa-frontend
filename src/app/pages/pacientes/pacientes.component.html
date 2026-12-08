@@ -743,15 +743,37 @@
                 </div>
 
                 <!-- Número de la visita (Opcional) -->
-                <div class="dialog-section-box" style="margin-bottom: 12px;">
+                <div class="dialog-section-box visit-number-section">
                     <div class="section-box-header">
-                        <i class="fas fa-hashtag"></i>
+                        <i class="fas fa-stethoscope"></i>
                         <span>Número de la Visita</span>
                         <span class="label-optional">(Opcional)</span>
                     </div>
-                    <input type="number" min="1" max="99" class="form-control" [(ngModel)]="visitaNumOpcional"
-                        name="visitaNumOpcional" placeholder="Ej. 3 (déjalo vacío si no aplica)"
-                        style="margin-top: 8px; max-width: 240px;" />
+                    <div class="visit-number-picker-card">
+                        <div class="visit-stepper-modern">
+                            <button type="button" class="btn-visit-step" (click)="ajustarVisitaOpcionalCompletar(-1)" title="Disminuir">
+                                <i class="fas fa-minus"></i>
+                            </button>
+                            <div class="visit-input-center">
+                                <span class="visit-prefix-tag">Visita N.º</span>
+                                <input type="number" min="1" max="99" class="visit-num-field" [(ngModel)]="visitaNumOpcional"
+                                    name="visitaNumOpcional" placeholder="—" />
+                            </div>
+                            <button type="button" class="btn-visit-step" (click)="ajustarVisitaOpcionalCompletar(1)" title="Aumentar">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                            <button type="button" class="btn-clear-visit-opt" *ngIf="visitaNumOpcional"
+                                (click)="visitaNumOpcional = null" title="Dejar sin especificar">
+                                <i class="fas fa-xmark"></i>
+                            </button>
+                        </div>
+                        <div class="visit-quick-pills">
+                            <button type="button" class="visit-quick-pill" *ngFor="let n of [1, 2, 3, 4, 5]"
+                                [class.active]="visitaNumOpcional === n" (click)="seleccionarVisitaRapidaCompletar(n)">
+                                {{ n }}ª
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Evidencia Fotográfica -->
@@ -1174,13 +1196,38 @@
                                 </div>
                             </div>
 
-                            <div class="form-group" style="margin-top: 12px; max-width: 260px;">
-                                <label for="editNumVisita">
-                                    <i class="fas fa-hashtag"></i> Número de Visita (Opcional)
-                                </label>
-                                <input type="number" id="editNumVisita" min="1" max="99" class="form-control"
-                                    [(ngModel)]="formEdicion.numVisita" name="numVisita"
-                                    placeholder="Ej. 3 (opcional)" />
+                            <div class="visit-edit-card">
+                                <div class="visit-edit-header">
+                                    <label for="editNumVisita">
+                                        <i class="fas fa-stethoscope"></i> Número de Visita
+                                    </label>
+                                    <span class="badge-optional-chip">Opcional</span>
+                                </div>
+                                <div class="visit-number-picker-card">
+                                    <div class="visit-stepper-modern">
+                                        <button type="button" class="btn-visit-step" (click)="ajustarVisitaOpcionalEdicion(-1)" title="Disminuir">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                        <div class="visit-input-center">
+                                            <span class="visit-prefix-tag">Visita N.º</span>
+                                            <input type="number" id="editNumVisita" min="1" max="99" class="visit-num-field"
+                                                [(ngModel)]="formEdicion.numVisita" name="numVisita" placeholder="—" />
+                                        </div>
+                                        <button type="button" class="btn-visit-step" (click)="ajustarVisitaOpcionalEdicion(1)" title="Aumentar">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                        <button type="button" class="btn-clear-visit-opt" *ngIf="formEdicion.numVisita"
+                                            (click)="formEdicion.numVisita = null" title="Dejar sin especificar">
+                                            <i class="fas fa-xmark"></i>
+                                        </button>
+                                    </div>
+                                    <div class="visit-quick-pills">
+                                        <button type="button" class="visit-quick-pill" *ngFor="let n of [1, 2, 3, 4, 5]"
+                                            [class.active]="formEdicion.numVisita === n" (click)="seleccionarVisitaRapidaEdicion(n)">
+                                            {{ n }}ª
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>

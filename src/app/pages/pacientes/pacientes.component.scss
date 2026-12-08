@@ -4456,3 +4456,178 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans
     font-size: 10px;
   }
 }
+
+.visit-number-section {
+  margin-bottom: 14px;
+}
+
+.visit-edit-card {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fffafb 0%, #fdf2f4 100%);
+  border: 1px solid #f2cfd8;
+
+  .visit-edit-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+
+    label {
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #691c32;
+
+      i { color: #9f2241; }
+    }
+
+    .badge-optional-chip {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid #e7bcc7;
+      color: #881337;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+  }
+}
+
+.visit-number-picker-card {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.visit-edit-card .visit-number-picker-card {
+  margin-top: 0;
+}
+
+.visit-stepper-modern {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1.5px solid #e7bcc7;
+  box-shadow: 0 2px 6px rgba(105, 28, 50, 0.06);
+
+  .btn-visit-step {
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 8px;
+    background: #fdf2f4;
+    color: #691c32;
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    &:hover {
+      background: #691c32;
+      color: #ffffff;
+    }
+  }
+
+  .visit-input-center {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 8px;
+
+    .visit-prefix-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #7c3b4c;
+      white-space: nowrap;
+    }
+
+    .visit-num-field {
+      width: 44px;
+      border: none;
+      outline: none;
+      background: transparent;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 800;
+      color: #691c32;
+      -moz-appearance: textfield;
+
+      &::-webkit-outer-spin-button,
+      &::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+
+      &::placeholder {
+        color: #b78d98;
+        font-weight: 600;
+      }
+    }
+  }
+
+  .btn-clear-visit-opt {
+    width: 26px;
+    height: 26px;
+    border: none;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    margin-left: 2px;
+
+    &:hover {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+  }
+}
+
+.visit-quick-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+
+  .visit-quick-pill {
+    min-width: 34px;
+    height: 30px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: 1px solid #e7bcc7;
+    background: #ffffff;
+    color: #691c32;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    &:hover {
+      border-color: #9f2241;
+      background: #fdf2f4;
+    }
+
+    &.active {
+      background: linear-gradient(135deg, #691c32, #9f2241);
+      border-color: #691c32;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(105, 28, 50, 0.25);
+    }
+  }
+}

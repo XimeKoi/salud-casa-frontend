@@ -1978,6 +1978,26 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   visitaNumOpcional: number | null = null;
 
+  ajustarVisitaOpcionalCompletar(delta: number) {
+    const actual = Number(this.visitaNumOpcional || 0);
+    const siguiente = actual <= 0 ? (delta > 0 ? 1 : 1) : Math.max(1, Math.min(99, actual + delta));
+    this.visitaNumOpcional = siguiente;
+  }
+
+  seleccionarVisitaRapidaCompletar(num: number) {
+    this.visitaNumOpcional = this.visitaNumOpcional === num ? null : num;
+  }
+
+  ajustarVisitaOpcionalEdicion(delta: number) {
+    const actual = Number(this.formEdicion.numVisita || 0);
+    const siguiente = actual <= 0 ? 1 : Math.max(1, Math.min(99, actual + delta));
+    this.formEdicion.numVisita = siguiente;
+  }
+
+  seleccionarVisitaRapidaEdicion(num: number) {
+    this.formEdicion.numVisita = this.formEdicion.numVisita === num ? null : num;
+  }
+
   cerrarModalCompletada() {
     this.mostrarModalCompletada = false;
     this.selectedPaciente = null;
