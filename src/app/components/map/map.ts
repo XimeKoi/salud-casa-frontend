@@ -5069,6 +5069,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
         'Nombre Completo': this.construirNombreCompletoPaciente(p) || p.nombreCompleto || p.nombre || '',
         'Programa': p.programa || 'PAM',
         'Estatus': p.estatus || 'PENDIENTE',
+        'N.º de Visita': p.numVisita || p.numeroVisita || '',
         'Calle': dir.calle,
         'Número': dir.numero,
         'Colonia': dir.colonia,

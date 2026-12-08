@@ -170,6 +170,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
     finado: false,
     fechaFinado: '',
     programa: 'PAM',
+    numVisita: null as number | null,
     discapacidades: {
       motriz: false,
       visual: false,
@@ -219,16 +220,16 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
       } else {
         this.rolUsuarioActual = (localStorage.getItem('rol') || 'enfermera').toLowerCase();
       }
-    } catch(e) {}
+    } catch (e) { }
 
     this.distritalService.getEnfermeras().subscribe(enfs => {
       this.catalogoEnfermeras = enfs;
       if (!this.idEnfermeraLogueada && enfs && enfs.length > 0) {
         const match = enfs.find(e =>
-          (e.nombre_completo && this.nombreUsuarioActual && (
-            e.nombre_completo.toUpperCase().includes(this.nombreUsuarioActual) ||
-            this.nombreUsuarioActual.includes(e.nombre_completo.toUpperCase())
-          ))
+        (e.nombre_completo && this.nombreUsuarioActual && (
+          e.nombre_completo.toUpperCase().includes(this.nombreUsuarioActual) ||
+          this.nombreUsuarioActual.includes(e.nombre_completo.toUpperCase())
+        ))
         );
         if (match) {
           this.idEnfermeraLogueada = match.id;
@@ -539,7 +540,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
                     if (aud.telefono) paciente.telefono = aud.telefono;
                   }
                 }
-              } catch(e) {}
+              } catch (e) { }
               if (!paciente.ref1 && (p.ref1 || p.ref2)) {
                 paciente.ref1 = p.ref1;
                 paciente.ref2 = p.ref2;
@@ -557,7 +558,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
             if (this.pacientes && this.pacientes.length > 0) {
               localStorage.setItem('cuidalia_pacientes_list_' + idEnfermera, JSON.stringify(this.pacientes));
             }
-          } catch (e) {}
+          } catch (e) { }
           this.cargarHistorialDesdeLocalStorage();
           this.cargarPendientesDesdeLocalStorage();
           this.aplicarFiltros();
@@ -805,6 +806,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
         'Referencias': dir.referencias,
         'Estado de Visita': estadoVisitaTexto,
         'Estatus en Sistema': p.estatus || '',
+        'N.º de Visita': this.obtenerNumeroVisita(p) ?? '',
         'Condición Vital': condicionVital,
         'Nivel de Riesgo': nivelRiesgoTexto,
         'Enfermera Titular': enfNombre,
@@ -862,10 +864,10 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
       const cUpper = coloniaOriginal.toUpperCase().trim();
       const esCodigoZona = /^(?:11[\s-]+)?LEON(?:[\s-]+\d+)?$/i.test(cUpper) || /^11020_LEON/i.test(cUpper);
       if (!esCodigoZona &&
-          !cUpper.includes('DISPONIBLE') &&
-          !cUpper.includes('SIN COLONIA') &&
-          !/^#|^\d+$/i.test(coloniaOriginal.trim()) &&
-          !cUpper.startsWith('REFS')) {
+        !cUpper.includes('DISPONIBLE') &&
+        !cUpper.includes('SIN COLONIA') &&
+        !/^#|^\d+$/i.test(coloniaOriginal.trim()) &&
+        !cUpper.startsWith('REFS')) {
         let limpia = coloniaOriginal
           .replace(/^(?:COLONIA|COL\.|FRACCIONAMIENTO|FRACC\.|RESIDENCIAL|BARRIO|LOCALIDAD)\s+/i, '')
           .replace(/\s+/g, ' ')
@@ -995,7 +997,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
     try {
       const pendientesGuardado = localStorage.getItem('pacientesPendientes');
       const pendientes = pendientesGuardado ? JSON.parse(pendientesGuardado) : {};
-      
+
       const notificadosGuardados = localStorage.getItem('cuidalia_notificados_20d');
       const notificados: string[] = notificadosGuardados ? JSON.parse(notificadosGuardados) : [];
       const nuevosNotificados: string[] = [...notificados];
@@ -1334,7 +1336,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
           return;
         }
       }
-    } catch {}
+    } catch { }
 
     // ⭐ 3. Fallback directo a PacientesMapService para todas las enfermeras
     const offlineData = this.pacientesMapService.obtenerPacientesOfflineDirecto(idEnfermera);
@@ -1342,7 +1344,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
       try {
         localStorage.setItem('cuidalia_pacientes_raw_' + idEnfermera, JSON.stringify(offlineData));
         localStorage.setItem('cuidalia_map_pacientes_' + idEnfermera, JSON.stringify(offlineData));
-      } catch (e) {}
+      } catch (e) { }
       this.pacientes = offlineData.map((p: any) => this.mapearPacienteLocal(p));
       this.cargarHistorialDesdeLocalStorage();
       this.cargarPendientesDesdeLocalStorage();
@@ -1390,7 +1392,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
           }
         }
       }
-    } catch {}
+    } catch { }
     return paciente;
   }
 
@@ -1824,7 +1826,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
         notificados = notificados.filter(id => id !== String(paciente.id));
         localStorage.setItem('cuidalia_notificados_20d', JSON.stringify(notificados));
       }
-    } catch (e) {}
+    } catch (e) { }
 
     this.http.patch(`${this.apiUrl}/pacientes/${paciente.id}/estatus`, {
       estatus: 'pendiente',
@@ -1970,14 +1972,18 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.selectedPaciente = paciente;
     this.fotosPreview = [];
     this.saltarFotoActivo = false;
+    this.visitaNumOpcional = (paciente as any)?.numVisita ? Number((paciente as any).numVisita) : null;
     this.mostrarModalCompletada = true;
   }
+
+  visitaNumOpcional: number | null = null;
 
   cerrarModalCompletada() {
     this.mostrarModalCompletada = false;
     this.selectedPaciente = null;
     this.fotosPreview = [];
     this.saltarFotoActivo = false;
+    this.visitaNumOpcional = null;
   }
 
   // ⭐ BOTÓN "NO TOMAR FOTO" - SOLO MARCA LA OPCIÓN, NO GUARDA AUTOMÁTICAMENTE
@@ -2141,8 +2147,14 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.guardarHistorialEnLocalStorage();
 
     // ⭐ ACTUALIZAR ESTADO
+    const numVisitaFinal = this.visitaNumOpcional && Number(this.visitaNumOpcional) > 0 ? Number(this.visitaNumOpcional) : null;
+    if (numVisitaFinal !== null) {
+      (pacienteGuardado as any).numVisita = numVisitaFinal;
+    }
+
     this.http.patch(`${this.apiUrl}/pacientes/${pacienteGuardado.id}/estatus`, {
       estatus: 'completada',
+      numVisita: numVisitaFinal,
       usuarioId: 1
     }).subscribe({
       next: () => {
@@ -2405,6 +2417,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
       finado: esFinado,
       fechaFinado: paciente.fechaFinado || (esFinado ? new Date().toISOString().split('T')[0] : ''),
       programa: prog,
+      numVisita: (paciente as any).numVisita ? Number((paciente as any).numVisita) : null,
       discapacidades: {
         motriz: discMotriz,
         visual: discVisual,
@@ -2527,7 +2540,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
     const col = this.formEdicion.colonia.trim();
     const r1 = (this.formEdicion.ref1 || '').trim().toUpperCase();
     const r2 = (this.formEdicion.ref2 || '').trim().toUpperCase();
-    
+
     let refsArray: string[] = [];
     if (r1) refsArray.push(`REF 1: ${r1}`);
     if (r2) refsArray.push(`REF 2: ${r2}`);
@@ -2550,7 +2563,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
         editorNombre = (u.nombreCompleto || `${u.nombre || ''} ${u.apellidoPaterno || ''}`.trim() || u.username || 'ENFERMERA').toUpperCase();
         editorRol = (u.role || localStorage.getItem('rol') || 'enfermera').toUpperCase();
       }
-    } catch (e) {}
+    } catch (e) { }
 
     const fechaModIso = new Date().toISOString();
     const notaNueva = (this.formEdicion.notas || '').trim();
@@ -2593,6 +2606,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
       telefonoFijo: this.formEdicion.telefonoFijo.trim(),
       estatus: estatusFinal,
       programa: programaFinal,
+      numVisita: this.formEdicion.numVisita && Number(this.formEdicion.numVisita) > 0 ? Number(this.formEdicion.numVisita) : null,
       finado: esFinado,
       fechaFinado: fechaFinadoFinal,
       discapacidadMotriz: !!this.formEdicion.discapacidades?.motriz,
@@ -2639,6 +2653,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
         this.pacienteEditando.finado = esFinado;
         this.pacienteEditando.fechaFinado = fechaFinadoFinal;
         this.pacienteEditando.programa = programaFinal;
+        this.pacienteEditando.numVisita = payload.numVisita;
         this.pacienteEditando.discapacidadMotriz = payload.discapacidadMotriz;
         this.pacienteEditando.discapacidadVisual = payload.discapacidadVisual;
         this.pacienteEditando.discapacidadAuditiva = payload.discapacidadAuditiva;
@@ -2672,6 +2687,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
           this.pacientes[idx].finado = esFinado;
           this.pacientes[idx].fechaFinado = fechaFinadoFinal;
           this.pacientes[idx].programa = programaFinal;
+          (this.pacientes[idx] as any).numVisita = payload.numVisita;
           this.pacientes[idx].discapacidadMotriz = payload.discapacidadMotriz;
           this.pacientes[idx].discapacidadVisual = payload.discapacidadVisual;
           this.pacientes[idx].discapacidadAuditiva = payload.discapacidadAuditiva;
@@ -2690,7 +2706,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
         const idEnfermera = this.obtenerIdEnfermeraActual();
         try {
           localStorage.setItem('cuidalia_pacientes_list_' + idEnfermera, JSON.stringify(this.pacientes));
-        } catch (e) {}
+        } catch (e) { }
 
         this.aplicarFiltros();
         this.cerrarModalEditar();

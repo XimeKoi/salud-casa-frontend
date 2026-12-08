@@ -742,6 +742,18 @@
                     </div>
                 </div>
 
+                <!-- Número de la visita (Opcional) -->
+                <div class="dialog-section-box" style="margin-bottom: 12px;">
+                    <div class="section-box-header">
+                        <i class="fas fa-hashtag"></i>
+                        <span>Número de la Visita</span>
+                        <span class="label-optional">(Opcional)</span>
+                    </div>
+                    <input type="number" min="1" max="99" class="form-control" [(ngModel)]="visitaNumOpcional"
+                        name="visitaNumOpcional" placeholder="Ej. 3 (déjalo vacío si no aplica)"
+                        style="margin-top: 8px; max-width: 240px;" />
+                </div>
+
                 <!-- Evidencia Fotográfica -->
                 <div class="dialog-section-box">
                     <div class="section-box-header">
@@ -1160,6 +1172,15 @@
                                     <strong>PACIENTE REGISTRADO COMO FINADO</strong>
                                     <span>Al guardar los cambios, el paciente quedará marcado con estatus <strong>FINADO</strong> y se suspenderán las visitas médicas domiciliarias.</span>
                                 </div>
+                            </div>
+
+                            <div class="form-group" style="margin-top: 12px; max-width: 260px;">
+                                <label for="editNumVisita">
+                                    <i class="fas fa-hashtag"></i> Número de Visita (Opcional)
+                                </label>
+                                <input type="number" id="editNumVisita" min="1" max="99" class="form-control"
+                                    [(ngModel)]="formEdicion.numVisita" name="numVisita"
+                                    placeholder="Ej. 3 (opcional)" />
                             </div>
                         </div>
                     </div>
