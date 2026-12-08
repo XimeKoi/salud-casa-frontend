@@ -1,9 +1,28 @@
 // src/app/interceptors/auth.interceptor.ts
 
-import { HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
+import Swal from 'sweetalert2';
 import { environment } from '../../environments/environment';
 
+let sesionExpiradaEnProceso = false;
+
+function limpiarSesionLocal(): void {
+  const keys = ['token', 'userData', 'rol', 'isAuthenticated', 'cuidalia_session_sig'];
+  for (const key of keys) {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // Ignorar si storage está bloqueado
+    }
+  }
+}
+
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  const router = inject(Router);
+
   // Adjuntar Bearer token únicamente hacia nuestro backend oficial
   const esApiPropia =
     req.url.startsWith(environment.apiUrl) ||
@@ -20,6 +39,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     token = null;
   }
 
+  let requestFinal = req;
   if (
     token &&
     token !== 'null' &&
@@ -27,13 +47,34 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     token.trim() !== '' &&
     !req.headers.has('Authorization')
   ) {
-    const authReq = req.clone({
+    requestFinal = req.clone({
       setHeaders: {
         Authorization: `Bearer ${token.trim()}`
       }
     });
-    return next(authReq);
   }
 
-  return next(req);
+  return next(requestFinal).pipe(
+    catchError((error: HttpErrorResponse) => {
+      const esEndpointLogin = req.url.includes('/auth/login') || req.url.endsWith('/login');
+      const teniaToken = Boolean(token && token !== 'null' && token !== 'undefined' && token.trim() !== '');
+
+      if (error.status === 401 && !esEndpointLogin && teniaToken && !sesionExpiradaEnProceso) {
+        sesionExpiradaEnProceso = true;
+        limpiarSesionLocal();
+        router.navigate(['/login']);
+        Swal.fire({
+          icon: 'warning',
+          title: 'Sesión expirada',
+          text: 'Por seguridad, tu sesión ha expirado. Inicia sesión nuevamente.',
+          confirmButtonText: 'Entendido',
+          confirmButtonColor: '#691c32'
+        }).finally(() => {
+          sesionExpiradaEnProceso = false;
+        });
+      }
+
+      return throwError(() => error);
+    })
+  );
 };

@@ -1,6 +1,7 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
+import { PwaUpdateService } from './services/pwa-update.service';
 
 @Component({
   selector: 'app-root',
@@ -10,6 +11,7 @@ import { RouterOutlet } from '@angular/router';
   styleUrl: './app.scss'
 })
 export class App implements OnInit {
+  private readonly pwaUpdate = inject(PwaUpdateService);
   protected readonly title = signal('Cuidalia');
   mostrarSplash = signal<boolean>(true);
   splashAnimandoSalida = signal<boolean>(false);
@@ -17,6 +19,7 @@ export class App implements OnInit {
   splashEstadoTexto = signal<string>('Iniciando plataforma médica...');
 
   ngOnInit() {
+    this.pwaUpdate.init();
     this.iniciarSecuenciaSplash();
   }
 
