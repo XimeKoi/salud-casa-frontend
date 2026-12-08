@@ -21,6 +21,7 @@ interface VisitaProgramada {
     hora: string;
     prioridad: 'alta' | 'media' | 'baja';
     notas: string;
+    numVisita?: number | null;
     estado: 'pendiente' | 'completada' | 'cancelada';
 }
 
@@ -36,6 +37,7 @@ interface PacienteSeleccionado {
     prioridad: 'alta' | 'media' | 'baja';
     notas: string;
     comentarios?: string;
+    numVisita?: number | null;
     tieneConflicto: boolean;
     mensajeConflicto: string;
     estaFinado: boolean;
@@ -118,6 +120,7 @@ export class CalendarioPageComponent implements OnInit {
         hora: string;          // Opcional: puede dejarse en blanco
         prioridad: string;     // Opcional: 'alta' | 'media' | 'baja' | ''
         notas: string;         // Opcional: notas o mensaje individual
+        numVisita?: number | null;
         nombre?: string;
         telefono?: string;
         telefonoLimpio?: string;
@@ -697,36 +700,25 @@ export class CalendarioPageComponent implements OnInit {
         return info.numero ? `${info.calle} #${info.numero}` : info.calle;
     }
 
-    /** Devuelve el número de visita actual/programada del paciente (base: 3ª visita) */
-    obtenerNumeroVisitaCalendario(item: any): number {
-        const baseVisita = 3;
-        if (!item) return baseVisita;
+    /** Devuelve el número de visita si está capturado o existe en historial; si no, null (opcional) */
+    obtenerNumeroVisitaCalendario(item: any): number | null {
+        if (!item) return null;
         const explicito = Number(item.numVisita || item.numeroVisita || item.numero_visita || 0);
         if (explicito > 0) return explicito;
 
         const pacienteId = Number(item.pacienteId || item.id || 0);
-        let historialCount = 0;
         if (pacienteId > 0) {
             try {
                 const raw = localStorage.getItem('historialVisitasPacientes');
                 if (raw) {
                     const mapa = JSON.parse(raw);
-                    if (Array.isArray(mapa?.[pacienteId])) {
-                        historialCount = mapa[pacienteId].length;
+                    if (Array.isArray(mapa?.[pacienteId]) && mapa[pacienteId].length > 0) {
+                        return mapa[pacienteId].length;
                     }
                 }
             } catch { }
         }
-
-        const completadasCalendario = pacienteId > 0
-            ? this.visitasProgramadas.filter((v: VisitaProgramada) => Number(v.pacienteId) === pacienteId && v.estado === 'completada').length
-            : 0;
-        const hechas = Math.max(historialCount, completadasCalendario, Number(item.visitasCompletadas || 0));
-
-        if (hechas > 0) {
-            return item.estado === 'completada' ? Math.max(baseVisita, hechas) : baseVisita + hechas;
-        }
-        return baseVisita;
+        return null;
     }
 
     /** Devuelve la dirección completa legible (calle, número y colonia, sin referencias internas) */
@@ -1201,6 +1193,7 @@ export class CalendarioPageComponent implements OnInit {
                 hora: p.hora || '09:00',
                 prioridad: p.prioridad || 'media',
                 notas: p.notas || p.comentarios || '',
+                numVisita: p.numVisita && Number(p.numVisita) > 0 ? Number(p.numVisita) : null,
                 estado: 'pendiente',
                 usuarioId: usuarioId
             };
@@ -2394,6 +2387,7 @@ export class CalendarioPageComponent implements OnInit {
                 horaOriginal: item.hora || '',
                 prioridad: item.prioridad || '',
                 notas: item.notas || 'Visita programada',
+                numVisita: item.numVisita && Number(item.numVisita) > 0 ? Number(item.numVisita) : null,
                 estado: 'pendiente',
                 usuarioId: usuarioId
             };

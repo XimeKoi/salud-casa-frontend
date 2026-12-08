@@ -314,7 +314,7 @@
                 <strong>{{ visita.pacienteNombre }}</strong>
                 <div class="patient-id-visit-row">
                   <span class="patient-id-badge">ID #{{ visita.pacienteId }}</span>
-                  <span class="visit-num-pill"><i class="fas fa-stethoscope"></i> Visita #{{ obtenerNumeroVisitaCalendario(visita) }}</span>
+                  <span class="visit-num-pill" *ngIf="obtenerNumeroVisitaCalendario(visita) as numV"><i class="fas fa-stethoscope"></i> Visita #{{ numV }}</span>
                 </div>
               </div>
             </div>
@@ -459,7 +459,7 @@
                 <span>{{ obtenerDireccionVisible(p) }}</span>
               </div>
               <div class="patient-meta-badges">
-                <span class="visit-num-pill"><i class="fas fa-stethoscope"></i> Visita #{{ obtenerNumeroVisitaCalendario(p) }}</span>
+                <span class="visit-num-pill" *ngIf="obtenerNumeroVisitaCalendario(p) as numV"><i class="fas fa-stethoscope"></i> Visita #{{ numV }}</span>
                 <span class="meta-pill pill-id"><i class="fas fa-hashtag"></i> ID {{ p.id }}</span>
                 <span class="meta-pill pill-curp" *ngIf="p.curp"><i class="fas fa-id-card"></i> {{ p.curp }}</span>
               </div>
@@ -516,7 +516,7 @@
                   <span>{{ obtenerDireccionVisible(p) }}</span>
                 </div>
                 <div class="patient-inline-tags">
-                  <span class="visit-num-pill"><i class="fas fa-stethoscope"></i> Visita #{{ obtenerNumeroVisitaCalendario(p) }}</span>
+                  <span class="visit-num-pill" *ngIf="obtenerNumeroVisitaCalendario(p) as numV"><i class="fas fa-stethoscope"></i> Visita #{{ numV }}</span>
                   <span class="patient-id-tag">ID #{{ p.id }}</span>
                   <span class="finado-tag" *ngIf="p.estaFinado"><i class="fas fa-skull"></i> FINADO</span>
                   <span class="conflict-tag" *ngIf="p.tieneConflicto && !p.estaFinado">
@@ -552,6 +552,12 @@
                 <option value="media">Media</option>
                 <option value="alta">Alta</option>
               </select>
+            </div>
+            <div class="config-item">
+              <label><i class="fas fa-hashtag"></i> N.º Visita (opcional)</label>
+              <input type="number" min="1" max="99" class="form-control-custom" placeholder="Ej. 3 (opcional)"
+                [value]="p.numVisita ?? ''"
+                (change)="actualizarConfiguracionPaciente(p.id, 'numVisita', $any($event.target).value ? +$any($event.target).value : null)" />
             </div>
             <div class="config-item">
               <label><i class="fas fa-comment-dots"></i> Notas / Motivo</label>
@@ -890,7 +896,7 @@
                   <span>{{ obtenerDireccionVisible(p) }}</span>
                 </div>
                 <div class="patient-search-meta">
-                  <span class="visit-num-pill"><i class="fas fa-stethoscope"></i> Visita #{{ obtenerNumeroVisitaCalendario(p) }}</span>
+                  <span class="visit-num-pill" *ngIf="obtenerNumeroVisitaCalendario(p) as numV"><i class="fas fa-stethoscope"></i> Visita #{{ numV }}</span>
                   <span class="meta-tag meta-zona" *ngIf="esColoniaReal(p.zonaTrabajo) && p.zonaTrabajo !== p.colonia">
                     <i class="fas fa-location-crosshairs"></i> {{ p.zonaTrabajo }}
                   </span>
@@ -950,7 +956,7 @@
               <div class="header-patient-meta">
                 <span class="order-badge-pro">#{{ idx + 1 }}</span>
                 <span class="patient-title-pro">{{ item.paciente.nombreCompleto || item.paciente.nombre }}</span>
-                <span class="visit-num-pill"><i class="fas fa-stethoscope"></i> Visita #{{ obtenerNumeroVisitaCalendario(item.paciente) }}</span>
+                <span class="visit-num-pill" *ngIf="obtenerNumeroVisitaCalendario(item) as numV"><i class="fas fa-stethoscope"></i> Visita #{{ numV }}</span>
                 <span class="patient-address-line inline-card">
                   <i class="fas fa-map-marker-alt"></i>
                   <span>{{ obtenerDireccionVisible(item.paciente) }}</span>
@@ -1008,6 +1014,15 @@
                   <option value="alta">Alta</option>
                   <option value="urgente">Urgente</option>
                 </select>
+              </div>
+
+              <!-- 4. N.º de Visita (Opcional) -->
+              <div class="ctrl-group ctrl-visita">
+                <label>
+                  <i class="fas fa-hashtag"></i> N.º Visita:
+                  <span class="badge-opt">Opcional</span>
+                </label>
+                <input type="number" min="1" max="99" class="input-field-pro" [(ngModel)]="item.numVisita" placeholder="Ej. 3" />
               </div>
 
               <!-- 4. Mensaje / Nota Particular -->
