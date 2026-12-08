@@ -7,6 +7,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router, ActivatedRoute } from '@angular/router';
 import Swal from 'sweetalert2';
 import { environment } from '../../../environments/environment';
+import { descomponerDireccion, normalizarCalleKey, normalizarTextoPlano, compararNumeroCasa } from '../../utils/direccion.util';
 
 interface VisitaProgramada {
     id: number;
@@ -57,6 +58,7 @@ export class CalendarioPageComponent implements OnInit {
     sugerenciasPacientes: any[] = [];
     busquedaPaciente: string = '';
     mostrarSugerencias: boolean = false;
+    filtroCalleProgramar: string = 'todas';
 
     private todosLosPacientes: any[] = [];
 
@@ -107,6 +109,7 @@ export class CalendarioPageComponent implements OnInit {
     // ⭐ ASIGNACIÓN DE PACIENTES A DÍAS/SEMANAS SELECCIONADAS
     mostrarModalAsignarPacientes: boolean = false;
     busquedaPacienteAsignar: string = '';
+    filtroCalleAsignar: string = 'todas';
     mensajeGlobalAsignar: string = '';
     pacientesParaAsignarSeleccionados: {
         id: number;
@@ -661,38 +664,145 @@ export class CalendarioPageComponent implements OnInit {
         this.mostrarModalProgramar = false;
         this.pacientesSeleccionados = [];
         this.busquedaPaciente = '';
+        this.filtroCalleProgramar = 'todas';
         this.sugerenciasPacientes = [];
         this.mostrarSugerencias = false;
         this.pacienteDesdeMapa = null;
         this.cdr.detectChanges();
     }
 
+    /** Calles únicas normalizadas (sin referencias) para filtrar pacientes al agendar */
+    get callesDisponiblesCalendario(): { key: string; label: string; count: number }[] {
+        const mapa = new Map<string, { label: string; count: number }>();
+        for (const p of this.todosLosPacientes) {
+            if (p.finado || p.estatus === 'FINADO') continue;
+            const info = descomponerDireccion(p);
+            if (!info.calleNormalizada) continue;
+            const existente = mapa.get(info.calleNormalizada);
+            if (existente) {
+                existente.count++;
+            } else {
+                mapa.set(info.calleNormalizada, { label: info.calle, count: 1 });
+            }
+        }
+        return Array.from(mapa.entries())
+            .map(([key, val]) => ({ key, label: val.label, count: val.count }))
+            .sort((a, b) => a.label.localeCompare(b.label, 'es'));
+    }
+
+    /** Devuelve "CALLE #NUM" limpio (sin referencias) para mostrar en resultados */
+    obtenerCalleYNumero(p: any): string {
+        const info = descomponerDireccion(p);
+        if (!info.calle) return p?.colonia || 'Sin calle';
+        return info.numero ? `${info.calle} #${info.numero}` : info.calle;
+    }
+
+    /** Filtra pacientes por calle exacta (desplegable) y/o búsqueda de texto o calle (p. ej. "calle zinc") */
+    private filtrarPacientesPorCalleYTexto(filtroCalle: string, textoBusqueda: string): any[] {
+        const textoTrim = (textoBusqueda || '').trim();
+        const textoLower = textoTrim.toLowerCase();
+        const textoPlano = normalizarTextoPlano(textoTrim);
+        const calleQuery = normalizarCalleKey(textoTrim);
+        const hayFiltroCalle = Boolean(filtroCalle && filtroCalle !== 'todas');
+
+        const resultados = this.todosLosPacientes.filter((p: any) => {
+            if (p.finado || p.estatus === 'FINADO') return false;
+            const info = descomponerDireccion(p);
+
+            if (hayFiltroCalle && info.calleNormalizada !== filtroCalle) {
+                return false;
+            }
+            if (!textoTrim) {
+                return true;
+            }
+
+            const nombre = (p.nombreCompleto || p.nombre || '').toLowerCase();
+            const idStr = String(p.id || '');
+            const curp = (p.curp || '').toLowerCase();
+            const col = (p.colonia || '').toLowerCase();
+
+            const coincideCampo = nombre.includes(textoLower) || idStr.includes(textoTrim) || curp.includes(textoLower) || col.includes(textoLower);
+            const coincideCalle = (textoPlano.length > 0 && info.calleNormalizada.includes(textoPlano))
+                || (calleQuery.length > 0 && info.calleNormalizada.includes(calleQuery));
+
+            return coincideCampo || coincideCalle;
+        });
+
+        if (hayFiltroCalle || calleQuery.length >= 2) {
+            return resultados.sort((a: any, b: any) => {
+                const infoA = descomponerDireccion(a);
+                const infoB = descomponerDireccion(b);
+                const cmpCalle = infoA.calleNormalizada.localeCompare(infoB.calleNormalizada, 'es');
+                if (cmpCalle !== 0) return cmpCalle;
+                return compararNumeroCasa(infoA.numero, infoB.numero);
+            });
+        }
+
+        return resultados;
+    }
+
     onBusquedaPacienteChange() {
         const busqueda = this.busquedaPaciente?.trim() || '';
+        const hayFiltroCalle = this.filtroCalleProgramar && this.filtroCalleProgramar !== 'todas';
 
-        if (busqueda.length === 0) {
+        if (!hayFiltroCalle && busqueda.length === 0) {
             this.sugerenciasPacientes = [];
             this.mostrarSugerencias = false;
             this.cdr.detectChanges();
             return;
         }
 
-        const busquedaLower = busqueda.toLowerCase();
+        this.sugerenciasPacientes = this.filtrarPacientesPorCalleYTexto(this.filtroCalleProgramar, busqueda);
+        this.mostrarSugerencias = true;
+        this.cdr.detectChanges();
+    }
 
-        this.sugerenciasPacientes = this.todosLosPacientes.filter((p: any) => {
-            const nombre = (p.nombreCompleto || p.nombre || '').toLowerCase();
-            const id = String(p.id || '');
-            const curp = (p.curp || '').toLowerCase();
-            const col = (p.colonia || '').toLowerCase();
-            const dir = (p.direccion || '').toLowerCase();
-            return nombre.includes(busquedaLower) || id.includes(busqueda) || curp.includes(busquedaLower) || col.includes(busquedaLower) || dir.includes(busquedaLower);
-        });
+    /** Agrega a la lista de visitas todos los pacientes visibles del filtro actual */
+    agregarTodosSugeridos() {
+        if (!this.sugerenciasPacientes.length) return;
+        let agregados = 0;
 
-        if (this.sugerenciasPacientes.length > 15) {
-            this.sugerenciasPacientes = this.sugerenciasPacientes.slice(0, 15);
+        let fechaSeleccionada = this.obtenerFechaLocal();
+        if (this.diaSeleccionado !== null) {
+            const fecha = new Date(this.anioActual, this.mesActual, this.diaSeleccionado);
+            const anio = fecha.getFullYear();
+            const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+            const dia = String(fecha.getDate()).padStart(2, '0');
+            fechaSeleccionada = `${anio}-${mes}-${dia}`;
         }
 
-        this.mostrarSugerencias = true;
+        for (const paciente of this.sugerenciasPacientes) {
+            if (this.pacientesSeleccionados.some(p => p.id === paciente.id)) continue;
+            const nuevoPaciente: PacienteSeleccionado = {
+                id: paciente.id,
+                nombreCompleto: paciente.nombreCompleto || paciente.nombre || 'Paciente',
+                curp: paciente.curp || '',
+                colonia: paciente.colonia || 'Sin colonia',
+                direccion: paciente.direccion || '',
+                telefono: paciente.telefono || '',
+                fecha: fechaSeleccionada,
+                hora: this.obtenerHoraActual(),
+                prioridad: 'media',
+                notas: '',
+                tieneConflicto: false,
+                mensajeConflicto: '',
+                estaFinado: paciente.estatus === 'FINADO' || paciente.finado === true
+            };
+            this.verificarConflictos(nuevoPaciente);
+            this.pacientesSeleccionados.push(nuevoPaciente);
+            agregados++;
+        }
+
+        if (agregados > 0) {
+            this.mostrarToast('Pacientes agregados', `Se agregaron ${agregados} paciente(s) de la calle/búsqueda`, 'success');
+        } else {
+            this.mostrarToast('Sin cambios', 'Todos los pacientes mostrados ya estaban en la lista', 'info');
+        }
+
+        this.busquedaPaciente = '';
+        this.filtroCalleProgramar = 'todas';
+        this.sugerenciasPacientes = [];
+        this.mostrarSugerencias = false;
         this.cdr.detectChanges();
     }
 
@@ -2052,6 +2162,7 @@ export class CalendarioPageComponent implements OnInit {
         this.diaEspecificoAsignar = lista.length > 0 ? lista[0].fechaStr : '';
         this.diaGlobalSeleccionado = '';
         this.busquedaPacienteAsignar = '';
+        this.filtroCalleAsignar = 'todas';
         this.mensajeGlobalAsignar = '';
         this.pacientesParaAsignarSeleccionados = [];
         this.horaBaseAsignar = '';
@@ -2082,18 +2193,45 @@ export class CalendarioPageComponent implements OnInit {
     }
 
     get pacientesFiltradosParaAsignar(): any[] {
-        const q = (this.busquedaPacienteAsignar || '').toLowerCase().trim();
+        const resultados = this.filtrarPacientesPorCalleYTexto(this.filtroCalleAsignar, this.busquedaPacienteAsignar);
+        const sinFiltros = (!this.filtroCalleAsignar || this.filtroCalleAsignar === 'todas') && !(this.busquedaPacienteAsignar || '').trim();
+        return sinFiltros ? resultados.slice(0, 15) : resultados;
+    }
 
-        return this.todosLosPacientes.filter(p => {
-            if (p.finado) return false;
-            if (!q) return true;
-            const nom = (p.nombreCompleto || p.nombre || '').toLowerCase();
-            const idStr = String(p.id || '');
-            const curp = (p.curp || '').toLowerCase();
-            const col = (p.colonia || '').toLowerCase();
-            const dir = (p.direccion || '').toLowerCase();
-            return nom.includes(q) || idStr.includes(q) || curp.includes(q) || col.includes(q) || dir.includes(q);
-        }).slice(0, 15);
+    /** Agrega a la tanda semanal todos los pacientes visibles del filtro por calle/búsqueda */
+    agregarTodosTandaFiltrados() {
+        const lista = this.pacientesFiltradosParaAsignar;
+        if (!lista.length) return;
+        let agregados = 0;
+        const fechaInicial = this.diaGlobalSeleccionado || '';
+
+        for (const p of lista) {
+            if (this.pacientesParaAsignarSeleccionados.some(x => x.id === p.id)) continue;
+            this.pacientesParaAsignarSeleccionados.push({
+                id: p.id,
+                paciente: p,
+                fechaStr: fechaInicial,
+                hora: '',
+                prioridad: '',
+                notas: '',
+                nombre: p.nombreCompleto || p.nombre,
+                telefono: p.telefono || '',
+                telefonoLimpio: (p.telefono || '').replace(/\D/g, ''),
+                colonia: p.colonia || '',
+                estadoMensaje: ''
+            });
+            agregados++;
+        }
+
+        if (agregados > 0) {
+            this.mostrarToast('Pacientes agregados', `Se agregaron ${agregados} paciente(s) a la tanda`, 'success');
+        } else {
+            this.mostrarToast('Sin cambios', 'Todos los pacientes mostrados ya estaban en la tanda', 'info');
+        }
+
+        this.busquedaPacienteAsignar = '';
+        this.filtroCalleAsignar = 'todas';
+        this.cdr.detectChanges();
     }
 
     agregarPacienteALaTanda(p: any) {

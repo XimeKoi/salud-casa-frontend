@@ -405,26 +405,43 @@
 
     <div class="dialog-body schedule-modal-scroll">
 
-      <!-- ⭐ BUSCADOR DE PACIENTES AL INICIO (SIN NECESIDAD DE SCROLL) -->
+      <!-- ⭐ BUSCADOR DE PACIENTES AL INICIO (POR CALLE, NOMBRE, COLONIA O CURP) -->
       <div class="patient-search-section">
         <label class="search-title-label">
           <i class="fas fa-magnifying-glass"></i> Buscar y Agregar Paciente
-          <span class="search-hint">Escribe nombre, colonia, CURP o ID del padrón</span>
+          <span class="search-hint">Filtra por calle exacta (ej. Zinc) o busca por nombre, colonia, CURP o ID</span>
         </label>
-        <div class="search-input-wrap">
-          <i class="fas fa-search search-lead-icon"></i>
-          <input type="text" class="search-text-input has-lead-icon"
-            placeholder="Ej: Carlos Eduardo, Zona Centro, 78001..." [(ngModel)]="busquedaPaciente"
-            (input)="onBusquedaPacienteChange()" autocomplete="off" />
-          <button class="btn-clear-search-text" *ngIf="busquedaPaciente"
-            (click)="busquedaPaciente = ''; sugerenciasPacientes = []; mostrarSugerencias = false" title="Limpiar">
-            <i class="fas fa-xmark"></i>
-          </button>
+        <div class="search-street-controls-row">
+          <div class="street-select-wrap">
+            <i class="fas fa-road street-lead-icon"></i>
+            <select class="street-select-input" [(ngModel)]="filtroCalleProgramar" (change)="onBusquedaPacienteChange()">
+              <option value="todas">Todas las calles ({{ callesDisponiblesCalendario.length }})</option>
+              <option *ngFor="let c of callesDisponiblesCalendario" [value]="c.key">
+                {{ c.label }} ({{ c.count }})
+              </option>
+            </select>
+          </div>
+          <div class="search-input-wrap">
+            <i class="fas fa-search search-lead-icon"></i>
+            <input type="text" class="search-text-input has-lead-icon"
+              placeholder="Ej: Calle Zinc, Carlos Eduardo, Hidalgo..." [(ngModel)]="busquedaPaciente"
+              (input)="onBusquedaPacienteChange()" autocomplete="off" />
+            <button class="btn-clear-search-text" *ngIf="busquedaPaciente || filtroCalleProgramar !== 'todas'"
+              (click)="busquedaPaciente = ''; filtroCalleProgramar = 'todas'; sugerenciasPacientes = []; mostrarSugerencias = false" title="Limpiar">
+              <i class="fas fa-xmark"></i>
+            </button>
+          </div>
         </div>
 
         <!-- Sugerencias Amplias con Diseño Visual Rico y Colorido -->
         <div class="suggestions-flyout"
-          *ngIf="mostrarSugerencias && sugerenciasPacientes.length > 0 && busquedaPaciente.length > 0">
+          *ngIf="mostrarSugerencias && sugerenciasPacientes.length > 0 && (busquedaPaciente.length > 0 || filtroCalleProgramar !== 'todas')">
+          <div class="suggestions-flyout-bar">
+            <span><strong>{{ sugerenciasPacientes.length }}</strong> paciente(s) encontrados</span>
+            <button type="button" class="btn-add-all-street" *ngIf="sugerenciasPacientes.length > 1" (click)="agregarTodosSugeridos()">
+              <i class="fas fa-users-plus"></i> + Agregar todos ({{ sugerenciasPacientes.length }})
+            </button>
+          </div>
           <div class="suggestion-row" *ngFor="let p of sugerenciasPacientes" (click)="agregarPacienteSeleccionado(p)">
             <div class="suggestion-avatar" [class.finado]="p.estaFinado">
               <span>{{ obtenerIniciales(p.nombreCompleto || p.nombre || 'P') }}</span>
@@ -435,9 +452,12 @@
                 <span *ngIf="p.estaFinado" class="badge-finado-pill"><i class="fas fa-skull"></i> FINADO</span>
               </div>
               <div class="patient-meta-badges">
+                <span class="meta-pill pill-street" *ngIf="obtenerCalleYNumero(p)">
+                  <i class="fas fa-road"></i> {{ obtenerCalleYNumero(p) }}
+                </span>
+                <span class="meta-pill pill-colonia" *ngIf="p.colonia"><i class="fas fa-location-dot"></i> {{ p.colonia }}</span>
                 <span class="meta-pill pill-id"><i class="fas fa-hashtag"></i> ID {{ p.id }}</span>
                 <span class="meta-pill pill-curp" *ngIf="p.curp"><i class="fas fa-id-card"></i> {{ p.curp }}</span>
-                <span class="meta-pill pill-colonia" *ngIf="p.colonia"><i class="fas fa-location-dot"></i> {{ p.colonia }}</span>
               </div>
             </div>
             <button type="button" class="suggestion-add-btn" *ngIf="!p.estaFinado" title="Agregar paciente a la programación">
@@ -448,10 +468,10 @@
         </div>
 
         <div class="suggestions-flyout"
-          *ngIf="mostrarSugerencias && sugerenciasPacientes.length === 0 && busquedaPaciente.length > 0">
+          *ngIf="mostrarSugerencias && sugerenciasPacientes.length === 0 && (busquedaPaciente.length > 0 || filtroCalleProgramar !== 'todas')">
           <div class="suggestion-empty-state">
             <i class="fas fa-search"></i>
-            <span>No se encontró ningún paciente con "{{ busquedaPaciente }}"</span>
+            <span>No se encontró ningún paciente con "{{ busquedaPaciente || filtroCalleProgramar }}"</span>
           </div>
         </div>
       </div>
@@ -818,22 +838,40 @@
       <div class="search-catalog-panel-pro">
         <div class="search-header-row">
           <label class="panel-section-label">
-            <i class="fas fa-magnifying-glass text-primary"></i> Buscar y Agregar Pacientes:
+            <i class="fas fa-magnifying-glass text-primary"></i> Buscar y Agregar Pacientes (o filtrar por calle):
           </label>
-          <span class="search-results-badge" *ngIf="busquedaPacienteAsignar.trim().length > 0">
-            <i class="fas fa-users"></i> {{ pacientesFiltradosParaAsignar.length }} encontrado(s)
-          </span>
+          <div class="search-header-actions" *ngIf="busquedaPacienteAsignar.trim().length > 0 || filtroCalleAsignar !== 'todas'">
+            <span class="search-results-badge">
+              <i class="fas fa-users"></i> {{ pacientesFiltradosParaAsignar.length }} encontrado(s)
+            </span>
+            <button type="button" class="btn-add-all-street" *ngIf="pacientesFiltradosParaAsignar.length > 1"
+              (click)="agregarTodosTandaFiltrados()">
+              <i class="fas fa-plus-circle"></i> Agregar todos
+            </button>
+          </div>
         </div>
 
-        <div class="search-bar-pro">
-          <i class="fas fa-search input-search-icon"></i>
-          <input type="text" class="input-search-pro" [(ngModel)]="busquedaPacienteAsignar"
-            placeholder="Escribe el nombre, CURP o colonia del paciente para agregarlo..." />
-          <button type="button" class="btn-clear-search-pro" *ngIf="busquedaPacienteAsignar" (click)="busquedaPacienteAsignar = ''" title="Limpiar búsqueda">&times;</button>
+        <div class="search-street-controls-row pro">
+          <div class="street-select-wrap">
+            <i class="fas fa-road street-lead-icon"></i>
+            <select class="street-select-input" [(ngModel)]="filtroCalleAsignar">
+              <option value="todas">Todas las calles ({{ callesDisponiblesCalendario.length }})</option>
+              <option *ngFor="let c of callesDisponiblesCalendario" [value]="c.key">
+                {{ c.label }} ({{ c.count }})
+              </option>
+            </select>
+          </div>
+          <div class="search-bar-pro">
+            <i class="fas fa-search input-search-icon"></i>
+            <input type="text" class="input-search-pro" [(ngModel)]="busquedaPacienteAsignar"
+              placeholder="Escribe calle (ej. Zinc), nombre, CURP o colonia..." />
+            <button type="button" class="btn-clear-search-pro" *ngIf="busquedaPacienteAsignar || filtroCalleAsignar !== 'todas'"
+              (click)="busquedaPacienteAsignar = ''; filtroCalleAsignar = 'todas'" title="Limpiar búsqueda">&times;</button>
+          </div>
         </div>
 
         <!-- Resultados de búsqueda rápidos -->
-        <div class="search-results-wrapper-pro" *ngIf="busquedaPacienteAsignar.trim().length > 0">
+        <div class="search-results-wrapper-pro" *ngIf="busquedaPacienteAsignar.trim().length > 0 || filtroCalleAsignar !== 'todas'">
           <div class="search-results-grid-pro" *ngIf="pacientesFiltradosParaAsignar.length > 0">
             <div *ngFor="let p of pacientesFiltradosParaAsignar" class="patient-search-chip" [class.already-added]="estaEnTanda(p.id)">
               <div class="patient-avatar-mini">
@@ -842,6 +880,9 @@
               <div class="patient-search-info">
                 <span class="patient-search-name">{{ p.nombreCompleto || p.nombre }}</span>
                 <div class="patient-search-meta">
+                  <span class="meta-tag meta-street" *ngIf="obtenerCalleYNumero(p)">
+                    <i class="fas fa-road"></i> {{ obtenerCalleYNumero(p) }}
+                  </span>
                   <span class="meta-tag meta-col" *ngIf="esColoniaReal(p.colonia)">
                     <i class="fas fa-location-dot"></i> {{ p.colonia }}
                   </span>
