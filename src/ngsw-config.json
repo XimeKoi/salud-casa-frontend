@@ -27,5 +27,19 @@
                 ]
             }
         }
+    ],
+    "dataGroups": [
+        {
+            "name": "api-offline-fallback",
+            "urls": [
+                "https://salud-casa-backend-production.up.railway.app/api/**"
+            ],
+            "cacheConfig": {
+                "maxSize": 120,
+                "maxAge": "3d",
+                "timeout": "4s",
+                "strategy": "freshness"
+            }
+        }
     ]
 }

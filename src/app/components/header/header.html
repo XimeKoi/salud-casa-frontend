@@ -33,10 +33,18 @@
 
   <!-- Botones de Navegación y Accesos Rápidos -->
   <div class="header-right-area">
-    <!-- Indicador de Red Online/Offline -->
-    <div class="network-badge" [class.offline]="!isOnline" [title]="isOnline ? 'Conexión activa con el servidor' : 'Modo sin conexión: Trabajando con datos guardados'">
+    <!-- Indicador de Red Online/Offline + Pendientes -->
+    <div class="network-badge" [class.offline]="!isOnline"
+      (click)="sincronizarPendientesAhora()"
+      [style.cursor]="isOnline && offlineSync.pendientesCount > 0 ? 'pointer' : 'default'"
+      [title]="isOnline ? (offlineSync.pendientesCount > 0 ? 'Clic para sincronizar ' + offlineSync.pendientesCount + ' cambio(s) pendiente(s)' : 'Conexión activa con el servidor') : 'Modo sin conexión: Trabajando con datos guardados'">
       <span class="status-dot"></span>
-      <span class="status-text">{{ isOnline ? 'En línea' : 'Sin conexión' }}</span>
+      <span class="status-text">
+        {{ isOnline ? 'En línea' : 'Sin conexión' }}
+        <ng-container *ngIf="offlineSync.pendientesCount > 0">
+          · {{ offlineSync.pendientesCount }} pend.
+        </ng-container>
+      </span>
     </div>
     <!-- Acceso al Panel Distrital cuando el rol es Distrital -->
     <button class="btn-nav btn-distrital" *ngIf="isDistrital" (click)="navigateTo('distrital-dashboard')" title="Tablero Distrital">

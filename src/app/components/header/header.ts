@@ -7,6 +7,7 @@ import { MenuService } from '../../services/menu.service';
 import { NotificacionesService } from '../../services/notificaciones.service';
 import { limpiarCachesSensiblesAlSalir } from '../../utils/security.util';
 import { EnlaceService } from '../../services/enlace.service';
+import { OfflineSyncService } from '../../services/offline-sync.service';
 
 @Component({
   selector: 'app-header',
@@ -40,6 +41,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     public menuService: MenuService,
     private notificacionesService: NotificacionesService,
     private enlaceService: EnlaceService,
+    public offlineSync: OfflineSyncService,
     private cdr: ChangeDetectorRef
   ) {
     this.calcularEsRutaMapa();
@@ -108,6 +110,11 @@ export class HeaderComponent implements OnInit, OnDestroy {
     } else {
       alert('Para instalar en tu celular o tablet: abre el enlace en Chrome, toca los 3 puntos (⋮) arriba a la derecha y selecciona "Instalar aplicación".');
     }
+  }
+
+  sincronizarPendientesAhora(): void {
+    if (!this.isOnline) return;
+    this.offlineSync.procesarCola();
   }
 
   ngOnDestroy() {
