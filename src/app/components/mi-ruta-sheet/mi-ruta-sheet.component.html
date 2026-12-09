@@ -254,9 +254,23 @@
             class="select-colonia-input"
             [(ngModel)]="coloniaSeleccionada"
             (change)="onColoniaChange()">
-            <option value="">🏙️ Todas las Zonas / Colonias (Ver padrón general)</option>
+            <option value="">🏙️ Todas las Zonas / Colonias</option>
             <option *ngFor="let c of coloniasDisponibles" [value]="c.nombre">
               {{ c.nombre }} ({{ c.total }} pacientes)
+            </option>
+          </select>
+        </div>
+
+        <!-- Selector desplegable de calle -->
+        <div class="select-colonia-wrap">
+          <i class="fas fa-road select-icon"></i>
+          <select
+            class="select-colonia-input"
+            [(ngModel)]="calleSeleccionada"
+            (change)="onCalleChange()">
+            <option value="">🛣️ Todas las Calles ({{ callesDisponibles.length }})</option>
+            <option *ngFor="let c of callesDisponibles" [value]="c.key">
+              {{ c.label }} ({{ c.total }})
             </option>
           </select>
         </div>
@@ -269,12 +283,12 @@
             class="input-buscar-modal"
             [(ngModel)]="busquedaQuery"
             (input)="onBusquedaChange()"
-            placeholder="Buscar por nombre, CURP o calle..." />
+            placeholder="Buscar calle (ej. Calle Zinc), nombre o CURP..." />
           <button
             type="button"
             class="btn-clear-modal-search"
-            *ngIf="busquedaQuery"
-            (click)="busquedaQuery = ''; onBusquedaChange()">
+            *ngIf="busquedaQuery || calleSeleccionada"
+            (click)="busquedaQuery = ''; calleSeleccionada = ''; onBusquedaChange()">
             <i class="fas fa-times"></i>
           </button>
         </div>
@@ -330,8 +344,18 @@
     <!-- Lista de resultados de la zona -->
     <div class="search-results-grid" *ngIf="!cargandoPacientesBusqueda">
       <div class="results-header-info">
-        <span>Mostrando <strong>{{ pacientesEncontrados.length }}</strong> pacientes</span>
-        <span *ngIf="coloniaSeleccionada">en <strong>{{ coloniaSeleccionada }}</strong></span>
+        <div class="results-count-text">
+          <span>Mostrando <strong>{{ pacientesEncontrados.length }}</strong> pacientes</span>
+          <span *ngIf="coloniaSeleccionada"> en <strong>{{ coloniaSeleccionada }}</strong></span>
+        </div>
+        <button
+          type="button"
+          class="btn-add-all-street-ruta"
+          *ngIf="(calleSeleccionada || busquedaQuery.trim().length > 0) && pacientesEncontrados.length > 1"
+          (click)="agregarTodosFiltradosARuta()">
+          <i class="fas fa-users-plus"></i>
+          <span>+ Agregar todos ({{ pacientesEncontrados.length }})</span>
+        </button>
       </div>
 
       <div
@@ -352,7 +376,7 @@
 
           <p class="sp-address">
             <i class="fas fa-location-dot"></i>
-            <span>{{ p.direccion || 'Sin dirección registrada' }}</span>
+            <span>{{ obtenerDireccionVisible(p) }}</span>
           </p>
 
           <p class="sp-meta" *ngIf="p.telefono || p.curp">

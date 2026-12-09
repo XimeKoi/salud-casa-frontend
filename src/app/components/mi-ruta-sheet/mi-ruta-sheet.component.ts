@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { VisitasHoyService, PacientePlanHoy, JornadaHistorial } from '../../services/visitas-hoy.service';
 import { PacientesMapService } from '../../services/pacientes-map.service';
+import { descomponerDireccion, normalizarCalleKey, normalizarTextoPlano, compararNumeroCasa } from '../../utils/direccion.util';
 import Swal from 'sweetalert2';
 
 @Component({
@@ -29,9 +30,11 @@ export class MiRutaSheetComponent implements OnInit, OnDestroy {
   pacientesEncontrados: any[] = [];
   cargandoPacientesBusqueda: boolean = false;
 
-  // Filtro por Zonas / Colonias
+  // Filtro por Zonas / Colonias y Calles
   coloniaSeleccionada: string = '';
   coloniasDisponibles: { nombre: string; total: number }[] = [];
+  calleSeleccionada: string = '';
+  callesDisponibles: { key: string; label: string; total: number }[] = [];
 
   // Historial desplegable
   jornadaExpandidaId: string | null = null;
@@ -150,6 +153,7 @@ export class MiRutaSheetComponent implements OnInit, OnDestroy {
         this.todosPacientes = lista || [];
         this.cargandoPacientesBusqueda = false;
         this.extraerColoniasDisponibles();
+        this.extraerCallesDisponibles();
         this.filtrarPacientesParaBusqueda();
         this.cdr.markForCheck();
       },
@@ -174,6 +178,44 @@ export class MiRutaSheetComponent implements OnInit, OnDestroy {
     this.coloniasDisponibles = Array.from(mapa.entries())
       .map(([nombre, total]) => ({ nombre, total }))
       .sort((a, b) => b.total - a.total); // Las colonias con más pacientes primero
+  }
+
+  private extraerCallesDisponibles() {
+    const mapa = new Map<string, { label: string; total: number }>();
+    const colSel = (this.coloniaSeleccionada || '').trim().toUpperCase();
+
+    this.todosPacientes.forEach((p: any) => {
+      if (colSel) {
+        const colP = (p.colonia || this.extraerColoniaTexto(p.direccion) || '').trim().toUpperCase();
+        if (!colP.includes(colSel)) return;
+      }
+      const info = descomponerDireccion(p);
+      if (!info.calleNormalizada) return;
+      const prev = mapa.get(info.calleNormalizada);
+      if (prev) {
+        prev.total++;
+      } else {
+        mapa.set(info.calleNormalizada, { label: info.calle, total: 1 });
+      }
+    });
+
+    this.callesDisponibles = Array.from(mapa.entries())
+      .map(([key, v]) => ({ key, label: v.label, total: v.total }))
+      .sort((a, b) => a.label.localeCompare(b.label, 'es'));
+  }
+
+  obtenerDireccionVisible(p: any): string {
+    if (!p) return 'Sin dirección registrada';
+    const info = descomponerDireccion(p);
+    const calleNum = info.calle
+      ? (info.numero ? `${info.calle} #${info.numero}` : info.calle)
+      : '';
+    const col = info.colonia && info.colonia !== 'Sin colonia'
+      ? info.colonia
+      : (p.colonia && p.colonia !== 'Sin colonia' ? p.colonia : '');
+    if (calleNum) return col ? `${calleNum}, ${col}` : calleNum;
+    const sinRefs = typeof p.direccion === 'string' ? p.direccion.split('| Refs.:')[0].trim() : '';
+    return sinRefs || col || 'Sin dirección registrada';
   }
 
   extraerColoniaTexto(dir: string): string {
@@ -220,11 +262,19 @@ export class MiRutaSheetComponent implements OnInit, OnDestroy {
   }
 
   onColoniaChange() {
+    this.calleSeleccionada = '';
+    this.extraerCallesDisponibles();
     this.filtrarPacientesParaBusqueda();
   }
 
   seleccionarColonia(colonia: string) {
     this.coloniaSeleccionada = this.coloniaSeleccionada === colonia ? '' : colonia;
+    this.calleSeleccionada = '';
+    this.extraerCallesDisponibles();
+    this.filtrarPacientesParaBusqueda();
+  }
+
+  onCalleChange() {
     this.filtrarPacientesParaBusqueda();
   }
 
@@ -233,8 +283,12 @@ export class MiRutaSheetComponent implements OnInit, OnDestroy {
   }
 
   private filtrarPacientesParaBusqueda() {
-    const q = (this.busquedaQuery || '').trim().toUpperCase();
+    const qRaw = (this.busquedaQuery || '').trim();
+    const q = qRaw.toUpperCase();
+    const qPlano = normalizarTextoPlano(qRaw);
+    const qCalle = normalizarCalleKey(qRaw);
     const colSel = (this.coloniaSeleccionada || '').trim().toUpperCase();
+    const calleSel = (this.calleSeleccionada || '').trim();
 
     let filtrados = this.todosPacientes;
 
@@ -246,20 +300,69 @@ export class MiRutaSheetComponent implements OnInit, OnDestroy {
       });
     }
 
-    // Filtro por texto si hay búsqueda
+    // Filtro exacto por calle si hay una seleccionada (sin referencias)
+    if (calleSel) {
+      filtrados = filtrados.filter(p => descomponerDireccion(p).calleNormalizada === calleSel);
+    }
+
+    // Filtro por texto si hay búsqueda (incluye "calle zinc")
     if (q) {
       filtrados = filtrados.filter(p => {
         const nombre = (p.nombre || '').toUpperCase();
         const curp = (p.curp || '').toUpperCase();
-        const dir = (p.direccion || '').toUpperCase();
         const colP = (p.colonia || this.extraerColoniaTexto(p.direccion) || '').toUpperCase();
         const tel = (p.telefono || p.telefonoCelular || '').toUpperCase();
-        return nombre.includes(q) || curp.includes(q) || dir.includes(q) || colP.includes(q) || tel.includes(q);
+        const info = descomponerDireccion(p);
+        const coincideCalle = (qPlano.length > 0 && info.calleNormalizada.includes(qPlano))
+          || (qCalle.length > 0 && info.calleNormalizada.includes(qCalle));
+        return nombre.includes(q) || curp.includes(q) || colP.includes(q) || tel.includes(q) || coincideCalle;
       });
     }
 
-    // Si no hay búsqueda ni filtro de colonia, limitar a primeros 30 para rendimiento
-    this.pacientesEncontrados = (colSel || q) ? filtrados : filtrados.slice(0, 30);
+    if (calleSel || qCalle.length >= 2) {
+      filtrados = [...filtrados].sort((a, b) => {
+        const infoA = descomponerDireccion(a);
+        const infoB = descomponerDireccion(b);
+        const cmpCalle = infoA.calleNormalizada.localeCompare(infoB.calleNormalizada, 'es');
+        if (cmpCalle !== 0) return cmpCalle;
+        return compararNumeroCasa(infoA.numero, infoB.numero);
+      });
+    }
+
+    // Si no hay búsqueda ni filtro de colonia/calle, limitar a primeros 30 para rendimiento
+    this.pacientesEncontrados = (colSel || calleSel || q) ? filtrados : filtrados.slice(0, 30);
+  }
+
+  agregarTodosFiltradosARuta() {
+    const pendientes = this.pacientesEncontrados.filter(p => !this.estaEnPlan(Number(p.id)));
+    if (pendientes.length === 0) {
+      Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: 'info',
+        title: 'Todos los pacientes mostrados ya están en tu lista',
+        showConfirmButton: false,
+        timer: 2000
+      });
+      return;
+    }
+
+    let agregados = 0;
+    pendientes.forEach(p => {
+      if (this.visitasHoyService.agregarPaciente(p)) {
+        agregados++;
+      }
+    });
+
+    Swal.fire({
+      toast: true,
+      position: 'top-end',
+      icon: 'success',
+      title: `¡${agregados} paciente(s) agregados a tu ruta!`,
+      showConfirmButton: false,
+      timer: 2200
+    });
+    this.cdr.markForCheck();
   }
 
   agregarZonaCompleta(nombreColonia: string, maxCantidad: number = 12) {

@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { PwaUpdateService } from './services/pwa-update.service';
+import { OfflineSyncService } from './services/offline-sync.service';
 
 @Component({
   selector: 'app-root',
@@ -12,6 +13,7 @@ import { PwaUpdateService } from './services/pwa-update.service';
 })
 export class App implements OnInit {
   private readonly pwaUpdate = inject(PwaUpdateService);
+  private readonly offlineSync = inject(OfflineSyncService);
   protected readonly title = signal('Cuidalia');
   mostrarSplash = signal<boolean>(true);
   splashAnimandoSalida = signal<boolean>(false);
@@ -20,6 +22,7 @@ export class App implements OnInit {
 
   ngOnInit() {
     this.pwaUpdate.init();
+    this.offlineSync.init();
     this.iniciarSecuenciaSplash();
   }
 
