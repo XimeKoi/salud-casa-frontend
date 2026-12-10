@@ -376,7 +376,7 @@
 
                 <div class="ep-fp-section">
                   <label>Colonia ({{ coloniasConConteo.length }})</label>
-                  <select class="ep-fp-select" [(ngModel)]="filtroColonia" (change)="aplicarFiltros()">
+                  <select class="ep-fp-select" [(ngModel)]="filtroColonia" (change)="filtroCalle = 'todas'; aplicarFiltros()">
                     <option value="todas">Todas las colonias</option>
                     <option *ngFor="let col of coloniasConConteo" [value]="col.nombre">{{ col.nombre }} ({{ col.count }})</option>
                   </select>
@@ -387,6 +387,14 @@
                       {{ col.nombre }} <span>{{ col.count }}</span>
                     </button>
                   </div>
+                </div>
+
+                <div class="ep-fp-section">
+                  <label>Calle ({{ callesConConteo.length }})</label>
+                  <select class="ep-fp-select" [(ngModel)]="filtroCalle" (change)="aplicarFiltros()">
+                    <option value="todas">Todas las calles</option>
+                    <option *ngFor="let c of callesConConteo" [value]="c.key">{{ c.label }} ({{ c.count }})</option>
+                  </select>
                 </div>
 
                 <div class="ep-fp-section">

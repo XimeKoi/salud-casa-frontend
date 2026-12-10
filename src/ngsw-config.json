@@ -40,6 +40,20 @@
                 "timeout": "4s",
                 "strategy": "freshness"
             }
+        },
+        {
+            "name": "cdn-offline-cache",
+            "urls": [
+                "https://fonts.googleapis.com/**",
+                "https://fonts.gstatic.com/**",
+                "https://cdn.jsdelivr.net/**",
+                "https://cdn.socket.io/**"
+            ],
+            "cacheConfig": {
+                "maxSize": 60,
+                "maxAge": "30d",
+                "strategy": "performance"
+            }
         }
     ]
 }

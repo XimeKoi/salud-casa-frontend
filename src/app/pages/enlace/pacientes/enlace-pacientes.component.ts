@@ -8,7 +8,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { EnlaceService, EnfermeraResumen } from '../../../services/enlace.service';
 import { PageHeaderNavComponent } from '../../../components/page-header-nav/page-header-nav';
 import { exportarAExcelProfesional } from '../../../utils/excel-exporter.util';
-import { descomponerDireccion } from '../../../utils/direccion.util';
+import { descomponerDireccion, normalizarCalleKey, normalizarTextoPlano, compararNumeroCasa } from '../../../utils/direccion.util';
 
 export interface BarraSegmentoPaciente {
   key: string;
@@ -68,6 +68,7 @@ export class EnlacePacientesComponent implements OnInit {
   filtroPrograma: string = 'todos';
   filtroEstatus: string = 'todos';
   filtroColonia: string = 'todas';
+  filtroCalle: string = 'todas';
   soloConTelefono: boolean = false;
   soloPrioritarios: boolean = false;
   soloConReferencias: boolean = false;
@@ -206,6 +207,7 @@ export class EnlacePacientesComponent implements OnInit {
   get filtrosAvanzadosActivosCount(): number {
     let n = 0;
     if (this.filtroColonia !== 'todas') n++;
+    if (this.filtroCalle !== 'todas') n++;
     if (this.filtroPrograma !== 'todos') n++;
     if (this.soloPrioritarios) n++;
     if (this.soloConTelefono) n++;
@@ -269,6 +271,7 @@ export class EnlacePacientesComponent implements OnInit {
     this.filtroEstatus = 'todos';
     this.filtroPrograma = 'todos';
     this.filtroColonia = 'todas';
+    this.filtroCalle = 'todas';
     this.cargarPacientes();
   }
 
@@ -478,8 +481,27 @@ export class EnlacePacientesComponent implements OnInit {
     this.aplicarFiltros();
   }
 
+  get callesConConteo(): { key: string; label: string; count: number }[] {
+    const map = new Map<string, { label: string; count: number }>();
+    for (const p of this.todosLosPacientes) {
+      if (this.filtroColonia !== 'todas') {
+        const col = (p.colonia || '').trim().toUpperCase();
+        if (col !== this.filtroColonia) continue;
+      }
+      const info = descomponerDireccion(p);
+      if (!info.calleNormalizada) continue;
+      const prev = map.get(info.calleNormalizada);
+      if (prev) prev.count++;
+      else map.set(info.calleNormalizada, { label: info.calle, count: 1 });
+    }
+    return Array.from(map.entries())
+      .map(([key, val]) => ({ key, label: val.label, count: val.count }))
+      .sort((a, b) => a.label.localeCompare(b.label, 'es'));
+  }
+
   seleccionarColoniaChip(colonia: string): void {
     this.filtroColonia = this.filtroColonia === colonia ? 'todas' : colonia;
+    this.filtroCalle = 'todas';
     this.aplicarFiltros();
   }
 
@@ -488,6 +510,7 @@ export class EnlacePacientesComponent implements OnInit {
     this.filtroPrograma = 'todos';
     this.filtroEstatus = 'todos';
     this.filtroColonia = 'todas';
+    this.filtroCalle = 'todas';
     this.soloConTelefono = false;
     this.soloPrioritarios = false;
     this.soloConReferencias = false;
@@ -499,22 +522,27 @@ export class EnlacePacientesComponent implements OnInit {
   aplicarFiltros(): void {
     this.paginaActual = 1;
     const term = this.normalizarTexto(this.searchTerm);
+    const termPlano = normalizarTextoPlano(this.searchTerm);
+    const termCalle = normalizarCalleKey(this.searchTerm);
+    const hayFiltroCalle = this.filtroCalle !== 'todas';
 
     const lista = this.todosLosPacientes.filter(p => {
+      const info = descomponerDireccion(p);
       const matchText = !term ||
         this.normalizarTexto(p.nombreCompleto).includes(term) ||
         this.normalizarTexto(p.curp).includes(term) ||
-        this.normalizarTexto(p.direccion).includes(term) ||
-        this.normalizarTexto(p.calle).includes(term) ||
         this.normalizarTexto(p.colonia).includes(term) ||
-        this.normalizarTexto(p.referencias).includes(term) ||
-        this.normalizarTexto(p.telefono).includes(term);
+        this.normalizarTexto(p.telefono).includes(term) ||
+        (termPlano.length > 0 && info.calleNormalizada.includes(termPlano)) ||
+        (termCalle.length > 0 && info.calleNormalizada.includes(termCalle));
 
       const prog = (p.programa || 'PAM').toUpperCase();
       const matchProg = this.filtroPrograma === 'todos' || prog === this.filtroPrograma;
 
       const col = (p.colonia || '').trim().toUpperCase();
       const matchColonia = this.filtroColonia === 'todas' || col === this.filtroColonia;
+
+      const matchCalle = !hayFiltroCalle || info.calleNormalizada === this.filtroCalle;
 
       let matchEst = true;
       if (this.filtroEstatus === 'NO_ENCONTRADA') {
@@ -527,22 +555,32 @@ export class EnlacePacientesComponent implements OnInit {
       const matchPrio = !this.soloPrioritarios || this.esPrioritario(p) || !!this.obtenerNotaPaciente(p);
       const matchRefs = !this.soloConReferencias || !!this.getReferenciasLimpia(p);
 
-      return matchText && matchProg && matchColonia && matchEst && matchTel && matchPrio && matchRefs;
+      return matchText && matchProg && matchColonia && matchCalle && matchEst && matchTel && matchPrio && matchRefs;
     });
 
     const dir = this.ordenAsc ? 1 : -1;
-    lista.sort((a, b) => {
-      if (this.ordenPacientes === 'nombre') {
-        return (a.nombreCompleto || '').localeCompare(b.nombreCompleto || '') * dir;
-      } else if (this.ordenPacientes === 'colonia') {
-        return (a.colonia || '').localeCompare(b.colonia || '') * dir;
-      } else if (this.ordenPacientes === 'estatus') {
-        return (a.estatus || '').localeCompare(b.estatus || '') * dir;
-      } else if (this.ordenPacientes === 'programa') {
-        return (a.programa || '').localeCompare(b.programa || '') * dir;
-      }
-      return 0;
-    });
+    if (hayFiltroCalle || termCalle.length >= 2) {
+      lista.sort((a, b) => {
+        const infoA = descomponerDireccion(a);
+        const infoB = descomponerDireccion(b);
+        const cmpCalle = infoA.calleNormalizada.localeCompare(infoB.calleNormalizada, 'es');
+        if (cmpCalle !== 0) return cmpCalle;
+        return compararNumeroCasa(infoA.numero, infoB.numero);
+      });
+    } else {
+      lista.sort((a, b) => {
+        if (this.ordenPacientes === 'nombre') {
+          return (a.nombreCompleto || '').localeCompare(b.nombreCompleto || '') * dir;
+        } else if (this.ordenPacientes === 'colonia') {
+          return (a.colonia || '').localeCompare(b.colonia || '') * dir;
+        } else if (this.ordenPacientes === 'estatus') {
+          return (a.estatus || '').localeCompare(b.estatus || '') * dir;
+        } else if (this.ordenPacientes === 'programa') {
+          return (a.programa || '').localeCompare(b.programa || '') * dir;
+        }
+        return 0;
+      });
+    }
 
     this.pacientesFiltrados = lista;
   }
