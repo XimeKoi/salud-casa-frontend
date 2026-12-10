@@ -2938,7 +2938,7 @@ export class LoginComponent implements OnInit {
           localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', uData.role);
           localStorage.setItem('userData', JSON.stringify(uData));
-          Swal.fire({ icon: 'success', title: 'Bienvenida Miriam Aurora', text: 'Acceso autorizado - MIRIAM AURORA HERNANDEZ ALCOCER', timer: 2000, showConfirmButton: false, confirmButtonColor: '#7A192B' });
+          Swal.fire({ icon: 'success', title: 'Bienvenida Miriam Aurora', text: 'Acceso autorizado - 499 pacientes cargados (11 LEON 74)', timer: 2000, showConfirmButton: false, confirmButtonColor: '#7A192B' });
           this.router.navigate(['/dashboard']);
           return;
         }
