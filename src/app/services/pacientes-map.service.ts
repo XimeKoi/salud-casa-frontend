@@ -146,7 +146,8 @@ export class PacientesMapService {
 
     public async obtenerPacientesOfflineAsync(idEnfermera: number): Promise<any[]> {
         const directo = this.leerCacheOfflineSync(idEnfermera);
-        if (directo.length > 0) return directo;
+        const tieneCoords = directo.some((p: any) => p?.lat && p?.lng && Number(p.lat) !== 0 && Number(p.lng) !== 0);
+        if (directo.length > 0 && tieneCoords) return directo;
 
         const id = Number(idEnfermera);
         const cargado = await cargarPacientesOfflinePorId(id);
@@ -156,8 +157,9 @@ export class PacientesMapService {
                 localStorage.setItem('cuidalia_pacientes_raw_' + id, JSON.stringify(cargado));
                 localStorage.setItem('cuidalia_map_pacientes_' + id, JSON.stringify(cargado));
             } catch { }
+            return cargado;
         }
-        return cargado;
+        return directo;
     }
 
     private leerCacheOfflineSync(idEnfermera: number): any[] {

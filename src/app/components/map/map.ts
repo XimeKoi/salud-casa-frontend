@@ -821,6 +821,11 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
         if (!data || data.length === 0) {
           data = await this.pacientesMapService.obtenerPacientesOfflineAsync(this.idEnfermera);
         }
+      } else if (data.every((p: any) => !p.lat || !p.lng || Number(p.lat) === 0 || Number(p.lng) === 0)) {
+        const offlineConCoords = await this.pacientesMapService.obtenerPacientesOfflineAsync(this.idEnfermera);
+        if (offlineConCoords && offlineConCoords.some((p: any) => p.lat && p.lng && Number(p.lat) !== 0)) {
+          data = offlineConCoords;
+        }
       }
 
       console.log(`✅ [MapComponent] ${data.length} pacientes procesados para enfermera #${this.idEnfermera}`);
