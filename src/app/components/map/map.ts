@@ -813,11 +813,14 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       this.searchMarker = null;
     }
 
-    const procesarDatosFinales = (rawDatos: any[]) => {
+    const procesarDatosFinales = async (rawDatos: any[]) => {
       let data = (rawDatos && Array.isArray(rawDatos)) ? rawDatos : [];
       if (data.length === 0) {
         console.log(`ℹ️ [MapComponent] Cargando pacientes desde respaldo offline para enfermera #${this.idEnfermera}...`);
         data = this.obtenerRespaldoPacientes(this.idEnfermera);
+        if (!data || data.length === 0) {
+          data = await this.pacientesMapService.obtenerPacientesOfflineAsync(this.idEnfermera);
+        }
       }
 
       console.log(`✅ [MapComponent] ${data.length} pacientes procesados para enfermera #${this.idEnfermera}`);

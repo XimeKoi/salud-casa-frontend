@@ -115,7 +115,10 @@ export class DashboardService {
             }
         } catch (err) { }
 
-        const directOffline = this.pacientesMapService.obtenerPacientesOfflineDirecto(idEnfermera);
+        let directOffline = this.pacientesMapService.obtenerPacientesOfflineDirecto(idEnfermera);
+        if (!directOffline || directOffline.length === 0) {
+            directOffline = await this.pacientesMapService.obtenerPacientesOfflineAsync(idEnfermera);
+        }
         if (directOffline && directOffline.length > 0) {
             console.log(`📱 [Dashboard Offline] Usando ${directOffline.length} pacientes directos para enfermera #${idEnfermera}`);
             try {

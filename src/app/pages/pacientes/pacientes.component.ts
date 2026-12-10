@@ -1296,7 +1296,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
   // ⭐ DATOS LOCALES (FALLBACK)
   // ⭐ ============================================
 
-  cargarPacientesLocal() {
+  async cargarPacientesLocal() {
     const idEnfermera = this.obtenerIdEnfermeraActual();
     this.pacientes = [];
 
@@ -1338,8 +1338,11 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     } catch { }
 
-    // ⭐ 3. Fallback directo a PacientesMapService para todas las enfermeras
-    const offlineData = this.pacientesMapService.obtenerPacientesOfflineDirecto(idEnfermera);
+    // ⭐ 3. Fallback directo (o carga dinámica async) a PacientesMapService para todas las enfermeras
+    let offlineData = this.pacientesMapService.obtenerPacientesOfflineDirecto(idEnfermera);
+    if (!offlineData || offlineData.length === 0) {
+      offlineData = await this.pacientesMapService.obtenerPacientesOfflineAsync(idEnfermera);
+    }
     if (offlineData && Array.isArray(offlineData) && offlineData.length > 0) {
       try {
         localStorage.setItem('cuidalia_pacientes_raw_' + idEnfermera, JSON.stringify(offlineData));

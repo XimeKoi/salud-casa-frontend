@@ -2,7 +2,7 @@
 
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of, forkJoin, catchError, map, tap } from 'rxjs';
+import { Observable, of, from, forkJoin, catchError, map, switchMap, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { exportarAExcelProfesional } from '../utils/excel-exporter.util';
 import { PacientesMapService } from './pacientes-map.service';
@@ -1082,29 +1082,33 @@ export class DistritalService {
     }
 
     return this.http.get<any[]>(`${this.apiUrl}/pacientes/enfermera/${idEnfermera}`).pipe(
-      map(data => {
-        let fuente = (Array.isArray(data) && data.length > 0) ? data : null;
-        if (!fuente) {
-          const offline = this.pacientesMapService.obtenerPacientesOfflineDirecto(idEnfermera);
-          fuente = (offline && offline.length > 0) ? offline : [];
+      switchMap(data => {
+        if (Array.isArray(data) && data.length > 0) {
+          const procesados = this.aplicarAuditoriaPacientes(data).map(p => this.formatearPaciente(p, idEnfermera));
+          this.cachePacientesPorEnfermera.set(idEnfermera, procesados);
+          return of(procesados);
         }
-        const procesados = this.aplicarAuditoriaPacientes(fuente).map(p => this.formatearPaciente(p, idEnfermera));
-        this.cachePacientesPorEnfermera.set(idEnfermera, procesados);
-        return procesados;
+        return from(this.pacientesMapService.obtenerPacientesOfflineAsync(idEnfermera)).pipe(
+          map(offline => {
+            const procesados = this.aplicarAuditoriaPacientes(offline || []).map(p => this.formatearPaciente(p, idEnfermera));
+            if (procesados.length > 0) this.cachePacientesPorEnfermera.set(idEnfermera, procesados);
+            return procesados;
+          })
+        );
       }),
       catchError(() => {
         const local = localStorage.getItem('cuidalia_pacientes_raw_' + idEnfermera);
         if (local) {
           try {
             const raw = JSON.parse(local);
-            return of(this.aplicarAuditoriaPacientes(raw).map((p: any) => this.formatearPaciente(p, idEnfermera)));
+            if (Array.isArray(raw) && raw.length > 0) {
+              return of(this.aplicarAuditoriaPacientes(raw).map((p: any) => this.formatearPaciente(p, idEnfermera)));
+            }
           } catch (e) {}
         }
-        const offline = this.pacientesMapService.obtenerPacientesOfflineDirecto(idEnfermera);
-        if (offline && offline.length > 0) {
-          return of(this.aplicarAuditoriaPacientes(offline).map((p: any) => this.formatearPaciente(p, idEnfermera)));
-        }
-        return of([]);
+        return from(this.pacientesMapService.obtenerPacientesOfflineAsync(idEnfermera)).pipe(
+          map(offline => this.aplicarAuditoriaPacientes(offline || []).map((p: any) => this.formatearPaciente(p, idEnfermera)))
+        );
       })
     );
   }

@@ -2,7 +2,7 @@
 
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, BehaviorSubject, of, forkJoin, catchError, map, tap } from 'rxjs';
+import { Observable, BehaviorSubject, of, from, forkJoin, catchError, map, switchMap, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { cargarPacientesOfflinePorId } from '../data/pacientes-offline-loader';
 
@@ -1958,26 +1958,47 @@ export class EnlaceService {
   public getPacientesPorEnfermera(idEnfermera: number): Observable<any[]> {
     if (this.cachePacientesPorEnfermera.has(idEnfermera)) {
       const cacheados = this.aplicarAuditoriaPacientes(this.cachePacientesPorEnfermera.get(idEnfermera)!);
-      return of(cacheados);
+      if (cacheados.length > 0) return of(cacheados);
     }
 
     return this.http.get<any[]>(`${this.apiUrl}/pacientes/enfermera/${idEnfermera}`).pipe(
-      map(data => {
-        let items = (data && Array.isArray(data) && data.length > 0) ? data : null;
-        if (!items) {
-          items = this.obtenerPacientesRespaldo(idEnfermera);
+      switchMap(data => {
+        if (data && Array.isArray(data) && data.length > 0) {
+          const procesados = this.aplicarAuditoriaPacientes(data).map(p => this.formatearPaciente(p, idEnfermera));
+          this.cachePacientesPorEnfermera.set(idEnfermera, procesados);
+          return of(procesados);
         }
-        const procesados = this.aplicarAuditoriaPacientes(items || []).map(p => this.formatearPaciente(p, idEnfermera));
-        this.cachePacientesPorEnfermera.set(idEnfermera, procesados);
-        return procesados;
+        return from(this.obtenerPacientesRespaldoAsync(idEnfermera)).pipe(
+          map(items => {
+            const procesados = this.aplicarAuditoriaPacientes(items || []).map(p => this.formatearPaciente(p, idEnfermera));
+            if (procesados.length > 0) this.cachePacientesPorEnfermera.set(idEnfermera, procesados);
+            return procesados;
+          })
+        );
       }),
-      catchError(() => {
-        const items = this.obtenerPacientesRespaldo(idEnfermera);
-        const procesados = this.aplicarAuditoriaPacientes(items || []).map(p => this.formatearPaciente(p, idEnfermera));
-        this.cachePacientesPorEnfermera.set(idEnfermera, procesados);
-        return of(procesados);
-      })
+      catchError(() =>
+        from(this.obtenerPacientesRespaldoAsync(idEnfermera)).pipe(
+          map(items => {
+            const procesados = this.aplicarAuditoriaPacientes(items || []).map(p => this.formatearPaciente(p, idEnfermera));
+            if (procesados.length > 0) this.cachePacientesPorEnfermera.set(idEnfermera, procesados);
+            return procesados;
+          })
+        )
+      )
     );
+  }
+
+  public async obtenerPacientesRespaldoAsync(idEnfermera: number): Promise<any[]> {
+    const sync = this.obtenerPacientesRespaldo(idEnfermera);
+    if (sync.length > 0) return sync;
+
+    const id = Number(idEnfermera);
+    const lista = await cargarPacientesOfflinePorId(id);
+    if (lista && lista.length > 0) {
+      this.memoriaRespaldoPacientes.set(id, lista);
+      return lista;
+    }
+    return [];
   }
 
   private memoriaRespaldoPacientes: Map<number, any[]> = new Map();
