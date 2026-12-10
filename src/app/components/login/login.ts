@@ -2873,6 +2873,108 @@ export class LoginComponent implements OnInit {
           return;
         }
 
+        // 73. JENNIFER EDITH SANCHEZ ZERTUCHE (ID: 79)
+        const esJenniferEdith = ['60C1C_JENNIFER_EDITH_SANCHEZ', 'JENNIFER.SANCHEZ', 'JENNIFER EDITH SANCHEZ ZERTUCHE'].some(k => k.toUpperCase().trim() === userUpper);
+        if (esJenniferEdith && passwordLimpio === 'PDjKBORI') {
+          const uData = {
+            id: 79,
+            id_usuario: 790,
+            id_personal_enfermeria: 79,
+            username: '60c1c_jennifer_edith_sanchez',
+            nombre: 'JENNIFER EDITH',
+            apellidos: 'SANCHEZ ZERTUCHE',
+            nombreCompleto: 'JENNIFER EDITH SANCHEZ ZERTUCHE',
+            curp: '',
+            role: 'enfermera',
+            rol: 'enfermera',
+            zona: '11 LEON 73',
+            zs: 5,
+            distrito: 'DISTRITO 03',
+            region: 'LEON',
+            id_interno: '60c1c',
+            telefono: '',
+            no_cedula: '',
+            nivel_academico: 'LIC EN ENFERMERIA',
+            turno: 'TRABAJA POR LA MAÑANA'
+          };
+          try { this.precargarPacientesEnSegundoPlano(79); } catch (e) { }
+          this.store.dispatch(AppActions.loginSuccess({ user: { username: uData.username }, role: uData.role, userData: uData }));
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
+          localStorage.setItem('rol', uData.role);
+          localStorage.setItem('userData', JSON.stringify(uData));
+          Swal.fire({ icon: 'success', title: 'Bienvenida Jennifer Edith', text: 'Acceso autorizado - JENNIFER EDITH SANCHEZ ZERTUCHE', timer: 2000, showConfirmButton: false, confirmButtonColor: '#7A192B' });
+          this.router.navigate(['/dashboard']);
+          return;
+        }
+
+        // 74. MIRIAM AURORA HERNANDEZ ALCOCER (ID: 80)
+        const esMiriamAurora = ['BA947_MIRIAM_AURORA_HERNANDEZ', 'MIRIAM.HERNANDEZ', 'MIRIAM AURORA HERNANDEZ ALCOCER'].some(k => k.toUpperCase().trim() === userUpper);
+        if (esMiriamAurora && passwordLimpio === 'ta5Vs9Ig') {
+          const uData = {
+            id: 80,
+            id_usuario: 800,
+            id_personal_enfermeria: 80,
+            username: 'ba947_miriam_aurora_hernandez',
+            nombre: 'MIRIAM AURORA',
+            apellidos: 'HERNANDEZ ALCOCER',
+            nombreCompleto: 'MIRIAM AURORA HERNANDEZ ALCOCER',
+            curp: '',
+            role: 'enfermera',
+            rol: 'enfermera',
+            zona: '11 LEON 74',
+            zs: 5,
+            distrito: 'DISTRITO 03',
+            region: 'LEON',
+            id_interno: 'ba947',
+            telefono: '',
+            no_cedula: '',
+            nivel_academico: 'LIC EN ENFERMERIA',
+            turno: 'TRABAJA POR LA MAÑANA'
+          };
+          try { this.precargarPacientesEnSegundoPlano(80); } catch (e) { }
+          this.store.dispatch(AppActions.loginSuccess({ user: { username: uData.username }, role: uData.role, userData: uData }));
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
+          localStorage.setItem('rol', uData.role);
+          localStorage.setItem('userData', JSON.stringify(uData));
+          Swal.fire({ icon: 'success', title: 'Bienvenida Miriam Aurora', text: 'Acceso autorizado - MIRIAM AURORA HERNANDEZ ALCOCER', timer: 2000, showConfirmButton: false, confirmButtonColor: '#7A192B' });
+          this.router.navigate(['/dashboard']);
+          return;
+        }
+
+        // 75. MARIA DE JESUS AYALA CAMPOS (ID: 81)
+        const esMariaDeJesus = ['EDEB3_MARIA_DE_JESUS_AYALA', 'MARIA.AYALA', 'MARIA DE JESUS AYALA CAMPOS'].some(k => k.toUpperCase().trim() === userUpper);
+        if (esMariaDeJesus && passwordLimpio === 'S8Krn384') {
+          const uData = {
+            id: 81,
+            id_usuario: 810,
+            id_personal_enfermeria: 81,
+            username: 'edeb3_maria_de_jesus_ayala',
+            nombre: 'MARIA DE JESUS',
+            apellidos: 'AYALA CAMPOS',
+            nombreCompleto: 'MARIA DE JESUS AYALA CAMPOS',
+            curp: '',
+            role: 'enfermera',
+            rol: 'enfermera',
+            zona: '11 LEON 75',
+            zs: 5,
+            distrito: 'DISTRITO 03',
+            region: 'LEON',
+            id_interno: 'edeb3',
+            telefono: '',
+            no_cedula: '',
+            nivel_academico: 'LIC EN ENFERMERIA',
+            turno: 'TRABAJA POR LA MAÑANA'
+          };
+          try { this.precargarPacientesEnSegundoPlano(81); } catch (e) { }
+          this.store.dispatch(AppActions.loginSuccess({ user: { username: uData.username }, role: uData.role, userData: uData }));
+          localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
+          localStorage.setItem('rol', uData.role);
+          localStorage.setItem('userData', JSON.stringify(uData));
+          Swal.fire({ icon: 'success', title: 'Bienvenida Maria de Jesus', text: 'Acceso autorizado - MARIA DE JESUS AYALA CAMPOS', timer: 2000, showConfirmButton: false, confirmButtonColor: '#7A192B' });
+          this.router.navigate(['/dashboard']);
+          return;
+        }
+
         if (err?.status === 0) {
           this.errorMsg = 'El servidor se está iniciando en la nube. Por favor intenta presionar de nuevo "Ingresar al Sistema".';
         } else if (err?.status === 401 || err?.status === 403) {

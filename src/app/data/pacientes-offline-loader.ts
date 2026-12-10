@@ -51,7 +51,10 @@ const PACIENTES_OFFLINE_LOADERS: Record<number, () => Promise<any[]>> = {
   75: () => import('./pacientes-cecilia-godinez').then(m => m.PACIENTES_CECILIA_GODINEZ_DEFAULT),
   76: () => import('./pacientes-claudia-jimenez').then(m => m.PACIENTES_CLAUDIA_JIMENEZ_DEFAULT),
   77: () => import('./pacientes-xitlali').then(m => m.PACIENTES_XITLALI_DEFAULT),
-  78: () => import('./pacientes-adriana-ximena').then(m => m.PACIENTES_ADRIANA_XIMENA_DEFAULT)
+  78: () => import('./pacientes-adriana-ximena').then(m => m.PACIENTES_ADRIANA_XIMENA_DEFAULT),
+  79: () => import('./pacientes-jennifer-edith').then(m => m.PACIENTES_JENNIFER_EDITH_DEFAULT),
+  80: () => import('./pacientes-miriam-aurora').then(m => m.PACIENTES_MIRIAM_AURORA_DEFAULT),
+  81: () => import('./pacientes-maria-de-jesus').then(m => m.PACIENTES_MARIA_DE_JESUS_DEFAULT)
 };
 
 export async function cargarPacientesOfflinePorId(idEnfermera: number): Promise<any[]> {
