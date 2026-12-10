@@ -2873,9 +2873,11 @@ export class LoginComponent implements OnInit {
           return;
         }
 
+        const passIngresado = (this.password || '').trim();
+
         // 73. JENNIFER EDITH SANCHEZ ZERTUCHE (ID: 79)
         const esJenniferEdith = ['60C1C_JENNIFER_EDITH_SANCHEZ', 'JENNIFER.SANCHEZ', 'JENNIFER EDITH SANCHEZ ZERTUCHE'].some(k => k.toUpperCase().trim() === userUpper);
-        if (esJenniferEdith && passwordLimpio === 'PDjKBORI') {
+        if (esJenniferEdith && passIngresado === 'PDjKBORI') {
           const uData = {
             id: 79,
             id_usuario: 790,
@@ -2909,7 +2911,7 @@ export class LoginComponent implements OnInit {
 
         // 74. MIRIAM AURORA HERNANDEZ ALCOCER (ID: 80)
         const esMiriamAurora = ['BA947_MIRIAM_AURORA_HERNANDEZ', 'MIRIAM.HERNANDEZ', 'MIRIAM AURORA HERNANDEZ ALCOCER'].some(k => k.toUpperCase().trim() === userUpper);
-        if (esMiriamAurora && passwordLimpio === 'ta5Vs9Ig') {
+        if (esMiriamAurora && passIngresado === 'ta5Vs9Ig') {
           const uData = {
             id: 80,
             id_usuario: 800,
@@ -2943,7 +2945,7 @@ export class LoginComponent implements OnInit {
 
         // 75. MARIA DE JESUS AYALA CAMPOS (ID: 81)
         const esMariaDeJesus = ['EDEB3_MARIA_DE_JESUS_AYALA', 'MARIA.AYALA', 'MARIA DE JESUS AYALA CAMPOS'].some(k => k.toUpperCase().trim() === userUpper);
-        if (esMariaDeJesus && passwordLimpio === 'S8Krn384') {
+        if (esMariaDeJesus && passIngresado === 'S8Krn384') {
           const uData = {
             id: 81,
             id_usuario: 810,
