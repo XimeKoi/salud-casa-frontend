@@ -2904,7 +2904,7 @@ export class LoginComponent implements OnInit {
           localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', uData.role);
           localStorage.setItem('userData', JSON.stringify(uData));
-          Swal.fire({ icon: 'success', title: 'Bienvenida Jennifer Edith', text: 'Acceso autorizado - JENNIFER EDITH SANCHEZ ZERTUCHE', timer: 2000, showConfirmButton: false, confirmButtonColor: '#7A192B' });
+          Swal.fire({ icon: 'success', title: 'Bienvenida Jennifer Edith', text: 'Acceso autorizado - Zona 11 LEON 73 (465 pacientes cargados)', timer: 2000, showConfirmButton: false, confirmButtonColor: '#7A192B' });
           this.router.navigate(['/dashboard']);
           return;
         }
