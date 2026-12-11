@@ -2972,7 +2972,7 @@ export class LoginComponent implements OnInit {
           localStorage.setItem('isAuthenticated', 'true'); guardarFirmaSesionDesdeStorage();
           localStorage.setItem('rol', uData.role);
           localStorage.setItem('userData', JSON.stringify(uData));
-          Swal.fire({ icon: 'success', title: 'Bienvenida Maria de Jesus', text: 'Acceso autorizado - MARIA DE JESUS AYALA CAMPOS', timer: 2000, showConfirmButton: false, confirmButtonColor: '#7A192B' });
+          Swal.fire({ icon: 'success', title: 'Bienvenida Maria de Jesus', text: 'Acceso autorizado - 752 pacientes cargados (11 LEON 75)', timer: 2000, showConfirmButton: false, confirmButtonColor: '#7A192B' });
           this.router.navigate(['/dashboard']);
           return;
         }
