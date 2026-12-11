@@ -134,6 +134,18 @@ export class DistritalPacientesComponent implements OnInit {
     }
   }
 
+  exportandoPadronCompleto: boolean = false;
+
+  async exportarPadronCompleto(): Promise<void> {
+    if (this.exportandoPadronCompleto) return;
+    this.exportandoPadronCompleto = true;
+    try {
+      await this.distritalService.exportarPadronMaestroCompletoExcel();
+    } finally {
+      this.exportandoPadronCompleto = false;
+    }
+  }
+
   exportarPacientes(): void {
     const enf = this.enfermeraActual;
     const data = this.pacientesFiltrados.map((p, idx) => {

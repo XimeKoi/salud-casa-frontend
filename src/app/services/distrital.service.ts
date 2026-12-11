@@ -1286,6 +1286,13 @@ export class DistritalService {
     return 'León, Gto.';
   }
 
+  /**
+   * Exporta el padrón maestro completo de TODAS las enfermeras y TODOS sus pacientes en un Excel multi-hoja.
+   */
+  public async exportarPadronMaestroCompletoExcel(): Promise<{ totalEnfermeras: number; totalPacientes: number }> {
+    return this.enlaceService.exportarPadronMaestroCompletoExcel();
+  }
+
   public limpiarCache() {
     this.cacheEnfermeras = null;
     this.cachePacientesPorEnfermera.clear();

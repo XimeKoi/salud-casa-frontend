@@ -147,6 +147,18 @@ export class DistritalDashboardComponent implements OnInit {
     this.router.navigate(['/distrital/pacientes'], { queryParams: { enfermeraId: idEnfermera } });
   }
 
+  exportandoPadronCompleto: boolean = false;
+
+  async exportarPadronCompleto(): Promise<void> {
+    if (this.exportandoPadronCompleto) return;
+    this.exportandoPadronCompleto = true;
+    try {
+      await this.distritalService.exportarPadronMaestroCompletoExcel();
+    } finally {
+      this.exportandoPadronCompleto = false;
+    }
+  }
+
   exportarInforme(): void {
     const data = this.enfermeras.map(e => ({
       'ID': e.id,

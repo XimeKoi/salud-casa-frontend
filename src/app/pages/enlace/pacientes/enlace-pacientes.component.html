@@ -45,6 +45,12 @@
         </div>
 
         <div class="ep-hero-actions">
+          <button type="button" class="ep-btn-emerald" (click)="exportarPadronCompleto()"
+            [disabled]="loading || exportandoPadronCompleto"
+            title="Descargar Excel completo con TODAS las enfermeras y TODOS sus pacientes">
+            <i class="fas" [ngClass]="exportandoPadronCompleto ? 'fa-spinner fa-spin' : 'fa-layer-group'"></i>
+            <span>{{ exportandoPadronCompleto ? 'Generando...' : 'Padrón Completo' }}</span>
+          </button>
           <button type="button" class="ep-btn-emerald" (click)="exportarPacientesExcel(false)"
             [disabled]="loading || (modoAlcance === 'enfermera' ? pacientesFiltrados.length === 0 : resultadosGlobales.length === 0)">
             <i class="fas fa-file-excel"></i>

@@ -2,9 +2,11 @@
 
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, BehaviorSubject, of, from, forkJoin, catchError, map, switchMap, tap } from 'rxjs';
+import { Observable, BehaviorSubject, of, from, forkJoin, firstValueFrom, catchError, map, switchMap, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { cargarPacientesOfflinePorId } from '../data/pacientes-offline-loader';
+import { exportarMultiHojaAExcelProfesional } from '../utils/excel-exporter.util';
+import { descomponerDireccion } from '../utils/direccion.util';
 
 export interface EnfermeraResumen {
   id: number;
@@ -2238,6 +2240,175 @@ export class EnlaceService {
     }).pipe(
       catchError(() => of({ ok: true, local: true, id, estado: nuevoEstado, resuelta }))
     );
+  }
+
+  /**
+   * Exporta un libro Excel (.xlsx) completo con TODAS las enfermeras y TODOS sus pacientes
+   * del Distrito (Hoja 1: Resumen Enfermeras, Hoja 2: Padrón Completo Pacientes, Hoja 3: Resumen por ZS).
+   */
+  public async exportarPadronMaestroCompletoExcel(): Promise<{ totalEnfermeras: number; totalPacientes: number }> {
+    const enfermeras = await firstValueFrom(this.getEnfermeras());
+    let notasMap: Record<string, string> = {};
+    let prioritariosSet = new Set<string>();
+    try {
+      const rawNotas = localStorage.getItem('cuidalia_notas_supervision');
+      if (rawNotas) notasMap = JSON.parse(rawNotas) || {};
+      const rawPrio = localStorage.getItem('cuidalia_pacientes_prioritarios');
+      if (rawPrio) {
+        const arr = JSON.parse(rawPrio);
+        if (Array.isArray(arr)) prioritariosSet = new Set(arr.map(String));
+      }
+    } catch {}
+
+    const listasPorEnf = await Promise.all(
+      enfermeras.map(async (enf) => {
+        const enCache = this.cachePacientesPorEnfermera.get(enf.id);
+        if (enCache && enCache.length > 0) {
+          return { enf, pacientes: this.aplicarAuditoriaPacientes(enCache) };
+        }
+        const raw = await this.obtenerPacientesRespaldoAsync(enf.id);
+        const procesados = this.aplicarAuditoriaPacientes(raw || []).map((p) => this.formatearPaciente(p, enf.id));
+        if (procesados.length > 0) {
+          this.cachePacientesPorEnfermera.set(enf.id, procesados);
+        }
+        return { enf, pacientes: procesados };
+      })
+    );
+
+    const resumenEnfermeras: Record<string, any>[] = [];
+    const padronCompleto: Record<string, any>[] = [];
+    const zsMap = new Map<string, { enfermeras: number; total: number; visitados: number; pendientes: number; incidencias: number; rechazos: number; cambios: number; finados: number }>();
+
+    let globalIdx = 0;
+
+    for (let i = 0; i < listasPorEnf.length; i++) {
+      const { enf, pacientes } = listasPorEnf[i];
+      let visitados = 0;
+      let pendientes = 0;
+      let incidencias = 0;
+      let rechazos = 0;
+      let cambios = 0;
+      let finados = 0;
+
+      for (const p of pacientes) {
+        const est = (p.estatus || 'PENDIENTE').toUpperCase();
+        if (p.finado || est === 'FINADO') finados++;
+        else if (est === 'VISITADO' || est === 'COMPLETADO') visitados++;
+        else if (est === 'INCIDENCIA') incidencias++;
+        else if (est === 'RECHAZO') rechazos++;
+        else if (est === 'CAMBIO DE DOMICILIO' || est === 'CAMBIO_DOMICILIO') cambios++;
+        else pendientes++;
+
+        globalIdx++;
+        const dir = descomponerDireccion(p);
+        const latNum = Number(p.lat);
+        const lngNum = Number(p.lng);
+        const tieneCoords = !isNaN(latNum) && !isNaN(lngNum) && latNum !== 0 && lngNum !== 0;
+        const pidKey = String(p.id ?? `${enf.id}_${globalIdx}`);
+
+        padronCompleto.push({
+          'No. Global': globalIdx,
+          'ID Enfermera': enf.id,
+          'Enfermera Asignada': enf.nombre_completo,
+          'Zona Territorial': enf.zona || p.zonaTrabajo || '',
+          'Zona Supervisión (ZS)': enf.zs ? `ZS ${enf.zs}` : '',
+          'ID Paciente': p.id || '',
+          'No. Padrón': p.numero || '',
+          'Nombre Completo': p.nombreCompleto || p.nombre || '',
+          'Programa': p.programa || 'PAM',
+          'Estatus de Visita': est,
+          'Número de Visita': p.numeroVisita || p.numVisita || '',
+          'Finado': p.finado ? 'SÍ' : 'NO',
+          'Fecha Visita': p.fechaVisita || '',
+          'Teléfono': p.telefono || 'Sin registro',
+          'Teléfono Celular': p.telefonoCelular || '',
+          'Teléfono Fijo': p.telefonoFijo || '',
+          'CURP': p.curp || '',
+          'Calle': dir.calle || p.calle || '',
+          'Número Exterior': dir.numero || p.numeroExterior || '',
+          'Colonia': dir.colonia || p.colonia || '',
+          'Código Postal': dir.codigoPostal || p.codigoPostal || '',
+          'Municipio': p.municipio || 'LEON, GUANAJUATO',
+          'Dirección Completa': p.direccion || '',
+          'Referencias': dir.referencias || p.referencias || '',
+          'Georreferenciado': tieneCoords ? 'EN MAPA' : 'SIN UBICACIÓN GPS',
+          'Latitud': tieneCoords ? latNum : '',
+          'Longitud': tieneCoords ? lngNum : '',
+          'Coordenadas GPS': tieneCoords ? `${latNum}, ${lngNum}` : 'No disponible',
+          'Discapacidad Motriz': p.discapacidadMotriz ? 'SÍ' : 'NO',
+          'Discapacidad Visual': p.discapacidadVisual ? 'SÍ' : 'NO',
+          'Discapacidad Auditiva': p.discapacidadAuditiva ? 'SÍ' : 'NO',
+          'Discapacidad Intelectual': p.discapacidadIntelectual ? 'SÍ' : 'NO',
+          'Discapacidad Psicosocial': p.discapacidadPsicosocial ? 'SÍ' : 'NO',
+          'Prioritario Enlace': prioritariosSet.has(pidKey) ? 'SÍ' : 'NO',
+          'Nota Supervisión': notasMap[pidKey] || ''
+        });
+      }
+
+      const total = pacientes.length;
+      const pct = total > 0 ? Math.round((visitados / total) * 1000) / 10 : 0;
+
+      resumenEnfermeras.push({
+        'No.': i + 1,
+        'ID Enfermera': enf.id,
+        'ID Interno': enf.id_interno || '',
+        'Nombre Completo': enf.nombre_completo,
+        'Zona Territorial': enf.zona || '',
+        'Zona Supervisión (ZS)': enf.zs ? `ZS ${enf.zs}` : '',
+        'Región': enf.region || 'LEON',
+        'Distrito': enf.distrito || 'DISTRITO 03',
+        'Nivel Académico': enf.nivel_academico || '',
+        'Teléfono': enf.telefono || '',
+        'CURP': enf.curp || '',
+        'No. Cédula': enf.no_cedula || '',
+        'Total Pacientes': total,
+        'Visitados': visitados,
+        'Pendientes': pendientes,
+        'Incidencias': incidencias,
+        'Rechazos': rechazos,
+        'Cambios Domicilio': cambios,
+        'Finados': finados,
+        '% Avance': `${pct}%`,
+        'Meta Diaria': enf.metaDiaria || 15,
+        'Visitas Hoy': enf.visitasHoy || 0
+      });
+
+      const zsKey = enf.zs ? `ZS ${enf.zs}` : 'Sin ZS';
+      const zsAcc = zsMap.get(zsKey) || { enfermeras: 0, total: 0, visitados: 0, pendientes: 0, incidencias: 0, rechazos: 0, cambios: 0, finados: 0 };
+      zsAcc.enfermeras++;
+      zsAcc.total += total;
+      zsAcc.visitados += visitados;
+      zsAcc.pendientes += pendientes;
+      zsAcc.incidencias += incidencias;
+      zsAcc.rechazos += rechazos;
+      zsAcc.cambios += cambios;
+      zsAcc.finados += finados;
+      zsMap.set(zsKey, zsAcc);
+    }
+
+    const resumenZs = Array.from(zsMap.entries()).map(([zs, d]) => ({
+      'Zona Supervisión': zs,
+      'Total Enfermeras': d.enfermeras,
+      'Total Pacientes': d.total,
+      'Visitados': d.visitados,
+      'Pendientes': d.pendientes,
+      'Incidencias': d.incidencias,
+      'Rechazos': d.rechazos,
+      'Cambios Domicilio': d.cambios,
+      'Finados': d.finados,
+      '% Avance': d.total > 0 ? `${Math.round((d.visitados / d.total) * 1000) / 10}%` : '0%'
+    }));
+
+    exportarMultiHojaAExcelProfesional(
+      [
+        { nombre: 'Resumen Enfermeras', datos: resumenEnfermeras },
+        { nombre: 'Padrón Completo Pacientes', datos: padronCompleto },
+        { nombre: 'Resumen por ZS', datos: resumenZs }
+      ],
+      'Padron_Maestro_Completo_Distrito03'
+    );
+
+    return { totalEnfermeras: resumenEnfermeras.length, totalPacientes: padronCompleto.length };
   }
 
   public limpiarCache() {

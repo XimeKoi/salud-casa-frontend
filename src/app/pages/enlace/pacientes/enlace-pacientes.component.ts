@@ -823,6 +823,20 @@ export class EnlacePacientesComponent implements OnInit {
     }, 2500);
   }
 
+  exportandoPadronCompleto: boolean = false;
+
+  async exportarPadronCompleto(): Promise<void> {
+    if (this.exportandoPadronCompleto) return;
+    this.exportandoPadronCompleto = true;
+    this.cdr.detectChanges();
+    try {
+      await this.enlaceService.exportarPadronMaestroCompletoExcel();
+    } finally {
+      this.exportandoPadronCompleto = false;
+      this.cdr.detectChanges();
+    }
+  }
+
   exportarPacientesExcel(soloSeleccionados: boolean = false): void {
     const origen = soloSeleccionados
       ? this.pacientesSeleccionadosLista

@@ -32,9 +32,14 @@
         </div>
 
         <div class="header-action-buttons">
-          <button class="btn-header-export" (click)="exportarPacientes()" title="Descargar padrón en CSV">
+          <button class="btn-header-export" (click)="exportarPadronCompleto()" [disabled]="exportandoPadronCompleto"
+            title="Descargar Excel completo con TODAS las enfermeras y TODOS sus pacientes">
+            <i class="fas" [ngClass]="exportandoPadronCompleto ? 'fa-spinner fa-spin' : 'fa-layer-group'"></i>
+            <span>{{ exportandoPadronCompleto ? 'Generando...' : 'Padrón Completo' }}</span>
+          </button>
+          <button class="btn-header-export" (click)="exportarPacientes()" title="Descargar padrón en Excel">
             <i class="fas fa-file-excel"></i>
-            <span>Exportar CSV</span>
+            <span>Exportar Excel</span>
           </button>
           <button class="btn-header-refresh" (click)="cargarPacientesEnfermera()" [disabled]="loadingPacientes">
             <i class="fas fa-rotate" [class.fa-spin]="loadingPacientes"></i>

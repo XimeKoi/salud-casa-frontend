@@ -223,6 +223,20 @@ export class EnlaceEnfermerasComponent implements OnInit {
     window.open(`https://wa.me/${telFinal}?text=${texto}`, '_blank', 'noopener,noreferrer');
   }
 
+  exportandoPadronCompleto: boolean = false;
+
+  async exportarPadronCompleto(): Promise<void> {
+    if (this.exportandoPadronCompleto) return;
+    this.exportandoPadronCompleto = true;
+    this.cdr.detectChanges();
+    try {
+      await this.enlaceService.exportarPadronMaestroCompletoExcel();
+    } finally {
+      this.exportandoPadronCompleto = false;
+      this.cdr.detectChanges();
+    }
+  }
+
   exportarDirectorioCSV(): void {
     if (!this.enfermerasFiltradas.length) return;
     const datosExcel = this.enfermerasFiltradas.map((enf, idx) => ({

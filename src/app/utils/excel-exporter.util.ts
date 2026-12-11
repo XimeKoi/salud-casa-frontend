@@ -63,39 +63,31 @@ export function mostrarToastExcel(nombreArchivo: string, totalRegistros: number)
   }, 60);
 }
 
-/**
- * Exporta un arreglo de objetos a un archivo Excel (.xlsx) real con:
- * - Columnas separadas nativamente y ancho auto-ajustado (sin encimarse)
- * - Filas con altura espaciosa (sin amontonarse)
- * - Filtro automático en cabeceras
- * - Notificación Toastify al descargar
- */
-export function exportarAExcelProfesional(
-  datos: Record<string, any>[],
-  nombreBase: string,
-  nombreHoja: string = 'Reporte Oficial'
-): void {
-  if (!datos || datos.length === 0) {
-    if (typeof Toastify !== 'undefined') {
-      Toastify({
-        text: '⚠️ No hay registros disponibles para exportar en este momento.',
-        duration: 3000,
-        gravity: 'top',
-        position: 'right',
-        style: {
-          background: '#FFFBEB',
-          color: '#92400E',
-          borderLeft: '5px solid #D97706',
-          borderRadius: '12px',
-          fontWeight: '700',
-          padding: '14px 18px'
-        }
-      }).showToast();
-    }
-    return;
-  }
+export interface HojaExcel {
+  nombre: string;
+  datos: Record<string, any>[];
+}
 
-  // 1. Limpiar saltos de línea y comillas residuales para que ninguna fila se deforme ni se amontone
+function mostrarAlertaSinDatos(): void {
+  if (typeof Toastify !== 'undefined') {
+    Toastify({
+      text: '⚠️ No hay registros disponibles para exportar en este momento.',
+      duration: 3000,
+      gravity: 'top',
+      position: 'right',
+      style: {
+        background: '#FFFBEB',
+        color: '#92400E',
+        borderLeft: '5px solid #D97706',
+        borderRadius: '12px',
+        fontWeight: '700',
+        padding: '14px 18px'
+      }
+    }).showToast();
+  }
+}
+
+function construirHojaProfesional(datos: Record<string, any>[]): { ws: XLSX.WorkSheet; totalFilas: number } {
   const datosLimpios: Record<string, any>[] = datos.map((fila) => {
     const nuevaFila: Record<string, any> = {};
     Object.keys(fila).forEach((llave) => {
@@ -115,10 +107,7 @@ export function exportarAExcelProfesional(
     return nuevaFila;
   });
 
-  // 2. Crear hoja de cálculo con SheetJS (XLSX)
   const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(datosLimpios);
-
-  // 3. Calcular el ancho óptimo de cada columna para que ningún texto quede apretado
   const columnas = Object.keys(datosLimpios[0]);
   ws['!cols'] = columnas.map((col) => {
     const largoHeader = col.length;
@@ -126,26 +115,41 @@ export function exportarAExcelProfesional(
       const texto = row[col] !== null && row[col] !== undefined ? String(row[col]) : '';
       return Math.max(max, texto.length);
     }, 0);
-
-    // Margen extra de +7 caracteres para que respire visualmente (mínimo 16, máximo 58)
     const anchoCalculado = Math.min(58, Math.max(16, Math.max(largoHeader, largoMaximoCelda) + 7));
     return { wch: anchoCalculado };
   });
 
-  // 4. Asignar altura cómoda a la cabecera (32pt) y a cada fila de datos (24pt) para que no se vean amontonadas
   ws['!rows'] = [
     { hpt: 32 },
     ...datosLimpios.map(() => ({ hpt: 24 }))
   ];
 
-  // 5. Habilitar filtros automáticos en la fila de encabezado
   if (columnas.length > 0) {
     const ultimaColLetra = XLSX.utils.encode_col(columnas.length - 1);
-    const totalFilas = datosLimpios.length + 1;
-    ws['!autofilter'] = { ref: `A1:${ultimaColLetra}${totalFilas}` };
+    ws['!autofilter'] = { ref: `A1:${ultimaColLetra}${datosLimpios.length + 1}` };
   }
 
-  // 6. Construir el libro de Excel (.xlsx) y disparar descarga
+  return { ws, totalFilas: datosLimpios.length };
+}
+
+/**
+ * Exporta un arreglo de objetos a un archivo Excel (.xlsx) real con:
+ * - Columnas separadas nativamente y ancho auto-ajustado (sin encimarse)
+ * - Filas con altura espaciosa (sin amontonarse)
+ * - Filtro automático en cabeceras
+ * - Notificación Toastify al descargar
+ */
+export function exportarAExcelProfesional(
+  datos: Record<string, any>[],
+  nombreBase: string,
+  nombreHoja: string = 'Reporte Oficial'
+): void {
+  if (!datos || datos.length === 0) {
+    mostrarAlertaSinDatos();
+    return;
+  }
+
+  const { ws, totalFilas } = construirHojaProfesional(datos);
   const wb: XLSX.WorkBook = XLSX.utils.book_new();
   const hojaSegura = (nombreHoja || 'Reporte').substring(0, 31).replace(/[\\/?*[\]]/g, '');
   XLSX.utils.book_append_sheet(wb, ws, hojaSegura);
@@ -155,7 +159,36 @@ export function exportarAExcelProfesional(
   const nombreArchivoFinal = `${nombreLimpio}_${fecha}.xlsx`;
 
   XLSX.writeFile(wb, nombreArchivoFinal);
+  mostrarToastExcel(nombreArchivoFinal, totalFilas);
+}
 
-  // 7. Mostrar notificación Toastify
-  mostrarToastExcel(nombreArchivoFinal, datosLimpios.length);
+/**
+ * Exporta múltiples hojas a un único libro Excel (.xlsx) profesional.
+ */
+export function exportarMultiHojaAExcelProfesional(
+  hojas: HojaExcel[],
+  nombreBase: string
+): void {
+  const hojasValidas = (hojas || []).filter((h) => Array.isArray(h.datos) && h.datos.length > 0);
+  if (hojasValidas.length === 0) {
+    mostrarAlertaSinDatos();
+    return;
+  }
+
+  const wb: XLSX.WorkBook = XLSX.utils.book_new();
+  let totalRegistros = 0;
+
+  hojasValidas.forEach((hoja, idx) => {
+    const { ws, totalFilas } = construirHojaProfesional(hoja.datos);
+    totalRegistros += totalFilas;
+    const hojaSegura = (hoja.nombre || `Hoja_${idx + 1}`).substring(0, 31).replace(/[\\/?*[\]]/g, '');
+    XLSX.utils.book_append_sheet(wb, ws, hojaSegura);
+  });
+
+  const fecha = new Date().toISOString().slice(0, 10);
+  const nombreLimpio = nombreBase.replace(/\.(csv|xlsx|xls)$/i, '');
+  const nombreArchivoFinal = `${nombreLimpio}_${fecha}.xlsx`;
+
+  XLSX.writeFile(wb, nombreArchivoFinal);
+  mostrarToastExcel(nombreArchivoFinal, totalRegistros);
 }

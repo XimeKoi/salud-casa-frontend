@@ -32,6 +32,12 @@
       </div>
 
       <div class="ee-hero-right">
+        <button type="button" class="ee-btn-emerald" (click)="exportarPadronCompleto()"
+          [disabled]="loading || exportandoPadronCompleto"
+          title="Descargar Excel completo con todas las enfermeras y todos sus pacientes">
+          <i class="fas" [ngClass]="exportandoPadronCompleto ? 'fa-spinner fa-spin' : 'fa-layer-group'"></i>
+          <span>{{ exportandoPadronCompleto ? 'Generando...' : 'Padrón Completo' }}</span>
+        </button>
         <button type="button" class="ee-btn-emerald" (click)="exportarDirectorioCSV()" title="Descargar directorio en Excel">
           <i class="fas fa-file-excel"></i>
           <span>Exportar Directorio</span>

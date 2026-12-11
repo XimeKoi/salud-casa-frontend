@@ -34,9 +34,14 @@
         </div>
 
         <div class="header-action-buttons">
-          <button class="btn-header-export" (click)="exportarInforme()" title="Descargar informe completo en Excel/CSV">
+          <button class="btn-header-export" (click)="exportarPadronCompleto()" [disabled]="exportandoPadronCompleto"
+            title="Descargar Excel completo con TODAS las enfermeras y TODOS sus pacientes">
+            <i class="fas" [ngClass]="exportandoPadronCompleto ? 'fa-spinner fa-spin' : 'fa-layer-group'"></i>
+            <span>{{ exportandoPadronCompleto ? 'Generando...' : 'Padrón Completo' }}</span>
+          </button>
+          <button class="btn-header-export" (click)="exportarInforme()" title="Descargar informe ejecutivo en Excel">
             <i class="fas fa-file-excel"></i>
-            <span>Exportar CSV</span>
+            <span>Exportar Excel</span>
           </button>
 
           <button class="btn-header-refresh" (click)="cargarDatos()" [disabled]="loading" title="Actualizar datos en tiempo real">

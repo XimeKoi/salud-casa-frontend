@@ -97,6 +97,18 @@ export class DistritalEnfermerasComponent implements OnInit {
     window.open(`https://wa.me/${num}?text=${msg}`, '_blank', 'noopener,noreferrer');
   }
 
+  exportandoPadronCompleto: boolean = false;
+
+  async exportarPadronCompleto(): Promise<void> {
+    if (this.exportandoPadronCompleto) return;
+    this.exportandoPadronCompleto = true;
+    try {
+      await this.distritalService.exportarPadronMaestroCompletoExcel();
+    } finally {
+      this.exportandoPadronCompleto = false;
+    }
+  }
+
   exportarDirectorio(): void {
     const data = this.enfermeras.map(e => ({
       'ID': e.id,
