@@ -2439,8 +2439,8 @@ export class EnlaceService {
 
     exportarMultiHojaAExcelProfesional(
       [
-        { nombre: 'Resumen Enfermeras', datos: resumenEnfermeras },
         { nombre: 'Padrón Completo Pacientes', datos: padronCompleto },
+        { nombre: 'Resumen Enfermeras', datos: resumenEnfermeras },
         { nombre: 'Resumen por ZS', datos: resumenZs }
       ],
       'Padron_Maestro_Completo_Distrito03'

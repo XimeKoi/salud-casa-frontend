@@ -230,6 +230,20 @@ export class EnlaceDashboardComponent implements OnInit {
     window.open(`https://wa.me/${telFinal}?text=${texto}`, '_blank', 'noopener,noreferrer');
   }
 
+  exportandoPadronCompleto: boolean = false;
+
+  async exportarPadronCompleto(): Promise<void> {
+    if (this.exportandoPadronCompleto) return;
+    this.exportandoPadronCompleto = true;
+    this.cdr.detectChanges();
+    try {
+      await this.enlaceService.exportarPadronMaestroCompletoExcel();
+    } finally {
+      this.exportandoPadronCompleto = false;
+      this.cdr.detectChanges();
+    }
+  }
+
   exportarCSV(): void {
     if (!this.enfermeras || this.enfermeras.length === 0) return;
     const datosExcel = this.enfermeras.map((enf, idx) => ({
