@@ -2,7 +2,7 @@
 
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, BehaviorSubject, of, from, forkJoin, firstValueFrom, catchError, map, switchMap, tap } from 'rxjs';
+import { Observable, BehaviorSubject, of, from, forkJoin, firstValueFrom, catchError, map, switchMap, tap, timeout } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { cargarPacientesOfflinePorId } from '../data/pacientes-offline-loader';
 import { exportarMultiHojaAExcelProfesional } from '../utils/excel-exporter.util';
@@ -2260,20 +2260,58 @@ export class EnlaceService {
       }
     } catch {}
 
-    const listasPorEnf = await Promise.all(
-      enfermeras.map(async (enf) => {
-        const enCache = this.cachePacientesPorEnfermera.get(enf.id);
-        if (enCache && enCache.length > 0) {
-          return { enf, pacientes: this.aplicarAuditoriaPacientes(enCache) };
-        }
-        const raw = await this.obtenerPacientesRespaldoAsync(enf.id);
-        const procesados = this.aplicarAuditoriaPacientes(raw || []).map((p) => this.formatearPaciente(p, enf.id));
-        if (procesados.length > 0) {
-          this.cachePacientesPorEnfermera.set(enf.id, procesados);
-        }
-        return { enf, pacientes: procesados };
-      })
-    );
+    const listasPorEnf: { enf: EnfermeraResumen; pacientes: any[] }[] = [];
+    const batchSize = 10;
+    for (let start = 0; start < enfermeras.length; start += batchSize) {
+      const batch = enfermeras.slice(start, start + batchSize);
+      const batchRes = await Promise.all(
+        batch.map(async (enf) => {
+          let backendPacientes: any[] = [];
+          try {
+            backendPacientes = await firstValueFrom(
+              this.getPacientesPorEnfermera(enf.id).pipe(
+                timeout(8000),
+                catchError(() => of([]))
+              )
+            );
+          } catch {
+            backendPacientes = [];
+          }
+
+          let offlinePacientes: any[] = [];
+          try {
+            const rawOffline = await cargarPacientesOfflinePorId(enf.id);
+            if (Array.isArray(rawOffline) && rawOffline.length > 0) {
+              offlinePacientes = this.aplicarAuditoriaPacientes(rawOffline).map((p) => this.formatearPaciente(p, enf.id));
+            }
+          } catch {
+            offlinePacientes = [];
+          }
+
+          // Combinar backend + respaldo offline sin duplicar por ID o nombreCompleto
+          const mapa = new Map<string, any>();
+          for (const p of offlinePacientes) {
+            const k = p.id !== undefined && p.id !== null && p.id !== ''
+              ? `id:${p.id}`
+              : `nom:${(p.nombreCompleto || p.nombre || '').toUpperCase().trim()}`;
+            mapa.set(k, p);
+          }
+          for (const p of (backendPacientes || [])) {
+            const k = p.id !== undefined && p.id !== null && p.id !== ''
+              ? `id:${p.id}`
+              : `nom:${(p.nombreCompleto || p.nombre || '').toUpperCase().trim()}`;
+            mapa.set(k, p);
+          }
+
+          const combinados = this.aplicarAuditoriaPacientes(Array.from(mapa.values()));
+          if (combinados.length > 0) {
+            this.cachePacientesPorEnfermera.set(enf.id, combinados);
+          }
+          return { enf, pacientes: combinados };
+        })
+      );
+      listasPorEnf.push(...batchRes);
+    }
 
     const resumenEnfermeras: Record<string, any>[] = [];
     const padronCompleto: Record<string, any>[] = [];
