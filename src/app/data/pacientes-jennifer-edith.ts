@@ -27,9 +27,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1483465,
-    "lng": -101.6434073,
-    "coordenadas": "21.1483465, -101.6434073"
+    "lat": 21.1499274,
+    "lng": -101.6450766,
+    "coordenadas": "21.1499274, -101.6450766"
   },
   {
     "id": 79002,
@@ -58,9 +58,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1484976,
-    "lng": -101.6434294,
-    "coordenadas": "21.1484976, -101.6434294"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79003,
@@ -89,9 +89,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1748118,
-    "lng": -101.6667153,
-    "coordenadas": "21.1748118, -101.6667153"
+    "lat": 21.2066508,
+    "lng": -101.6833116,
+    "coordenadas": "21.2066508, -101.6833116"
   },
   {
     "id": 79004,
@@ -120,9 +120,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1486264,
-    "lng": -101.6432646,
-    "coordenadas": "21.1486264, -101.6432646"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79005,
@@ -151,9 +151,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1481393,
-    "lng": -101.6442545,
-    "coordenadas": "21.1481393, -101.6442545"
+    "lat": 21.1485028,
+    "lng": -101.6446192,
+    "coordenadas": "21.1485028, -101.6446192"
   },
   {
     "id": 79006,
@@ -182,9 +182,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1477089,
-    "lng": -101.6441773,
-    "coordenadas": "21.1477089, -101.6441773"
+    "lat": 21.1506596,
+    "lng": -101.6442991,
+    "coordenadas": "21.1506596, -101.6442991"
   },
   {
     "id": 79007,
@@ -213,9 +213,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1487751,
-    "lng": -101.6471426,
-    "coordenadas": "21.1487751, -101.6471426"
+    "lat": 21.1488012,
+    "lng": -101.6451932,
+    "coordenadas": "21.1488012, -101.6451932"
   },
   {
     "id": 79008,
@@ -244,9 +244,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1480392,
-    "lng": -101.644544,
-    "coordenadas": "21.1480392, -101.6445440"
+    "lat": 21.1494788,
+    "lng": -101.6435729,
+    "coordenadas": "21.1494788, -101.6435729"
   },
   {
     "id": 79009,
@@ -275,9 +275,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1492231,
-    "lng": -101.6433887,
-    "coordenadas": "21.1492231, -101.6433887"
+    "lat": 21.152679,
+    "lng": -101.6430945,
+    "coordenadas": "21.152679, -101.6430945"
   },
   {
     "id": 79010,
@@ -306,9 +306,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1482662,
-    "lng": -101.6424591,
-    "coordenadas": "21.1482662, -101.6424591"
+    "lat": 21.1497639,
+    "lng": -101.6431925,
+    "coordenadas": "21.1497639, -101.6431925"
   },
   {
     "id": 79011,
@@ -337,9 +337,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.154967,
-    "lng": -101.6641448,
-    "coordenadas": "21.1549670, -101.6641448"
+    "lat": 21.1501833,
+    "lng": -101.6445668,
+    "coordenadas": "21.1501833, -101.6445668"
   },
   {
     "id": 79012,
@@ -368,9 +368,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1488194,
-    "lng": -101.6448045,
-    "coordenadas": "21.1488194, -101.6448045"
+    "lat": 21.150399,
+    "lng": -101.642945,
+    "coordenadas": "21.150399, -101.642945"
   },
   {
     "id": 79013,
@@ -399,9 +399,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1490068,
-    "lng": -101.6424049,
-    "coordenadas": "21.1490068, -101.6424049"
+    "lat": 21.1520935,
+    "lng": -101.6431981,
+    "coordenadas": "21.1520935, -101.6431981"
   },
   {
     "id": 79014,
@@ -430,9 +430,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1467083,
-    "lng": -101.6479386,
-    "coordenadas": "21.1467083, -101.6479386"
+    "lat": 21.1511861,
+    "lng": -101.6426843,
+    "coordenadas": "21.1511861, -101.6426843"
   },
   {
     "id": 79015,
@@ -461,9 +461,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1497652,
-    "lng": -101.6430971,
-    "coordenadas": "21.1497652, -101.6430971"
+    "lat": 21.150253,
+    "lng": -101.6442389,
+    "coordenadas": "21.150253, -101.6442389"
   },
   {
     "id": 79016,
@@ -492,9 +492,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1486637,
-    "lng": -101.6485874,
-    "coordenadas": "21.1486637, -101.6485874"
+    "lat": 21.1512171,
+    "lng": -101.6438825,
+    "coordenadas": "21.1512171, -101.6438825"
   },
   {
     "id": 79017,
@@ -523,9 +523,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1492834,
-    "lng": -101.6451037,
-    "coordenadas": "21.1492834, -101.6451037"
+    "lat": 21.1532117,
+    "lng": -101.6445232,
+    "coordenadas": "21.1532117, -101.6445232"
   },
   {
     "id": 79018,
@@ -554,9 +554,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1500342,
-    "lng": -101.6429561,
-    "coordenadas": "21.1500342, -101.6429561"
+    "lat": 21.1494032,
+    "lng": -101.6450509,
+    "coordenadas": "21.1494032, -101.6450509"
   },
   {
     "id": 79019,
@@ -585,9 +585,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1481483,
-    "lng": -101.6438524,
-    "coordenadas": "21.1481483, -101.6438524"
+    "lat": 21.1517768,
+    "lng": -101.6428026,
+    "coordenadas": "21.1517768, -101.6428026"
   },
   {
     "id": 79020,
@@ -616,9 +616,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1479339,
-    "lng": -101.6433751,
-    "coordenadas": "21.1479339, -101.6433751"
+    "lat": 21.1489604,
+    "lng": -101.6440865,
+    "coordenadas": "21.1489604, -101.6440865"
   },
   {
     "id": 79021,
@@ -647,9 +647,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1485776,
-    "lng": -101.6433685,
-    "coordenadas": "21.1485776, -101.6433685"
+    "lat": 21.1516183,
+    "lng": -101.6456179,
+    "coordenadas": "21.1516183, -101.6456179"
   },
   {
     "id": 79022,
@@ -678,9 +678,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1409119,
-    "lng": -101.6493552,
-    "coordenadas": "21.1409119, -101.6493552"
+    "lat": 21.1534849,
+    "lng": -101.6443551,
+    "coordenadas": "21.1534849, -101.6443551"
   },
   {
     "id": 79023,
@@ -709,9 +709,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1484076,
-    "lng": -101.6429924,
-    "coordenadas": "21.1484076, -101.6429924"
+    "lat": 21.1499839,
+    "lng": -101.6431689,
+    "coordenadas": "21.1499839, -101.6431689"
   },
   {
     "id": 79024,
@@ -740,9 +740,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.148783,
-    "lng": -101.6440739,
-    "coordenadas": "21.1487830, -101.6440739"
+    "lat": 21.1367845,
+    "lng": -101.6514844,
+    "coordenadas": "21.1367845, -101.6514844"
   },
   {
     "id": 79025,
@@ -802,9 +802,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1474226,
-    "lng": -101.6441587,
-    "coordenadas": "21.1474226, -101.6441587"
+    "lat": 21.1512016,
+    "lng": -101.6445019,
+    "coordenadas": "21.1512016, -101.6445019"
   },
   {
     "id": 79027,
@@ -833,9 +833,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1490561,
-    "lng": -101.6430047,
-    "coordenadas": "21.1490561, -101.6430047"
+    "lat": 21.1484913,
+    "lng": -101.6379926,
+    "coordenadas": "21.1484913, -101.6379926"
   },
   {
     "id": 79028,
@@ -864,9 +864,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1476473,
-    "lng": -101.6425964,
-    "coordenadas": "21.1476473, -101.6425964"
+    "lat": 21.1488346,
+    "lng": -101.6441171,
+    "coordenadas": "21.1488346, -101.6441171"
   },
   {
     "id": 79029,
@@ -895,9 +895,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1467426,
-    "lng": -101.6466295,
-    "coordenadas": "21.1467426, -101.6466295"
+    "lat": 21.1493912,
+    "lng": -101.6453841,
+    "coordenadas": "21.1493912, -101.6453841"
   },
   {
     "id": 79030,
@@ -926,9 +926,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1474509,
-    "lng": -101.6424813,
-    "coordenadas": "21.1474509, -101.6424813"
+    "lat": 21.1516493,
+    "lng": -101.6422952,
+    "coordenadas": "21.1516493, -101.6422952"
   },
   {
     "id": 79031,
@@ -957,9 +957,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.149624,
-    "lng": -101.6438588,
-    "coordenadas": "21.1496240, -101.6438588"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79032,
@@ -988,9 +988,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1468744,
-    "lng": -101.6427971,
-    "coordenadas": "21.1468744, -101.6427971"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79033,
@@ -1019,9 +1019,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1488141,
-    "lng": -101.6451369,
-    "coordenadas": "21.1488141, -101.6451369"
+    "lat": 21.1540808,
+    "lng": -101.6444929,
+    "coordenadas": "21.1540808, -101.6444929"
   },
   {
     "id": 79034,
@@ -1050,9 +1050,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1476407,
-    "lng": -101.6452666,
-    "coordenadas": "21.1476407, -101.6452666"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79035,
@@ -1081,9 +1081,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1470826,
-    "lng": -101.6450845,
-    "coordenadas": "21.1470826, -101.6450845"
+    "lat": 21.0317423,
+    "lng": -101.5073186,
+    "coordenadas": "21.0317423, -101.5073186"
   },
   {
     "id": 79036,
@@ -1112,9 +1112,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1501453,
-    "lng": -101.643556,
-    "coordenadas": "21.1501453, -101.6435560"
+    "lat": 21.1488859,
+    "lng": -101.6444776,
+    "coordenadas": "21.1488859, -101.6444776"
   },
   {
     "id": 79037,
@@ -1143,9 +1143,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1482937,
-    "lng": -101.6438371,
-    "coordenadas": "21.1482937, -101.6438371"
+    "lat": 21.1478935,
+    "lng": -101.6450263,
+    "coordenadas": "21.1478935, -101.6450263"
   },
   {
     "id": 79038,
@@ -1174,9 +1174,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1476081,
-    "lng": -101.6468782,
-    "coordenadas": "21.1476081, -101.6468782"
+    "lat": 21.1209798,
+    "lng": -101.7100026,
+    "coordenadas": "21.1209798, -101.7100026"
   },
   {
     "id": 79039,
@@ -1205,9 +1205,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1485691,
-    "lng": -101.6438586,
-    "coordenadas": "21.1485691, -101.6438586"
+    "lat": 21.1516493,
+    "lng": -101.6422952,
+    "coordenadas": "21.1516493, -101.6422952"
   },
   {
     "id": 79040,
@@ -1236,9 +1236,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1481147,
-    "lng": -101.644151,
-    "coordenadas": "21.1481147, -101.6441510"
+    "lat": 21.1393738,
+    "lng": -101.6491787,
+    "coordenadas": "21.1393738, -101.6491787"
   },
   {
     "id": 79041,
@@ -1267,9 +1267,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1479316,
-    "lng": -101.6430132,
-    "coordenadas": "21.1479316, -101.6430132"
+    "lat": 21.1515337,
+    "lng": -101.6427169,
+    "coordenadas": "21.1515337, -101.6427169"
   },
   {
     "id": 79042,
@@ -1298,9 +1298,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1471915,
-    "lng": -101.6469231,
-    "coordenadas": "21.1471915, -101.6469231"
+    "lat": 21.1452591,
+    "lng": -101.6539715,
+    "coordenadas": "21.1452591, -101.6539715"
   },
   {
     "id": 79043,
@@ -1329,9 +1329,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1473266,
-    "lng": -101.6464045,
-    "coordenadas": "21.1473266, -101.6464045"
+    "lat": 21.1516433,
+    "lng": -101.6423295,
+    "coordenadas": "21.1516433, -101.6423295"
   },
   {
     "id": 79044,
@@ -1360,9 +1360,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1476443,
-    "lng": -101.6443804,
-    "coordenadas": "21.1476443, -101.6443804"
+    "lat": 21.1529953,
+    "lng": -101.6445354,
+    "coordenadas": "21.1529953, -101.6445354"
   },
   {
     "id": 79045,
@@ -1391,9 +1391,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1487679,
-    "lng": -101.6427264,
-    "coordenadas": "21.1487679, -101.6427264"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79046,
@@ -1422,9 +1422,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1492506,
-    "lng": -101.6431484,
-    "coordenadas": "21.1492506, -101.6431484"
+    "lat": 21.150602,
+    "lng": -101.6441743,
+    "coordenadas": "21.150602, -101.6441743"
   },
   {
     "id": 79047,
@@ -1453,9 +1453,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1473121,
-    "lng": -101.6427231,
-    "coordenadas": "21.1473121, -101.6427231"
+    "lat": 21.1532737,
+    "lng": -101.6434606,
+    "coordenadas": "21.1532737, -101.6434606"
   },
   {
     "id": 79048,
@@ -1484,9 +1484,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1468686,
-    "lng": -101.643853,
-    "coordenadas": "21.1468686, -101.6438530"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79049,
@@ -1515,9 +1515,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1490686,
-    "lng": -101.642449,
-    "coordenadas": "21.1490686, -101.6424490"
+    "lat": 21.1501054,
+    "lng": -101.6431884,
+    "coordenadas": "21.1501054, -101.6431884"
   },
   {
     "id": 79050,
@@ -1546,9 +1546,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1490961,
-    "lng": -101.6423451,
-    "coordenadas": "21.1490961, -101.6423451"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79051,
@@ -1577,9 +1577,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.149021,
-    "lng": -101.6421781,
-    "coordenadas": "21.1490210, -101.6421781"
+    "lat": 21.1485707,
+    "lng": -101.6447424,
+    "coordenadas": "21.1485707, -101.6447424"
   },
   {
     "id": 79052,
@@ -1608,9 +1608,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1569071,
-    "lng": -101.655544,
-    "coordenadas": "21.1569071, -101.6555440"
+    "lat": 21.1601905,
+    "lng": -101.6521557,
+    "coordenadas": "21.1601905, -101.6521557"
   },
   {
     "id": 79053,
@@ -1639,9 +1639,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1474731,
-    "lng": -101.6453099,
-    "coordenadas": "21.1474731, -101.6453099"
+    "lat": 21.1501833,
+    "lng": -101.6445668,
+    "coordenadas": "21.1501833, -101.6445668"
   },
   {
     "id": 79054,
@@ -1670,9 +1670,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1466285,
-    "lng": -101.6424471,
-    "coordenadas": "21.1466285, -101.6424471"
+    "lat": 21.1486158,
+    "lng": -101.6442686,
+    "coordenadas": "21.1486158, -101.6442686"
   },
   {
     "id": 79055,
@@ -1701,9 +1701,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1481105,
-    "lng": -101.6438419,
-    "coordenadas": "21.1481105, -101.6438419"
+    "lat": 21.1536302,
+    "lng": -101.6438013,
+    "coordenadas": "21.1536302, -101.6438013"
   },
   {
     "id": 79056,
@@ -1732,9 +1732,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.153253,
-    "lng": -101.7050054,
-    "coordenadas": "21.1532530, -101.7050054"
+    "lat": 21.1222029,
+    "lng": -101.6625056,
+    "coordenadas": "21.1222029, -101.6625056"
   },
   {
     "id": 79057,
@@ -1763,9 +1763,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1486435,
-    "lng": -101.643654,
-    "coordenadas": "21.1486435, -101.6436540"
+    "lat": 21.1491006,
+    "lng": -101.6449549,
+    "coordenadas": "21.1491006, -101.6449549"
   },
   {
     "id": 79058,
@@ -1794,9 +1794,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1478948,
-    "lng": -101.6475433,
-    "coordenadas": "21.1478948, -101.6475433"
+    "lat": 21.1527704,
+    "lng": -101.6432215,
+    "coordenadas": "21.1527704, -101.6432215"
   },
   {
     "id": 79059,
@@ -1825,9 +1825,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1480388,
-    "lng": -101.6429763,
-    "coordenadas": "21.1480388, -101.6429763"
+    "lat": 21.1488431,
+    "lng": -101.644252,
+    "coordenadas": "21.1488431, -101.644252"
   },
   {
     "id": 79060,
@@ -1856,9 +1856,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1480981,
-    "lng": -101.6443506,
-    "coordenadas": "21.1480981, -101.6443506"
+    "lat": 21.1486435,
+    "lng": -101.6446725,
+    "coordenadas": "21.1486435, -101.6446725"
   },
   {
     "id": 79061,
@@ -1887,9 +1887,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1479617,
-    "lng": -101.6427899,
-    "coordenadas": "21.1479617, -101.6427899"
+    "lat": 21.1505851,
+    "lng": -101.6440138,
+    "coordenadas": "21.1505851, -101.6440138"
   },
   {
     "id": 79062,
@@ -1918,9 +1918,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1484339,
-    "lng": -101.6445267,
-    "coordenadas": "21.1484339, -101.6445267"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79063,
@@ -1949,9 +1949,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1475641,
-    "lng": -101.6427684,
-    "coordenadas": "21.1475641, -101.6427684"
+    "lat": 21.1540808,
+    "lng": -101.6444929,
+    "coordenadas": "21.1540808, -101.6444929"
   },
   {
     "id": 79064,
@@ -1980,9 +1980,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1470513,
-    "lng": -101.6434968,
-    "coordenadas": "21.1470513, -101.6434968"
+    "lat": 21.1513525,
+    "lng": -101.6438859,
+    "coordenadas": "21.1513525, -101.6438859"
   },
   {
     "id": 79065,
@@ -2011,9 +2011,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1493914,
-    "lng": -101.6439725,
-    "coordenadas": "21.1493914, -101.6439725"
+    "lat": 21.1501977,
+    "lng": -101.6441909,
+    "coordenadas": "21.1501977, -101.6441909"
   },
   {
     "id": 79066,
@@ -2042,9 +2042,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1495447,
-    "lng": -101.6435481,
-    "coordenadas": "21.1495447, -101.6435481"
+    "lat": 21.1485334,
+    "lng": -101.6443159,
+    "coordenadas": "21.1485334, -101.6443159"
   },
   {
     "id": 79067,
@@ -2073,9 +2073,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1468714,
-    "lng": -101.6430172,
-    "coordenadas": "21.1468714, -101.6430172"
+    "lat": 21.1499831,
+    "lng": -101.6434806,
+    "coordenadas": "21.1499831, -101.6434806"
   },
   {
     "id": 79068,
@@ -2104,9 +2104,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1496896,
-    "lng": -101.6440212,
-    "coordenadas": "21.1496896, -101.6440212"
+    "lat": 21.1490516,
+    "lng": -101.6451337,
+    "coordenadas": "21.1490516, -101.6451337"
   },
   {
     "id": 79069,
@@ -2135,9 +2135,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1467258,
-    "lng": -101.6443561,
-    "coordenadas": "21.1467258, -101.6443561"
+    "lat": 21.1507671,
+    "lng": -101.6441362,
+    "coordenadas": "21.1507671, -101.6441362"
   },
   {
     "id": 79070,
@@ -2166,9 +2166,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1488089,
-    "lng": -101.6419678,
-    "coordenadas": "21.1488089, -101.6419678"
+    "lat": 21.1501833,
+    "lng": -101.6445668,
+    "coordenadas": "21.1501833, -101.6445668"
   },
   {
     "id": 79071,
@@ -2197,9 +2197,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1494717,
-    "lng": -101.6480295,
-    "coordenadas": "21.1494717, -101.6480295"
+    "lat": 21.1488346,
+    "lng": -101.6441171,
+    "coordenadas": "21.1488346, -101.6441171"
   },
   {
     "id": 79072,
@@ -2228,9 +2228,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1467815,
-    "lng": -101.6449493,
-    "coordenadas": "21.1467815, -101.6449493"
+    "lat": 21.1520935,
+    "lng": -101.6431981,
+    "coordenadas": "21.1520935, -101.6431981"
   },
   {
     "id": 79073,
@@ -2259,9 +2259,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1484147,
-    "lng": -101.6437282,
-    "coordenadas": "21.1484147, -101.6437282"
+    "lat": 21.1516493,
+    "lng": -101.6422952,
+    "coordenadas": "21.1516493, -101.6422952"
   },
   {
     "id": 79074,
@@ -2290,9 +2290,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": true,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1481143,
-    "lng": -101.6439473,
-    "coordenadas": "21.1481143, -101.6439473"
+    "lat": 21.1496138,
+    "lng": -101.6451548,
+    "coordenadas": "21.1496138, -101.6451548"
   },
   {
     "id": 79075,
@@ -2321,9 +2321,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1555639,
-    "lng": -101.6630609,
-    "coordenadas": "21.1555639, -101.6630609"
+    "lat": 21.1519671,
+    "lng": -101.6448252,
+    "coordenadas": "21.1519671, -101.6448252"
   },
   {
     "id": 79076,
@@ -2352,9 +2352,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1487458,
-    "lng": -101.6436214,
-    "coordenadas": "21.1487458, -101.6436214"
+    "lat": 21.1485334,
+    "lng": -101.6443159,
+    "coordenadas": "21.1485334, -101.6443159"
   },
   {
     "id": 79077,
@@ -2383,9 +2383,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1476022,
-    "lng": -101.6438714,
-    "coordenadas": "21.1476022, -101.6438714"
+    "lat": 21.1492628,
+    "lng": -101.6444471,
+    "coordenadas": "21.1492628, -101.6444471"
   },
   {
     "id": 79078,
@@ -2414,9 +2414,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1474919,
-    "lng": -101.6463921,
-    "coordenadas": "21.1474919, -101.6463921"
+    "lat": 21.1498595,
+    "lng": -101.6464075,
+    "coordenadas": "21.1498595, -101.6464075"
   },
   {
     "id": 79079,
@@ -2445,9 +2445,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1479677,
-    "lng": -101.6478445,
-    "coordenadas": "21.1479677, -101.6478445"
+    "lat": 21.1510643,
+    "lng": -101.6440471,
+    "coordenadas": "21.1510643, -101.6440471"
   },
   {
     "id": 79080,
@@ -2476,9 +2476,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1488877,
-    "lng": -101.6469701,
-    "coordenadas": "21.1488877, -101.6469701"
+    "lat": 21.1437425,
+    "lng": -101.6521262,
+    "coordenadas": "21.1437425, -101.6521262"
   },
   {
     "id": 79081,
@@ -2507,9 +2507,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.147162,
-    "lng": -101.6434247,
-    "coordenadas": "21.1471620, -101.6434247"
+    "lat": 21.1504935,
+    "lng": -101.642877,
+    "coordenadas": "21.1504935, -101.642877"
   },
   {
     "id": 79082,
@@ -2538,9 +2538,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1473033,
-    "lng": -101.647954,
-    "coordenadas": "21.1473033, -101.6479540"
+    "lat": 21.1493429,
+    "lng": -101.6446064,
+    "coordenadas": "21.1493429, -101.6446064"
   },
   {
     "id": 79083,
@@ -2569,9 +2569,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1489827,
-    "lng": -101.6445784,
-    "coordenadas": "21.1489827, -101.6445784"
+    "lat": 21.1431772,
+    "lng": -101.6524764,
+    "coordenadas": "21.1431772, -101.6524764"
   },
   {
     "id": 79084,
@@ -2600,9 +2600,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1475312,
-    "lng": -101.642432,
-    "coordenadas": "21.1475312, -101.6424320"
+    "lat": 21.1540808,
+    "lng": -101.6444929,
+    "coordenadas": "21.1540808, -101.6444929"
   },
   {
     "id": 79085,
@@ -2662,9 +2662,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1492231,
-    "lng": -101.6424461,
-    "coordenadas": "21.1492231, -101.6424461"
+    "lat": 21.1502524,
+    "lng": -101.6433094,
+    "coordenadas": "21.1502524, -101.6433094"
   },
   {
     "id": 79087,
@@ -2693,9 +2693,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1466359,
-    "lng": -101.6441442,
-    "coordenadas": "21.1466359, -101.6441442"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79088,
@@ -2724,9 +2724,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1492369,
-    "lng": -101.6422003,
-    "coordenadas": "21.1492369, -101.6422003"
+    "lat": 21.1513825,
+    "lng": -101.6431006,
+    "coordenadas": "21.1513825, -101.6431006"
   },
   {
     "id": 79089,
@@ -2755,9 +2755,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1496651,
-    "lng": -101.647658,
-    "coordenadas": "21.1496651, -101.6476580"
+    "lat": 21.1500868,
+    "lng": -101.6434222,
+    "coordenadas": "21.1500868, -101.6434222"
   },
   {
     "id": 79090,
@@ -2786,9 +2786,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1479415,
-    "lng": -101.6416737,
-    "coordenadas": "21.1479415, -101.6416737"
+    "lat": 21.1488683,
+    "lng": -101.6453272,
+    "coordenadas": "21.1488683, -101.6453272"
   },
   {
     "id": 79091,
@@ -2817,9 +2817,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1480455,
-    "lng": -101.6434073,
-    "coordenadas": "21.1480455, -101.6434073"
+    "lat": 21.1516183,
+    "lng": -101.6456179,
+    "coordenadas": "21.1516183, -101.6456179"
   },
   {
     "id": 79092,
@@ -2848,9 +2848,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1481084,
-    "lng": -101.6439459,
-    "coordenadas": "21.1481084, -101.6439459"
+    "lat": 21.1088924,
+    "lng": -101.6617113,
+    "coordenadas": "21.1088924, -101.6617113"
   },
   {
     "id": 79093,
@@ -2879,9 +2879,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1477634,
-    "lng": -101.643483,
-    "coordenadas": "21.1477634, -101.6434830"
+    "lat": 21.1494129,
+    "lng": -101.644663,
+    "coordenadas": "21.1494129, -101.644663"
   },
   {
     "id": 79094,
@@ -2910,9 +2910,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1487385,
-    "lng": -101.6435162,
-    "coordenadas": "21.1487385, -101.6435162"
+    "lat": 21.1512907,
+    "lng": -101.6439205,
+    "coordenadas": "21.1512907, -101.6439205"
   },
   {
     "id": 79095,
@@ -2941,9 +2941,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1650452,
-    "lng": -101.6415294,
-    "coordenadas": "21.1650452, -101.6415294"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79096,
@@ -2972,9 +2972,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.147885,
-    "lng": -101.6429245,
-    "coordenadas": "21.1478850, -101.6429245"
+    "lat": 21.151082,
+    "lng": -101.644918,
+    "coordenadas": "21.151082, -101.644918"
   },
   {
     "id": 79097,
@@ -3003,9 +3003,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.148621,
-    "lng": -101.6428709,
-    "coordenadas": "21.1486210, -101.6428709"
+    "lat": 21.1497488,
+    "lng": -101.6435252,
+    "coordenadas": "21.1497488, -101.6435252"
   },
   {
     "id": 79098,
@@ -3034,9 +3034,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1472489,
-    "lng": -101.6435325,
-    "coordenadas": "21.1472489, -101.6435325"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79099,
@@ -3065,9 +3065,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1488651,
-    "lng": -101.6465021,
-    "coordenadas": "21.1488651, -101.6465021"
+    "lat": 21.1516493,
+    "lng": -101.6422952,
+    "coordenadas": "21.1516493, -101.6422952"
   },
   {
     "id": 79100,
@@ -3096,9 +3096,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1485609,
-    "lng": -101.6446976,
-    "coordenadas": "21.1485609, -101.6446976"
+    "lat": 21.1493812,
+    "lng": -101.6413437,
+    "coordenadas": "21.1493812, -101.6413437"
   },
   {
     "id": 79101,
@@ -3127,9 +3127,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.148821,
-    "lng": -101.6446895,
-    "coordenadas": "21.1488210, -101.6446895"
+    "lat": 21.1484913,
+    "lng": -101.6379926,
+    "coordenadas": "21.1484913, -101.6379926"
   },
   {
     "id": 79102,
@@ -3158,9 +3158,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1468951,
-    "lng": -101.6432462,
-    "coordenadas": "21.1468951, -101.6432462"
+    "lat": 21.1497194,
+    "lng": -101.6460982,
+    "coordenadas": "21.1497194, -101.6460982"
   },
   {
     "id": 79103,
@@ -3189,9 +3189,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1467891,
-    "lng": -101.6432562,
-    "coordenadas": "21.1467891, -101.6432562"
+    "lat": 21.1516493,
+    "lng": -101.6422952,
+    "coordenadas": "21.1516493, -101.6422952"
   },
   {
     "id": 79104,
@@ -3220,9 +3220,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1417682,
-    "lng": -101.6475344,
-    "coordenadas": "21.1417682, -101.6475344"
+    "lat": 21.1501833,
+    "lng": -101.6445668,
+    "coordenadas": "21.1501833, -101.6445668"
   },
   {
     "id": 79105,
@@ -3251,9 +3251,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1465523,
-    "lng": -101.6434632,
-    "coordenadas": "21.1465523, -101.6434632"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79106,
@@ -3282,9 +3282,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1427043,
-    "lng": -101.6501411,
-    "coordenadas": "21.1427043, -101.6501411"
+    "lat": 21.1445331,
+    "lng": -101.6519865,
+    "coordenadas": "21.1445331, -101.6519865"
   },
   {
     "id": 79107,
@@ -3313,9 +3313,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1483894,
-    "lng": -101.6454469,
-    "coordenadas": "21.1483894, -101.6454469"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79108,
@@ -3344,9 +3344,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1494364,
-    "lng": -101.6451117,
-    "coordenadas": "21.1494364, -101.6451117"
+    "lat": 21.1519791,
+    "lng": -101.6421387,
+    "coordenadas": "21.1519791, -101.6421387"
   },
   {
     "id": 79109,
@@ -3375,9 +3375,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1483957,
-    "lng": -101.6437575,
-    "coordenadas": "21.1483957, -101.6437575"
+    "lat": 21.1511656,
+    "lng": -101.6443284,
+    "coordenadas": "21.1511656, -101.6443284"
   },
   {
     "id": 79110,
@@ -3406,9 +3406,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1479595,
-    "lng": -101.643865,
-    "coordenadas": "21.1479595, -101.6438650"
+    "lat": 21.1485028,
+    "lng": -101.6446192,
+    "coordenadas": "21.1485028, -101.6446192"
   },
   {
     "id": 79111,
@@ -3437,9 +3437,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1477558,
-    "lng": -101.6437006,
-    "coordenadas": "21.1477558, -101.6437006"
+    "lat": 21.1501833,
+    "lng": -101.6445668,
+    "coordenadas": "21.1501833, -101.6445668"
   },
   {
     "id": 79112,
@@ -3468,9 +3468,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1485676,
-    "lng": -101.6440125,
-    "coordenadas": "21.1485676, -101.6440125"
+    "lat": 21.1052729,
+    "lng": -101.6031908,
+    "coordenadas": "21.1052729, -101.6031908"
   },
   {
     "id": 79113,
@@ -3499,9 +3499,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1477527,
-    "lng": -101.6431316,
-    "coordenadas": "21.1477527, -101.6431316"
+    "lat": 21.1507196,
+    "lng": -101.644599,
+    "coordenadas": "21.1507196, -101.644599"
   },
   {
     "id": 79114,
@@ -3530,9 +3530,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1544432,
-    "lng": -101.6626321,
-    "coordenadas": "21.1544432, -101.6626321"
+    "lat": 21.1503769,
+    "lng": -101.6434118,
+    "coordenadas": "21.1503769, -101.6434118"
   },
   {
     "id": 79115,
@@ -3561,9 +3561,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1473472,
-    "lng": -101.6436515,
-    "coordenadas": "21.1473472, -101.6436515"
+    "lat": 21.1533478,
+    "lng": -101.6442793,
+    "coordenadas": "21.1533478, -101.6442793"
   },
   {
     "id": 79116,
@@ -3592,9 +3592,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1475184,
-    "lng": -101.6442729,
-    "coordenadas": "21.1475184, -101.6442729"
+    "lat": 21.1509538,
+    "lng": -101.6440266,
+    "coordenadas": "21.1509538, -101.6440266"
   },
   {
     "id": 79117,
@@ -3623,9 +3623,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1479014,
-    "lng": -101.6459456,
-    "coordenadas": "21.1479014, -101.6459456"
+    "lat": 21.1433223,
+    "lng": -101.6538067,
+    "coordenadas": "21.1433223, -101.6538067"
   },
   {
     "id": 79118,
@@ -3654,9 +3654,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1475446,
-    "lng": -101.6426593,
-    "coordenadas": "21.1475446, -101.6426593"
+    "lat": 21.1540808,
+    "lng": -101.6444929,
+    "coordenadas": "21.1540808, -101.6444929"
   },
   {
     "id": 79119,
@@ -3685,9 +3685,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1494452,
-    "lng": -101.6435634,
-    "coordenadas": "21.1494452, -101.6435634"
+    "lat": 21.1528723,
+    "lng": -101.6444194,
+    "coordenadas": "21.1528723, -101.6444194"
   },
   {
     "id": 79120,
@@ -3716,9 +3716,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1482071,
-    "lng": -101.6483179,
-    "coordenadas": "21.1482071, -101.6483179"
+    "lat": 21.1452591,
+    "lng": -101.6539715,
+    "coordenadas": "21.1452591, -101.6539715"
   },
   {
     "id": 79121,
@@ -3747,9 +3747,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.0709543,
-    "lng": -101.6279983,
-    "coordenadas": "21.0709543, -101.6279983"
+    "lat": 21.068183,
+    "lng": -101.6314461,
+    "coordenadas": "21.068183, -101.6314461"
   },
   {
     "id": 79122,
@@ -3778,9 +3778,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1466508,
-    "lng": -101.6434854,
-    "coordenadas": "21.1466508, -101.6434854"
+    "lat": 21.1504935,
+    "lng": -101.642877,
+    "coordenadas": "21.1504935, -101.642877"
   },
   {
     "id": 79123,
@@ -3809,9 +3809,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1463003,
-    "lng": -101.6467939,
-    "coordenadas": "21.1463003, -101.6467939"
+    "lat": 21.1452591,
+    "lng": -101.6539715,
+    "coordenadas": "21.1452591, -101.6539715"
   },
   {
     "id": 79124,
@@ -3840,9 +3840,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1478172,
-    "lng": -101.6418985,
-    "coordenadas": "21.1478172, -101.6418985"
+    "lat": 21.1488282,
+    "lng": -101.6450256,
+    "coordenadas": "21.1488282, -101.6450256"
   },
   {
     "id": 79125,
@@ -3871,9 +3871,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.148291,
-    "lng": -101.648811,
-    "coordenadas": "21.1482910, -101.6488110"
+    "lat": 21.1475861,
+    "lng": -101.6453716,
+    "coordenadas": "21.1475861, -101.6453716"
   },
   {
     "id": 79126,
@@ -3902,9 +3902,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1460342,
-    "lng": -101.6465729,
-    "coordenadas": "21.1460342, -101.6465729"
+    "lat": 21.1452591,
+    "lng": -101.6539715,
+    "coordenadas": "21.1452591, -101.6539715"
   },
   {
     "id": 79127,
@@ -3933,9 +3933,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1479753,
-    "lng": -101.6434896,
-    "coordenadas": "21.1479753, -101.6434896"
+    "lat": 21.1502321,
+    "lng": -101.644582,
+    "coordenadas": "21.1502321, -101.644582"
   },
   {
     "id": 79128,
@@ -3964,9 +3964,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1481025,
-    "lng": -101.6432697,
-    "coordenadas": "21.1481025, -101.6432697"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79129,
@@ -3995,9 +3995,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1483021,
-    "lng": -101.6472595,
-    "coordenadas": "21.1483021, -101.6472595"
+    "lat": 21.1452591,
+    "lng": -101.6539715,
+    "coordenadas": "21.1452591, -101.6539715"
   },
   {
     "id": 79130,
@@ -4026,9 +4026,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1480398,
-    "lng": -101.6441344,
-    "coordenadas": "21.1480398, -101.6441344"
+    "lat": 21.1482901,
+    "lng": -101.6447742,
+    "coordenadas": "21.1482901, -101.6447742"
   },
   {
     "id": 79131,
@@ -4057,9 +4057,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1485009,
-    "lng": -101.64732,
-    "coordenadas": "21.1485009, -101.6473200"
+    "lat": 21.1511861,
+    "lng": -101.6426843,
+    "coordenadas": "21.1511861, -101.6426843"
   },
   {
     "id": 79132,
@@ -4088,9 +4088,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1479576,
-    "lng": -101.6477447,
-    "coordenadas": "21.1479576, -101.6477447"
+    "lat": 21.1452591,
+    "lng": -101.6539715,
+    "coordenadas": "21.1452591, -101.6539715"
   },
   {
     "id": 79133,
@@ -4119,9 +4119,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1481367,
-    "lng": -101.6427591,
-    "coordenadas": "21.1481367, -101.6427591"
+    "lat": 21.1510047,
+    "lng": -101.6423577,
+    "coordenadas": "21.1510047, -101.6423577"
   },
   {
     "id": 79134,
@@ -4150,9 +4150,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1476443,
-    "lng": -101.6428336,
-    "coordenadas": "21.1476443, -101.6428336"
+    "lat": 21.1498294,
+    "lng": -101.6452219,
+    "coordenadas": "21.1498294, -101.6452219"
   },
   {
     "id": 79135,
@@ -4181,9 +4181,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1475788,
-    "lng": -101.6427575,
-    "coordenadas": "21.1475788, -101.6427575"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79136,
@@ -4212,9 +4212,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1470481,
-    "lng": -101.6436772,
-    "coordenadas": "21.1470481, -101.6436772"
+    "lat": 21.1549715,
+    "lng": -101.6450311,
+    "coordenadas": "21.1549715, -101.6450311"
   },
   {
     "id": 79137,
@@ -4243,9 +4243,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1485615,
-    "lng": -101.6424116,
-    "coordenadas": "21.1485615, -101.6424116"
+    "lat": 21.1508312,
+    "lng": -101.6445314,
+    "coordenadas": "21.1508312, -101.6445314"
   },
   {
     "id": 79138,
@@ -4274,9 +4274,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1494904,
-    "lng": -101.6432236,
-    "coordenadas": "21.1494904, -101.6432236"
+    "lat": 21.149001,
+    "lng": -101.6445516,
+    "coordenadas": "21.149001, -101.6445516"
   },
   {
     "id": 79139,
@@ -4305,9 +4305,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1468516,
-    "lng": -101.6430638,
-    "coordenadas": "21.1468516, -101.6430638"
+    "lat": 21.1498294,
+    "lng": -101.6452219,
+    "coordenadas": "21.1498294, -101.6452219"
   },
   {
     "id": 79140,
@@ -4336,9 +4336,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1428058,
-    "lng": -101.6495708,
-    "coordenadas": "21.1428058, -101.6495708"
+    "lat": 21.1544034,
+    "lng": -101.6441908,
+    "coordenadas": "21.1544034, -101.6441908"
   },
   {
     "id": 79141,
@@ -4367,9 +4367,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1486231,
-    "lng": -101.6452008,
-    "coordenadas": "21.1486231, -101.6452008"
+    "lat": 21.1487406,
+    "lng": -101.6448582,
+    "coordenadas": "21.1487406, -101.6448582"
   },
   {
     "id": 79142,
@@ -4398,9 +4398,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1489768,
-    "lng": -101.6451731,
-    "coordenadas": "21.1489768, -101.6451731"
+    "lat": 21.1498232,
+    "lng": -101.6430876,
+    "coordenadas": "21.1498232, -101.6430876"
   },
   {
     "id": 79143,
@@ -4429,9 +4429,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1500457,
-    "lng": -101.6436393,
-    "coordenadas": "21.1500457, -101.6436393"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79144,
@@ -4460,9 +4460,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1501246,
-    "lng": -101.6433188,
-    "coordenadas": "21.1501246, -101.6433188"
+    "lat": 21.1499276,
+    "lng": -101.6434171,
+    "coordenadas": "21.1499276, -101.6434171"
   },
   {
     "id": 79145,
@@ -4491,9 +4491,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.148446,
-    "lng": -101.6436026,
-    "coordenadas": "21.1484460, -101.6436026"
+    "lat": 21.1538319,
+    "lng": -101.6446563,
+    "coordenadas": "21.1538319, -101.6446563"
   },
   {
     "id": 79146,
@@ -4522,9 +4522,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.148454,
-    "lng": -101.6438435,
-    "coordenadas": "21.1484540, -101.6438435"
+    "lat": 21.1486435,
+    "lng": -101.6446725,
+    "coordenadas": "21.1486435, -101.6446725"
   },
   {
     "id": 79147,
@@ -4553,9 +4553,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.148149,
-    "lng": -101.6431595,
-    "coordenadas": "21.1481490, -101.6431595"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79148,
@@ -4584,9 +4584,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1486793,
-    "lng": -101.6433446,
-    "coordenadas": "21.1486793, -101.6433446"
+    "lat": 21.1520935,
+    "lng": -101.6431981,
+    "coordenadas": "21.1520935, -101.6431981"
   },
   {
     "id": 79149,
@@ -4615,9 +4615,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.147942,
-    "lng": -101.6430087,
-    "coordenadas": "21.1479420, -101.6430087"
+    "lat": 21.1511954,
+    "lng": -101.6425516,
+    "coordenadas": "21.1511954, -101.6425516"
   },
   {
     "id": 79150,
@@ -4646,9 +4646,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1473274,
-    "lng": -101.6474305,
-    "coordenadas": "21.1473274, -101.6474305"
+    "lat": 21.1531266,
+    "lng": -101.6440801,
+    "coordenadas": "21.1531266, -101.6440801"
   },
   {
     "id": 79151,
@@ -4677,9 +4677,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1490331,
-    "lng": -101.6437546,
-    "coordenadas": "21.1490331, -101.6437546"
+    "lat": 21.1487313,
+    "lng": -101.6450535,
+    "coordenadas": "21.1487313, -101.6450535"
   },
   {
     "id": 79152,
@@ -4708,9 +4708,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1488619,
-    "lng": -101.6442846,
-    "coordenadas": "21.1488619, -101.6442846"
+    "lat": 21.1507671,
+    "lng": -101.6441362,
+    "coordenadas": "21.1507671, -101.6441362"
   },
   {
     "id": 79153,
@@ -4739,9 +4739,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1540924,
-    "lng": -101.662852,
-    "coordenadas": "21.1540924, -101.6628520"
+    "lat": 21.1497386,
+    "lng": -101.6448643,
+    "coordenadas": "21.1497386, -101.6448643"
   },
   {
     "id": 79154,
@@ -4770,9 +4770,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.148838,
-    "lng": -101.6477109,
-    "coordenadas": "21.1488380, -101.6477109"
+    "lat": 21.1452591,
+    "lng": -101.6539715,
+    "coordenadas": "21.1452591, -101.6539715"
   },
   {
     "id": 79155,
@@ -4801,9 +4801,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1472246,
-    "lng": -101.6428203,
-    "coordenadas": "21.1472246, -101.6428203"
+    "lat": 21.1500266,
+    "lng": -101.6436778,
+    "coordenadas": "21.1500266, -101.6436778"
   },
   {
     "id": 79156,
@@ -4832,9 +4832,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1484651,
-    "lng": -101.6422841,
-    "coordenadas": "21.1484651, -101.6422841"
+    "lat": 21.1516493,
+    "lng": -101.6422952,
+    "coordenadas": "21.1516493, -101.6422952"
   },
   {
     "id": 79157,
@@ -4863,9 +4863,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1465936,
-    "lng": -101.6464518,
-    "coordenadas": "21.1465936, -101.6464518"
+    "lat": 21.1452591,
+    "lng": -101.6539715,
+    "coordenadas": "21.1452591, -101.6539715"
   },
   {
     "id": 79158,
@@ -4894,9 +4894,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1472101,
-    "lng": -101.642411,
-    "coordenadas": "21.1472101, -101.6424110"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79159,
@@ -10660,9 +10660,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.148029,
-    "lng": -101.6439146,
-    "coordenadas": "21.1480290, -101.6439146"
+    "lat": 21.1498232,
+    "lng": -101.6430876,
+    "coordenadas": "21.1498232, -101.6430876"
   },
   {
     "id": 79345,
@@ -10691,9 +10691,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1237267,
-    "lng": -101.6583029,
-    "coordenadas": "21.1237267, -101.6583029"
+    "lat": 21.1232268,
+    "lng": -101.6597055,
+    "coordenadas": "21.1232268, -101.6597055"
   },
   {
     "id": 79346,
@@ -10722,9 +10722,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1476465,
-    "lng": -101.643583,
-    "coordenadas": "21.1476465, -101.6435830"
+    "lat": 21.1489352,
+    "lng": -101.6454607,
+    "coordenadas": "21.1489352, -101.6454607"
   },
   {
     "id": 79347,
@@ -10753,9 +10753,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1480388,
-    "lng": -101.6429763,
-    "coordenadas": "21.1480388, -101.6429763"
+    "lat": 21.1490691,
+    "lng": -101.6448943,
+    "coordenadas": "21.1490691, -101.6448943"
   },
   {
     "id": 79348,
@@ -10784,9 +10784,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1480465,
-    "lng": -101.6443419,
-    "coordenadas": "21.1480465, -101.6443419"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79349,
@@ -10815,9 +10815,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1483106,
-    "lng": -101.647759,
-    "coordenadas": "21.1483106, -101.6477590"
+    "lat": 21.1520935,
+    "lng": -101.6431981,
+    "coordenadas": "21.1520935, -101.6431981"
   },
   {
     "id": 79350,
@@ -10846,9 +10846,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.0876533,
-    "lng": -101.6901137,
-    "coordenadas": "21.0876533, -101.6901137"
+    "lat": 21.1542765,
+    "lng": -101.6448388,
+    "coordenadas": "21.1542765, -101.6448388"
   },
   {
     "id": 79351,
@@ -10877,9 +10877,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1488568,
-    "lng": -101.644423,
-    "coordenadas": "21.1488568, -101.6444230"
+    "lat": 21.1525426,
+    "lng": -101.6443447,
+    "coordenadas": "21.1525426, -101.6443447"
   },
   {
     "id": 79352,
@@ -10908,9 +10908,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1478311,
-    "lng": -101.6446976,
-    "coordenadas": "21.1478311, -101.6446976"
+    "lat": 21.1500309,
+    "lng": -101.6463398,
+    "coordenadas": "21.1500309, -101.6463398"
   },
   {
     "id": 79353,
@@ -10939,9 +10939,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1478305,
-    "lng": -101.6448024,
-    "coordenadas": "21.1478305, -101.6448024"
+    "lat": 21.1498294,
+    "lng": -101.6452219,
+    "coordenadas": "21.1498294, -101.6452219"
   },
   {
     "id": 79354,
@@ -10970,9 +10970,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1482313,
-    "lng": -101.6422575,
-    "coordenadas": "21.1482313, -101.6422575"
+    "lat": 21.1549715,
+    "lng": -101.6450311,
+    "coordenadas": "21.1549715, -101.6450311"
   },
   {
     "id": 79355,
@@ -11001,9 +11001,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1483476,
-    "lng": -101.6450491,
-    "coordenadas": "21.1483476, -101.6450491"
+    "lat": 21.1482901,
+    "lng": -101.6447742,
+    "coordenadas": "21.1482901, -101.6447742"
   },
   {
     "id": 79356,
@@ -11032,9 +11032,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1467442,
-    "lng": -101.6430642,
-    "coordenadas": "21.1467442, -101.6430642"
+    "lat": 21.1540808,
+    "lng": -101.6444929,
+    "coordenadas": "21.1540808, -101.6444929"
   },
   {
     "id": 79357,
@@ -11063,9 +11063,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1492566,
-    "lng": -101.644871,
-    "coordenadas": "21.1492566, -101.6448710"
+    "lat": 21.1488346,
+    "lng": -101.6441171,
+    "coordenadas": "21.1488346, -101.6441171"
   },
   {
     "id": 79358,
@@ -11094,9 +11094,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1496027,
-    "lng": -101.6446479,
-    "coordenadas": "21.1496027, -101.6446479"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79359,
@@ -11125,9 +11125,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1491022,
-    "lng": -101.6484327,
-    "coordenadas": "21.1491022, -101.6484327"
+    "lat": 21.151476,
+    "lng": -101.6425722,
+    "coordenadas": "21.151476, -101.6425722"
   },
   {
     "id": 79360,
@@ -11156,9 +11156,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1477078,
-    "lng": -101.6454949,
-    "coordenadas": "21.1477078, -101.6454949"
+    "lat": 21.1530741,
+    "lng": -101.6446978,
+    "coordenadas": "21.1530741, -101.6446978"
   },
   {
     "id": 79361,
@@ -11187,9 +11187,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1482004,
-    "lng": -101.643857,
-    "coordenadas": "21.1482004, -101.6438570"
+    "lat": 21.150602,
+    "lng": -101.6441743,
+    "coordenadas": "21.150602, -101.6441743"
   },
   {
     "id": 79362,
@@ -11218,9 +11218,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1481564,
-    "lng": -101.6439548,
-    "coordenadas": "21.1481564, -101.6439548"
+    "lat": 21.151216,
+    "lng": -101.6436846,
+    "coordenadas": "21.151216, -101.6436846"
   },
   {
     "id": 79363,
@@ -11280,9 +11280,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1487004,
-    "lng": -101.6433877,
-    "coordenadas": "21.1487004, -101.6433877"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79365,
@@ -11311,9 +11311,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1486714,
-    "lng": -101.6431637,
-    "coordenadas": "21.1486714, -101.6431637"
+    "lat": 21.1511656,
+    "lng": -101.6443284,
+    "coordenadas": "21.1511656, -101.6443284"
   },
   {
     "id": 79366,
@@ -11342,9 +11342,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1475706,
-    "lng": -101.644021,
-    "coordenadas": "21.1475706, -101.6440210"
+    "lat": 21.1544946,
+    "lng": -101.6441418,
+    "coordenadas": "21.1544946, -101.6441418"
   },
   {
     "id": 79367,
@@ -11373,9 +11373,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1483727,
-    "lng": -101.6427756,
-    "coordenadas": "21.1483727, -101.6427756"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79368,
@@ -11404,9 +11404,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1485423,
-    "lng": -101.647728,
-    "coordenadas": "21.1485423, -101.6477280"
+    "lat": 21.1540808,
+    "lng": -101.6444929,
+    "coordenadas": "21.1540808, -101.6444929"
   },
   {
     "id": 79369,
@@ -11435,9 +11435,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1492001,
-    "lng": -101.643914,
-    "coordenadas": "21.1492001, -101.6439140"
+    "lat": 21.1562486,
+    "lng": -101.6406806,
+    "coordenadas": "21.1562486, -101.6406806"
   },
   {
     "id": 79370,
@@ -11466,9 +11466,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.147126,
-    "lng": -101.6431855,
-    "coordenadas": "21.1471260, -101.6431855"
+    "lat": 21.15124,
+    "lng": -101.6429798,
+    "coordenadas": "21.15124, -101.6429798"
   },
   {
     "id": 79371,
@@ -11497,9 +11497,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.147648,
-    "lng": -101.6424835,
-    "coordenadas": "21.1476480, -101.6424835"
+    "lat": 21.1486945,
+    "lng": -101.6442234,
+    "coordenadas": "21.1486945, -101.6442234"
   },
   {
     "id": 79372,
@@ -11528,9 +11528,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1492695,
-    "lng": -101.6467722,
-    "coordenadas": "21.1492695, -101.6467722"
+    "lat": 21.1516183,
+    "lng": -101.6456179,
+    "coordenadas": "21.1516183, -101.6456179"
   },
   {
     "id": 79373,
@@ -11559,9 +11559,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1485468,
-    "lng": -101.6422001,
-    "coordenadas": "21.1485468, -101.6422001"
+    "lat": 21.1538679,
+    "lng": -101.6441065,
+    "coordenadas": "21.1538679, -101.6441065"
   },
   {
     "id": 79374,
@@ -11590,9 +11590,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1485578,
-    "lng": -101.6451142,
-    "coordenadas": "21.1485578, -101.6451142"
+    "lat": 21.1503547,
+    "lng": -101.6438265,
+    "coordenadas": "21.1503547, -101.6438265"
   },
   {
     "id": 79375,
@@ -11621,9 +11621,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1494413,
-    "lng": -101.6425245,
-    "coordenadas": "21.1494413, -101.6425245"
+    "lat": 21.153139,
+    "lng": -101.6445675,
+    "coordenadas": "21.153139, -101.6445675"
   },
   {
     "id": 79376,
@@ -11652,9 +11652,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1497191,
-    "lng": -101.6444687,
-    "coordenadas": "21.1497191, -101.6444687"
+    "lat": 21.1493912,
+    "lng": -101.6453841,
+    "coordenadas": "21.1493912, -101.6453841"
   },
   {
     "id": 79377,
@@ -11683,9 +11683,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1497981,
-    "lng": -101.642682,
-    "coordenadas": "21.1497981, -101.6426820"
+    "lat": 21.1542765,
+    "lng": -101.6448388,
+    "coordenadas": "21.1542765, -101.6448388"
   },
   {
     "id": 79378,
@@ -11714,9 +11714,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1394843,
-    "lng": -101.6495818,
-    "coordenadas": "21.1394843, -101.6495818"
+    "lat": 21.1525858,
+    "lng": -101.6443168,
+    "coordenadas": "21.1525858, -101.6443168"
   },
   {
     "id": 79379,
@@ -11745,9 +11745,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1481849,
-    "lng": -101.6470341,
-    "coordenadas": "21.1481849, -101.6470341"
+    "lat": 21.1452591,
+    "lng": -101.6539715,
+    "coordenadas": "21.1452591, -101.6539715"
   },
   {
     "id": 79380,
@@ -11776,9 +11776,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1224031,
-    "lng": -101.6811259,
-    "coordenadas": "21.1224031, -101.6811259"
+    "lat": 21.1498484,
+    "lng": -101.6435578,
+    "coordenadas": "21.1498484, -101.6435578"
   },
   {
     "id": 79381,
@@ -11807,9 +11807,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1477594,
-    "lng": -101.6437159,
-    "coordenadas": "21.1477594, -101.6437159"
+    "lat": 21.1498232,
+    "lng": -101.6430876,
+    "coordenadas": "21.1498232, -101.6430876"
   },
   {
     "id": 79382,
@@ -11838,9 +11838,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1479944,
-    "lng": -101.6441187,
-    "coordenadas": "21.1479944, -101.6441187"
+    "lat": 21.1504612,
+    "lng": -101.6440058,
+    "coordenadas": "21.1504612, -101.6440058"
   },
   {
     "id": 79383,
@@ -11869,9 +11869,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1484911,
-    "lng": -101.6441862,
-    "coordenadas": "21.1484911, -101.6441862"
+    "lat": 21.1516183,
+    "lng": -101.6456179,
+    "coordenadas": "21.1516183, -101.6456179"
   },
   {
     "id": 79384,
@@ -11900,9 +11900,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1410791,
-    "lng": -101.6483302,
-    "coordenadas": "21.1410791, -101.6483302"
+    "lat": 21.1515762,
+    "lng": -101.6427495,
+    "coordenadas": "21.1515762, -101.6427495"
   },
   {
     "id": 79385,
@@ -11931,9 +11931,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1475262,
-    "lng": -101.6430837,
-    "coordenadas": "21.1475262, -101.6430837"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79386,
@@ -11962,9 +11962,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1474038,
-    "lng": -101.6441313,
-    "coordenadas": "21.1474038, -101.6441313"
+    "lat": 21.1486158,
+    "lng": -101.6442686,
+    "coordenadas": "21.1486158, -101.6442686"
   },
   {
     "id": 79387,
@@ -11993,9 +11993,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.14715,
-    "lng": -101.6436985,
-    "coordenadas": "21.1471500, -101.6436985"
+    "lat": 21.1529396,
+    "lng": -101.6438164,
+    "coordenadas": "21.1529396, -101.6438164"
   },
   {
     "id": 79388,
@@ -12024,9 +12024,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1474959,
-    "lng": -101.6426946,
-    "coordenadas": "21.1474959, -101.6426946"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79389,
@@ -12055,9 +12055,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1492997,
-    "lng": -101.6441938,
-    "coordenadas": "21.1492997, -101.6441938"
+    "lat": 21.1504935,
+    "lng": -101.642877,
+    "coordenadas": "21.1504935, -101.642877"
   },
   {
     "id": 79390,
@@ -12086,9 +12086,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1491589,
-    "lng": -101.6445532,
-    "coordenadas": "21.1491589, -101.6445532"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79391,
@@ -12117,9 +12117,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1496425,
-    "lng": -101.6435059,
-    "coordenadas": "21.1496425, -101.6435059"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79392,
@@ -12148,9 +12148,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1324726,
-    "lng": -101.6719261,
-    "coordenadas": "21.1324726, -101.6719261"
+    "lat": 21.1308024,
+    "lng": -101.6721968,
+    "coordenadas": "21.1308024, -101.6721968"
   },
   {
     "id": 79393,
@@ -12179,9 +12179,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1472496,
-    "lng": -101.6422554,
-    "coordenadas": "21.1472496, -101.6422554"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79394,
@@ -12210,9 +12210,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1472816,
-    "lng": -101.6421149,
-    "coordenadas": "21.1472816, -101.6421149"
+    "lat": 21.1487607,
+    "lng": -101.6443013,
+    "coordenadas": "21.1487607, -101.6443013"
   },
   {
     "id": 79395,
@@ -12241,9 +12241,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1463934,
-    "lng": -101.6431908,
-    "coordenadas": "21.1463934, -101.6431908"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79396,
@@ -12272,9 +12272,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1473565,
-    "lng": -101.645367,
-    "coordenadas": "21.1473565, -101.6453670"
+    "lat": 21.1512171,
+    "lng": -101.6438825,
+    "coordenadas": "21.1512171, -101.6438825"
   },
   {
     "id": 79397,
@@ -12303,9 +12303,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1483499,
-    "lng": -101.643804,
-    "coordenadas": "21.1483499, -101.6438040"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79398,
@@ -12334,9 +12334,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1483992,
-    "lng": -101.6438919,
-    "coordenadas": "21.1483992, -101.6438919"
+    "lat": 21.1500647,
+    "lng": -101.64324,
+    "coordenadas": "21.1500647, -101.64324"
   },
   {
     "id": 79399,
@@ -12365,9 +12365,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1475444,
-    "lng": -101.6472132,
-    "coordenadas": "21.1475444, -101.6472132"
+    "lat": 21.1516205,
+    "lng": -101.6427833,
+    "coordenadas": "21.1516205, -101.6427833"
   },
   {
     "id": 79400,
@@ -12396,9 +12396,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.0970785,
-    "lng": -101.6056144,
-    "coordenadas": "21.0970785, -101.6056144"
+    "lat": 21.042852,
+    "lng": -101.5055832,
+    "coordenadas": "21.042852, -101.5055832"
   },
   {
     "id": 79401,
@@ -12427,9 +12427,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1485308,
-    "lng": -101.6430498,
-    "coordenadas": "21.1485308, -101.6430498"
+    "lat": 21.1530741,
+    "lng": -101.6446978,
+    "coordenadas": "21.1530741, -101.6446978"
   },
   {
     "id": 79402,
@@ -12458,9 +12458,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.148483,
-    "lng": -101.6442999,
-    "coordenadas": "21.1484830, -101.6442999"
+    "lat": 21.1176485,
+    "lng": -101.7280634,
+    "coordenadas": "21.1176485, -101.7280634"
   },
   {
     "id": 79403,
@@ -12489,9 +12489,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1433753,
-    "lng": -101.6490909,
-    "coordenadas": "21.1433753, -101.6490909"
+    "lat": 21.1392534,
+    "lng": -101.6618968,
+    "coordenadas": "21.1392534, -101.6618968"
   },
   {
     "id": 79404,
@@ -12520,9 +12520,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1490969,
-    "lng": -101.6433056,
-    "coordenadas": "21.1490969, -101.6433056"
+    "lat": 21.1483583,
+    "lng": -101.64491,
+    "coordenadas": "21.1483583, -101.64491"
   },
   {
     "id": 79405,
@@ -12551,9 +12551,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1476869,
-    "lng": -101.6445254,
-    "coordenadas": "21.1476869, -101.6445254"
+    "lat": 21.1487202,
+    "lng": -101.6456342,
+    "coordenadas": "21.1487202, -101.6456342"
   },
   {
     "id": 79406,
@@ -12582,9 +12582,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1470586,
-    "lng": -101.643777,
-    "coordenadas": "21.1470586, -101.6437770"
+    "lat": 21.1504612,
+    "lng": -101.6440058,
+    "coordenadas": "21.1504612, -101.6440058"
   },
   {
     "id": 79407,
@@ -12613,9 +12613,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1539032,
-    "lng": -101.662733,
-    "coordenadas": "21.1539032, -101.6627330"
+    "lat": 21.1501833,
+    "lng": -101.6445668,
+    "coordenadas": "21.1501833, -101.6445668"
   },
   {
     "id": 79408,
@@ -12644,9 +12644,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1475108,
-    "lng": -101.6447702,
-    "coordenadas": "21.1475108, -101.6447702"
+    "lat": 21.1493812,
+    "lng": -101.6413437,
+    "coordenadas": "21.1493812, -101.6413437"
   },
   {
     "id": 79409,
@@ -12675,9 +12675,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.148899,
-    "lng": -101.6448752,
-    "coordenadas": "21.1488990, -101.6448752"
+    "lat": 21.1256137,
+    "lng": -101.6892426,
+    "coordenadas": "21.1256137, -101.6892426"
   },
   {
     "id": 79410,
@@ -12706,9 +12706,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1398088,
-    "lng": -101.6491496,
-    "coordenadas": "21.1398088, -101.6491496"
+    "lat": 21.1539893,
+    "lng": -101.6437246,
+    "coordenadas": "21.1539893, -101.6437246"
   },
   {
     "id": 79411,
@@ -12737,9 +12737,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1493213,
-    "lng": -101.6424003,
-    "coordenadas": "21.1493213, -101.6424003"
+    "lat": 21.1516183,
+    "lng": -101.6456179,
+    "coordenadas": "21.1516183, -101.6456179"
   },
   {
     "id": 79412,
@@ -12768,9 +12768,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1464753,
-    "lng": -101.6439259,
-    "coordenadas": "21.1464753, -101.6439259"
+    "lat": 21.1523429,
+    "lng": -101.6438806,
+    "coordenadas": "21.1523429, -101.6438806"
   },
   {
     "id": 79413,
@@ -12799,9 +12799,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1495041,
-    "lng": -101.6449151,
-    "coordenadas": "21.1495041, -101.6449151"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79414,
@@ -12830,9 +12830,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1338011,
-    "lng": -101.6431412,
-    "coordenadas": "21.1338011, -101.6431412"
+    "lat": 21.130394,
+    "lng": -101.6410769,
+    "coordenadas": "21.130394, -101.6410769"
   },
   {
     "id": 79415,
@@ -12861,9 +12861,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1482815,
-    "lng": -101.6433721,
-    "coordenadas": "21.1482815, -101.6433721"
+    "lat": 21.1493681,
+    "lng": -101.6446565,
+    "coordenadas": "21.1493681, -101.6446565"
   },
   {
     "id": 79416,
@@ -12892,9 +12892,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.147875,
-    "lng": -101.6437466,
-    "coordenadas": "21.1478750, -101.6437466"
+    "lat": 21.1549715,
+    "lng": -101.6450311,
+    "coordenadas": "21.1549715, -101.6450311"
   },
   {
     "id": 79417,
@@ -12923,9 +12923,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1484345,
-    "lng": -101.6439886,
-    "coordenadas": "21.1484345, -101.6439886"
+    "lat": 21.1516183,
+    "lng": -101.6456179,
+    "coordenadas": "21.1516183, -101.6456179"
   },
   {
     "id": 79418,
@@ -12954,9 +12954,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1482392,
-    "lng": -101.6441553,
-    "coordenadas": "21.1482392, -101.6441553"
+    "lat": 21.1540808,
+    "lng": -101.6444929,
+    "coordenadas": "21.1540808, -101.6444929"
   },
   {
     "id": 79419,
@@ -12985,9 +12985,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1476571,
-    "lng": -101.6432435,
-    "coordenadas": "21.1476571, -101.6432435"
+    "lat": 21.1550251,
+    "lng": -101.6448326,
+    "coordenadas": "21.1550251, -101.6448326"
   },
   {
     "id": 79420,
@@ -13016,9 +13016,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1409621,
-    "lng": -101.6483885,
-    "coordenadas": "21.1409621, -101.6483885"
+    "lat": 21.1488671,
+    "lng": -101.6442976,
+    "coordenadas": "21.1488671, -101.6442976"
   },
   {
     "id": 79421,
@@ -13047,9 +13047,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1482564,
-    "lng": -101.6462069,
-    "coordenadas": "21.1482564, -101.6462069"
+    "lat": 21.153139,
+    "lng": -101.6445675,
+    "coordenadas": "21.153139, -101.6445675"
   },
   {
     "id": 79422,
@@ -13078,9 +13078,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.149102,
-    "lng": -101.6433213,
-    "coordenadas": "21.1491020, -101.6433213"
+    "lat": 21.151934,
+    "lng": -101.6427704,
+    "coordenadas": "21.151934, -101.6427704"
   },
   {
     "id": 79423,
@@ -13109,9 +13109,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1474934,
-    "lng": -101.6428267,
-    "coordenadas": "21.1474934, -101.6428267"
+    "lat": 21.1501833,
+    "lng": -101.6445668,
+    "coordenadas": "21.1501833, -101.6445668"
   },
   {
     "id": 79424,
@@ -13140,9 +13140,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1493407,
-    "lng": -101.6437172,
-    "coordenadas": "21.1493407, -101.6437172"
+    "lat": 21.1501833,
+    "lng": -101.6445668,
+    "coordenadas": "21.1501833, -101.6445668"
   },
   {
     "id": 79425,
@@ -13171,9 +13171,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1471977,
-    "lng": -101.6443593,
-    "coordenadas": "21.1471977, -101.6443593"
+    "lat": 21.1511438,
+    "lng": -101.6440027,
+    "coordenadas": "21.1511438, -101.6440027"
   },
   {
     "id": 79426,
@@ -13202,9 +13202,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1476362,
-    "lng": -101.6448354,
-    "coordenadas": "21.1476362, -101.6448354"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79427,
@@ -13233,9 +13233,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1468516,
-    "lng": -101.6430638,
-    "coordenadas": "21.1468516, -101.6430638"
+    "lat": 21.1498294,
+    "lng": -101.6452219,
+    "coordenadas": "21.1498294, -101.6452219"
   },
   {
     "id": 79428,
@@ -13264,9 +13264,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1467024,
-    "lng": -101.6431928,
-    "coordenadas": "21.1467024, -101.6431928"
+    "lat": 21.154625,
+    "lng": -101.6452581,
+    "coordenadas": "21.154625, -101.6452581"
   },
   {
     "id": 79429,
@@ -13295,9 +13295,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1466455,
-    "lng": -101.6441713,
-    "coordenadas": "21.1466455, -101.6441713"
+    "lat": 21.1511438,
+    "lng": -101.6433095,
+    "coordenadas": "21.1511438, -101.6433095"
   },
   {
     "id": 79430,
@@ -13326,9 +13326,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.146461,
-    "lng": -101.6438354,
-    "coordenadas": "21.1464610, -101.6438354"
+    "lat": 21.1493812,
+    "lng": -101.6413437,
+    "coordenadas": "21.1493812, -101.6413437"
   },
   {
     "id": 79431,
@@ -13357,9 +13357,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1466623,
-    "lng": -101.6425725,
-    "coordenadas": "21.1466623, -101.6425725"
+    "lat": 21.1488346,
+    "lng": -101.6441171,
+    "coordenadas": "21.1488346, -101.6441171"
   },
   {
     "id": 79432,
@@ -13388,9 +13388,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1501246,
-    "lng": -101.6433188,
-    "coordenadas": "21.1501246, -101.6433188"
+    "lat": 21.1489283,
+    "lng": -101.6441042,
+    "coordenadas": "21.1489283, -101.6441042"
   },
   {
     "id": 79433,
@@ -13419,9 +13419,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1413192,
-    "lng": -101.6492756,
-    "coordenadas": "21.1413192, -101.6492756"
+    "lat": 21.1528176,
+    "lng": -101.6428105,
+    "coordenadas": "21.1528176, -101.6428105"
   },
   {
     "id": 79434,
@@ -13450,9 +13450,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1469902,
-    "lng": -101.6500011,
-    "coordenadas": "21.1469902, -101.6500011"
+    "lat": 21.1522651,
+    "lng": -101.6524893,
+    "coordenadas": "21.1522651, -101.6524893"
   },
   {
     "id": 79435,
@@ -13481,9 +13481,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1410144,
-    "lng": -101.6493232,
-    "coordenadas": "21.1410144, -101.6493232"
+    "lat": 21.1514629,
+    "lng": -101.6430434,
+    "coordenadas": "21.1514629, -101.6430434"
   },
   {
     "id": 79436,
@@ -13512,9 +13512,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1477656,
-    "lng": -101.6432646,
-    "coordenadas": "21.1477656, -101.6432646"
+    "lat": 21.1534283,
+    "lng": -101.6438148,
+    "coordenadas": "21.1534283, -101.6438148"
   },
   {
     "id": 79437,
@@ -13543,9 +13543,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1487532,
-    "lng": -101.6432722,
-    "coordenadas": "21.1487532, -101.6432722"
+    "lat": 21.1562538,
+    "lng": -101.6534994,
+    "coordenadas": "21.1562538, -101.6534994"
   },
   {
     "id": 79438,
@@ -13574,9 +13574,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.148482,
-    "lng": -101.6475113,
-    "coordenadas": "21.1484820, -101.6475113"
+    "lat": 21.1452591,
+    "lng": -101.6539715,
+    "coordenadas": "21.1452591, -101.6539715"
   },
   {
     "id": 79439,
@@ -13605,9 +13605,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1489246,
-    "lng": -101.6431692,
-    "coordenadas": "21.1489246, -101.6431692"
+    "lat": 21.1514629,
+    "lng": -101.6430434,
+    "coordenadas": "21.1514629, -101.6430434"
   },
   {
     "id": 79440,
@@ -13636,9 +13636,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1479131,
-    "lng": -101.6479447,
-    "coordenadas": "21.1479131, -101.6479447"
+    "lat": 21.1516493,
+    "lng": -101.6422952,
+    "coordenadas": "21.1516493, -101.6422952"
   },
   {
     "id": 79441,
@@ -13667,9 +13667,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1210968,
-    "lng": -101.6807842,
-    "coordenadas": "21.1210968, -101.6807842"
+    "lat": 21.118872,
+    "lng": -101.6846524,
+    "coordenadas": "21.118872, -101.6846524"
   },
   {
     "id": 79442,
@@ -13698,9 +13698,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1477009,
-    "lng": -101.644645,
-    "coordenadas": "21.1477009, -101.6446450"
+    "lat": 21.1515455,
+    "lng": -101.6439693,
+    "coordenadas": "21.1515455, -101.6439693"
   },
   {
     "id": 79443,
@@ -13729,9 +13729,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1469267,
-    "lng": -101.6477297,
-    "coordenadas": "21.1469267, -101.6477297"
+    "lat": 21.1514164,
+    "lng": -101.6421789,
+    "coordenadas": "21.1514164, -101.6421789"
   },
   {
     "id": 79444,
@@ -13760,9 +13760,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1482784,
-    "lng": -101.6422595,
-    "coordenadas": "21.1482784, -101.6422595"
+    "lat": 21.1490691,
+    "lng": -101.6448943,
+    "coordenadas": "21.1490691, -101.6448943"
   },
   {
     "id": 79445,
@@ -13791,9 +13791,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1496088,
-    "lng": -101.6439332,
-    "coordenadas": "21.1496088, -101.6439332"
+    "lat": 21.1512171,
+    "lng": -101.6438825,
+    "coordenadas": "21.1512171, -101.6438825"
   },
   {
     "id": 79446,
@@ -13822,9 +13822,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1464444,
-    "lng": -101.6474092,
-    "coordenadas": "21.1464444, -101.6474092"
+    "lat": 21.1562486,
+    "lng": -101.6406806,
+    "coordenadas": "21.1562486, -101.6406806"
   },
   {
     "id": 79447,
@@ -13853,9 +13853,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1482248,
-    "lng": -101.6419573,
-    "coordenadas": "21.1482248, -101.6419573"
+    "lat": 21.1493924,
+    "lng": -101.6447049,
+    "coordenadas": "21.1493924, -101.6447049"
   },
   {
     "id": 79448,
@@ -13884,9 +13884,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1496382,
-    "lng": -101.6445982,
-    "coordenadas": "21.1496382, -101.6445982"
+    "lat": 21.0317423,
+    "lng": -101.5073186,
+    "coordenadas": "21.0317423, -101.5073186"
   },
   {
     "id": 79449,
@@ -13946,9 +13946,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1463695,
-    "lng": -101.6442899,
-    "coordenadas": "21.1463695, -101.6442899"
+    "lat": 21.1534849,
+    "lng": -101.6443551,
+    "coordenadas": "21.1534849, -101.6443551"
   },
   {
     "id": 79451,
@@ -13977,9 +13977,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": true,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1482437,
-    "lng": -101.6433616,
-    "coordenadas": "21.1482437, -101.6433616"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79452,
@@ -14008,9 +14008,9 @@ export const PACIENTES_JENNIFER_EDITH_DEFAULT: any[] = [
     "finado": false,
     "fechaFinado": null,
     "fechaVisita": null,
-    "lat": 21.1483789,
-    "lng": -101.6439054,
-    "coordenadas": "21.1483789, -101.6439054"
+    "lat": 21.1505895,
+    "lng": -101.6440734,
+    "coordenadas": "21.1505895, -101.6440734"
   },
   {
     "id": 79453,
