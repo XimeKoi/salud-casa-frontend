@@ -46,6 +46,11 @@
         </div>
 
         <div class="header-actions-bar">
+          <button type="button" class="btn-header-emerald" (click)="exportarPadronCompleto()" [disabled]="loading || exportandoPadronCompleto" title="Descargar Excel completo con TODAS las enfermeras y TODOS sus pacientes">
+            <i class="fas" [ngClass]="exportandoPadronCompleto ? 'fa-spinner fa-spin' : 'fa-layer-group'"></i>
+            <span>{{ exportandoPadronCompleto ? 'Generando...' : 'Padrón Completo' }}</span>
+          </button>
+
           <button type="button" class="btn-header-emerald" (click)="exportarRendimientoExcel()" [disabled]="loading || enfermeras.length === 0" title="Descargar reporte ejecutivo en Excel (.xlsx)">
             <i class="fas fa-file-excel"></i>
             <span>Exportar Excel</span>

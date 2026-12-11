@@ -518,6 +518,18 @@ export class EnlaceRendimientoComponent implements OnInit {
   // ============================================
   // ACCIONES OPERATIVAS & EXPORTACIÓN
   // ============================================
+  exportandoPadronCompleto: boolean = false;
+
+  async exportarPadronCompleto(): Promise<void> {
+    if (this.exportandoPadronCompleto) return;
+    this.exportandoPadronCompleto = true;
+    try {
+      await this.enlaceService.exportarPadronMaestroCompletoExcel();
+    } finally {
+      this.exportandoPadronCompleto = false;
+    }
+  }
+
   exportarRendimientoExcel(): void {
     const lista = this.enfermeraDetalle ? [this.enfermeraDetalle] : this.enfermerasFiltradas;
     if (!lista.length) return;
