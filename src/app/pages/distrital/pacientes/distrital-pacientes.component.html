@@ -230,6 +230,9 @@
               </span>
             </td>
             <td class="text-right">
+              <button class="btn-tbl-gps" (click)="exportarPacienteIndividual(p)" title="Descargar padrón de este paciente en Excel">
+                <i class="fas fa-file-excel"></i>
+              </button>
               <button class="btn-tbl-gps" *ngIf="p.tieneCoords" (click)="abrirEnMaps(p.lat, p.lng)" title="Ver en Google Maps">
                 <i class="fas fa-map-location-dot"></i>
               </button>

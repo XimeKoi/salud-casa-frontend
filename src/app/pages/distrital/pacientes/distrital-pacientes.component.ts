@@ -146,9 +146,9 @@ export class DistritalPacientesComponent implements OnInit {
     }
   }
 
-  exportarPacientes(): void {
+  private construirFilasExcel(origen: any[]): Record<string, any>[] {
     const enf = this.enfermeraActual;
-    const data = this.pacientesFiltrados.map((p, idx) => {
+    return origen.map((p, idx) => {
       const dir = descomponerDireccion(p);
       return {
         'No.': idx + 1,
@@ -169,7 +169,18 @@ export class DistritalPacientesComponent implements OnInit {
         'LONGITUD': p.lng || '0'
       };
     });
+  }
 
+  exportarPacienteIndividual(p: any): void {
+    if (!p) return;
+    const data = this.construirFilasExcel([p]);
+    const nomSlug = (p.nombreCompleto || p.nombre || 'paciente')
+      .toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_');
+    exportarAExcelProfesional(data, `PADRON_PACIENTE_${nomSlug}`, 'Padrón Paciente');
+  }
+
+  exportarPacientes(): void {
+    const data = this.construirFilasExcel(this.pacientesFiltrados);
     exportarAExcelProfesional(data, `PADRON_PACIENTES_ENF_${this.enfermeraSeleccionadaId}`, 'Padrón Pacientes');
   }
 

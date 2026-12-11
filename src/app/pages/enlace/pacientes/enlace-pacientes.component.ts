@@ -837,6 +837,58 @@ export class EnlacePacientesComponent implements OnInit {
     }
   }
 
+  private construirFilasExcelPacientes(origen: any[]): Record<string, any>[] {
+    const enfNom = this.enfermeraActual?.nombre_completo || 'Distrito';
+    const enfZona = this.enfermeraActual?.zona || '';
+    const enfZs = this.enfermeraActual?.zs || '';
+
+    return origen.map((p, idx) => {
+      const dir = descomponerDireccion(p);
+      const discaps = this.getDiscapacidades(p);
+      return {
+        'No.': idx + 1,
+        'ID Paciente': p.id || '',
+        'No. Padrón': p.numero || '',
+        'Nombre del Beneficiario': p.nombreCompleto || p.nombre || '',
+        'Programa': p.programa || 'PAM',
+        'Estatus de Visita': p.estatus || 'PENDIENTE',
+        'Número de Visita': p.numeroVisita || p.numVisita || '',
+        'Finado': p.finado ? 'SÍ' : 'NO',
+        'Fecha Visita': p.fechaVisita || '',
+        'Prioritario Enlace': this.esPrioritario(p) ? 'SÍ' : 'NO',
+        'Nota Supervisión': this.obtenerNotaPaciente(p) || '',
+        'Teléfono': p.telefono || 'Sin registro',
+        'Teléfono Celular': p.telefonoCelular || '',
+        'Teléfono Fijo': p.telefonoFijo || '',
+        'CURP': p.curp || '',
+        'Calle': dir.calle || p.calle || '',
+        'Número': dir.numero || p.numeroExterior || '',
+        'Colonia': dir.colonia || p.colonia || '',
+        'Código Postal': dir.codigoPostal || p.codigoPostal || '',
+        'Municipio': p.municipio || 'LEON, GUANAJUATO',
+        'Dirección Completa': p.direccion || '',
+        'Referencias': dir.referencias || this.getReferenciasLimpia(p),
+        'Georreferenciado': this.esDireccionNoEncontrada(p) ? 'SIN UBICACIÓN GPS' : 'EN MAPA',
+        'Latitud': (p.lat && Number(p.lat) !== 0) ? p.lat : '',
+        'Longitud': (p.lng && Number(p.lng) !== 0) ? p.lng : '',
+        'Coordenadas GPS': (p.lat && p.lng && Number(p.lat) !== 0) ? `${p.lat}, ${p.lng}` : 'No disponible',
+        'Discapacidades': discaps.length > 0 ? discaps.join(', ') : 'Ninguna',
+        'Enfermera Asignada': p.enfermeraNombre || enfNom,
+        'Zona Territorial': p.enfermeraZona || enfZona,
+        'Zona de Supervisión': p.enfermeraZs ? `ZS ${p.enfermeraZs}` : (enfZs ? `ZS ${enfZs}` : '')
+      };
+    });
+  }
+
+  exportarPacienteIndividualExcel(p: any, event?: Event): void {
+    if (event) event.stopPropagation();
+    if (!p) return;
+    const datosExcel = this.construirFilasExcelPacientes([p]);
+    const nomSlug = (p.nombreCompleto || p.nombre || 'paciente')
+      .toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_');
+    exportarAExcelProfesional(datosExcel, `Padron_Paciente_${nomSlug}`, 'Padrón Paciente');
+  }
+
   exportarPacientesExcel(soloSeleccionados: boolean = false): void {
     const origen = soloSeleccionados
       ? this.pacientesSeleccionadosLista
@@ -845,32 +897,7 @@ export class EnlacePacientesComponent implements OnInit {
     if (!origen || origen.length === 0) return;
 
     const enfNom = this.enfermeraActual?.nombre_completo || 'Distrito';
-    const enfZona = this.enfermeraActual?.zona || '';
-    const enfZs = this.enfermeraActual?.zs || '';
-
-    const datosExcel = origen.map((p, idx) => {
-      const dir = descomponerDireccion(p);
-      return {
-        'No.': idx + 1,
-        'ID Paciente': p.id || '',
-        'Nombre del Beneficiario': p.nombreCompleto || p.nombre || '',
-        'Programa': p.programa || 'PAM',
-        'Estatus de Visita': p.estatus || 'PENDIENTE',
-        'Prioritario Enlace': this.esPrioritario(p) ? 'SÍ' : 'NO',
-        'Nota Supervisión': this.obtenerNotaPaciente(p) || '',
-        'Teléfono': p.telefono || 'Sin registro',
-        'Calle': dir.calle,
-        'Número': dir.numero,
-        'Colonia': dir.colonia || p.colonia || '',
-        'Código Postal': dir.codigoPostal,
-        'Referencias': dir.referencias || this.getReferenciasLimpia(p),
-        'Georreferenciado': this.esDireccionNoEncontrada(p) ? 'SIN UBICACIÓN GPS' : 'EN MAPA',
-        'Coordenadas GPS': (p.lat && p.lng && Number(p.lat) !== 0) ? `${p.lat}, ${p.lng}` : 'No disponible',
-        'Enfermera Asignada': p.enfermeraNombre || enfNom,
-        'Zona Territorial': p.enfermeraZona || enfZona,
-        'Zona de Supervisión': p.enfermeraZs ? `ZS ${p.enfermeraZs}` : (enfZs ? `ZS ${enfZs}` : '')
-      };
-    });
+    const datosExcel = this.construirFilasExcelPacientes(origen);
 
     const slug = (this.modoAlcance === 'global' ? 'busqueda_global' : enfNom)
       .toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_');

@@ -160,6 +160,9 @@
                 </td>
                 <td class="col-actions" (click)="$event.stopPropagation()">
                   <div class="ep-row-actions">
+                    <button type="button" class="ep-micro-btn wa" (click)="exportarPacienteIndividualExcel(p, $event)" title="Descargar padrón de este paciente en Excel">
+                      <i class="fas fa-file-excel"></i>
+                    </button>
                     <button type="button" class="ep-btn-jump" (click)="irAEnfermeraDesdeGlobal(p, $event)">
                       <i class="fas fa-user-nurse"></i> Brigada
                     </button>
@@ -602,6 +605,9 @@
 
                 <td class="col-actions" (click)="$event.stopPropagation()">
                   <div class="ep-row-actions">
+                    <button type="button" class="ep-micro-btn wa" (click)="exportarPacienteIndividualExcel(p, $event)" title="Descargar padrón de este paciente en Excel">
+                      <i class="fas fa-file-excel"></i>
+                    </button>
                     <button type="button" class="ep-micro-btn sky" (click)="abrirGoogleMapsPaciente(p, $event)" title="Google Maps">
                       <i class="fas fa-diamond-turn-right"></i>
                     </button>
@@ -683,10 +689,15 @@
                   <span class="ep-muted">Sin teléfono</span>
                 </ng-template>
               </div>
-              <button type="button" class="ep-btn-expediente" (click)="verDetallePaciente(p)">
-                <span>Expediente</span>
-                <i class="fas fa-chevron-right"></i>
-              </button>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <button type="button" class="ep-micro-btn wa" (click)="exportarPacienteIndividualExcel(p, $event)" title="Descargar padrón de este paciente en Excel">
+                  <i class="fas fa-file-excel"></i>
+                </button>
+                <button type="button" class="ep-btn-expediente" (click)="verDetallePaciente(p)">
+                  <span>Expediente</span>
+                  <i class="fas fa-chevron-right"></i>
+                </button>
+              </div>
             </div>
           </article>
         </div>
@@ -875,9 +886,14 @@
               <span class="ep-d-sub">{{ ps.enfermeraZona || enfermeraActual?.zona }} · {{ ps.fechaVisita || 'Seguimiento activo' }}</span>
             </div>
           </div>
-          <button type="button" class="ep-wa-chip" (click)="enviarWhatsAppEnfermeraSobrePaciente(ps)">
-            <i class="fab fa-whatsapp"></i> Consultar
-          </button>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <button type="button" class="ep-wa-chip" (click)="exportarPacienteIndividualExcel(ps, $event)" title="Descargar padrón de este paciente en Excel">
+              <i class="fas fa-file-excel"></i> Excel
+            </button>
+            <button type="button" class="ep-wa-chip" (click)="enviarWhatsAppEnfermeraSobrePaciente(ps)">
+              <i class="fab fa-whatsapp"></i> Consultar
+            </button>
+          </div>
         </div>
 
         <!-- Nota de Supervisión -->
