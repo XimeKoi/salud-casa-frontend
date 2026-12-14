@@ -196,7 +196,31 @@ export class EnlacePacientesComponent implements OnInit {
     this.modoAlcance = modo;
     this.pacientesSeleccionadosIds.clear();
     if (modo === 'global') {
-      this.ejecutarBusquedaGlobal();
+      if (!this.globalIndexPrecargado) {
+        this.precargarIndiceGlobal();
+      } else {
+        this.ejecutarBusquedaGlobal();
+      }
+    }
+  }
+
+  private globalIndexPrecargado = false;
+  private precargandoGlobal = false;
+
+  private async precargarIndiceGlobal(): Promise<void> {
+    if (this.precargandoGlobal) return;
+    this.precargandoGlobal = true;
+    try {
+      await Promise.all(
+        this.enfermeras.map(enf => this.enlaceService.obtenerPacientesRespaldoAsync(enf.id).catch(() => []))
+      );
+      this.globalIndexPrecargado = true;
+      if (this.modoAlcance === 'global' && this.normalizarTexto(this.globalSearchTerm).length >= 2) {
+        this.ejecutarBusquedaGlobal();
+      }
+      this.cdr.detectChanges();
+    } finally {
+      this.precargandoGlobal = false;
     }
   }
 
@@ -223,7 +247,7 @@ export class EnlacePacientesComponent implements OnInit {
     }
 
     const matches: any[] = [];
-    const maxResults = 80;
+    const maxResults = 250;
 
     for (const enf of this.enfermeras) {
       const lista = this.enlaceService.obtenerPacientesRespaldo(enf.id) || [];
