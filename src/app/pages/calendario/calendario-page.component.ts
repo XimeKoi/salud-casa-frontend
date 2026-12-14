@@ -8,6 +8,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import Swal from 'sweetalert2';
 import { environment } from '../../../environments/environment';
 import { descomponerDireccion, normalizarCalleKey, normalizarTextoPlano, compararNumeroCasa } from '../../utils/direccion.util';
+import { exportarAExcelProfesional } from '../../utils/excel-exporter.util';
 
 interface VisitaProgramada {
     id: number;
@@ -1248,6 +1249,37 @@ export class CalendarioPageComponent implements OnInit {
                 this.abrirMensajeriaConVisitas(nuevasVisitas);
             }
         });
+    }
+
+    exportarAgendaExcel(): void {
+        const lista = [...(this.visitasProgramadas || [])].sort((a, b) => {
+            const cmpFecha = (a.fecha || '').localeCompare(b.fecha || '');
+            if (cmpFecha !== 0) return cmpFecha;
+            const cmpHora = (a.hora || '').localeCompare(b.hora || '');
+            if (cmpHora !== 0) return cmpHora;
+            return (a.pacienteDireccion || '').localeCompare(b.pacienteDireccion || '');
+        });
+
+        const datosExcel = lista.map((v, idx) => {
+            const dir = descomponerDireccion({ direccion: v.pacienteDireccion, colonia: v.colonia });
+            return {
+                'No.': idx + 1,
+                'Fecha': v.fecha || '',
+                'Hora': v.hora || '',
+                'Paciente': v.pacienteNombre || '',
+                'Teléfono': v.pacienteTelefono || 'Sin registro',
+                'Calle': dir.calle || '',
+                'Número': dir.numero || '',
+                'Colonia': dir.colonia || v.colonia || '',
+                'Dirección Completa': v.pacienteDireccion || '',
+                'Prioridad': (v.prioridad || 'media').toUpperCase(),
+                'No. Visita': v.numVisita ?? '',
+                'Estado': (v.estado || 'pendiente').toUpperCase(),
+                'Notas': v.notas || ''
+            };
+        });
+
+        exportarAExcelProfesional(datosExcel, 'Agenda_Visitas_Cuidalia', 'Agenda Visitas');
     }
 
     private ultimoCambioId: number | null = null;
