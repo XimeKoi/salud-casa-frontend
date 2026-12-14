@@ -3,6 +3,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject, of, from, forkJoin, firstValueFrom, catchError, map, switchMap, tap, timeout } from 'rxjs';
+import Swal from 'sweetalert2';
 import { environment } from '../../environments/environment';
 import { cargarPacientesOfflinePorId } from '../data/pacientes-offline-loader';
 import { exportarMultiHojaAExcelProfesional } from '../utils/excel-exporter.util';
@@ -2244,10 +2245,42 @@ export class EnlaceService {
 
   /**
    * Exporta un libro Excel (.xlsx) completo con TODAS las enfermeras y TODOS sus pacientes
-   * del Distrito (Hoja 1: Resumen Enfermeras, Hoja 2: Padrón Completo Pacientes, Hoja 3: Resumen por ZS).
+   * del Distrito (Hoja 1: Padrón Completo Pacientes, Hoja 2: Resumen Enfermeras, Hoja 3: Resumen por ZS),
+   * con selector opcional por ZS o por Pendientes/Incidencias.
    */
-  public async exportarPadronMaestroCompletoExcel(): Promise<{ totalEnfermeras: number; totalPacientes: number }> {
-    const enfermeras = await firstValueFrom(this.getEnfermeras());
+  public async exportarPadronMaestroCompletoExcel(preguntarFiltro: boolean = true): Promise<{ totalEnfermeras: number; totalPacientes: number }> {
+    let filtroSeleccionado: 'todo' | 'zs5' | 'zs6' | 'pendientes_incidencias' = 'todo';
+
+    if (preguntarFiltro) {
+      const { value, isConfirmed } = await Swal.fire({
+        title: 'Exportar Padrón Maestro en Excel',
+        text: 'Elige el alcance del archivo que deseas descargar:',
+        input: 'select',
+        inputOptions: {
+          todo: 'Todo el Distrito (Todas las ZS y todos los pacientes)',
+          zs5: 'Solo Zona de Supervisión 5 (ZS 5)',
+          zs6: 'Solo Zona de Supervisión 6 (ZS 6)',
+          pendientes_incidencias: 'Solo Pendientes e Incidencias (Todo el Distrito)'
+        },
+        inputValue: 'todo',
+        showCancelButton: true,
+        confirmButtonText: 'Descargar Excel',
+        cancelButtonText: 'Cancelar',
+        confirmButtonColor: '#059669',
+        cancelButtonColor: '#64748B'
+      });
+      if (!isConfirmed || !value) {
+        return { totalEnfermeras: 0, totalPacientes: 0 };
+      }
+      filtroSeleccionado = value;
+    }
+
+    const enfermerasTodas = await firstValueFrom(this.getEnfermeras());
+    const enfermeras = enfermerasTodas.filter((enf) => {
+      if (filtroSeleccionado === 'zs5') return String(enf.zs) === '5';
+      if (filtroSeleccionado === 'zs6') return String(enf.zs) === '6';
+      return true;
+    });
     let notasMap: Record<string, string> = {};
     let prioritariosSet = new Set<string>();
     try {
@@ -2330,6 +2363,10 @@ export class EnlaceService {
 
       for (const p of pacientes) {
         const est = (p.estatus || 'PENDIENTE').toUpperCase();
+        if (filtroSeleccionado === 'pendientes_incidencias') {
+          const esPendOInc = est === 'PENDIENTE' || est === 'INCIDENCIA' || (!p.finado && est !== 'VISITADO' && est !== 'COMPLETADO' && est !== 'RECHAZO' && est !== 'CAMBIO DE DOMICILIO' && est !== 'CAMBIO_DOMICILIO');
+          if (!esPendOInc) continue;
+        }
         if (p.finado || est === 'FINADO') finados++;
         else if (est === 'VISITADO' || est === 'COMPLETADO') visitados++;
         else if (est === 'INCIDENCIA') incidencias++;
@@ -2437,13 +2474,22 @@ export class EnlaceService {
       '% Avance': d.total > 0 ? `${Math.round((d.visitados / d.total) * 1000) / 10}%` : '0%'
     }));
 
+    const nombreArchivoBase =
+      filtroSeleccionado === 'zs5'
+        ? 'Padron_Maestro_ZS5_Distrito03'
+        : filtroSeleccionado === 'zs6'
+          ? 'Padron_Maestro_ZS6_Distrito03'
+          : filtroSeleccionado === 'pendientes_incidencias'
+            ? 'Padron_Pendientes_Incidencias_Distrito03'
+            : 'Padron_Maestro_Completo_Distrito03';
+
     exportarMultiHojaAExcelProfesional(
       [
         { nombre: 'Padrón Completo Pacientes', datos: padronCompleto },
         { nombre: 'Resumen Enfermeras', datos: resumenEnfermeras },
         { nombre: 'Resumen por ZS', datos: resumenZs }
       ],
-      'Padron_Maestro_Completo_Distrito03'
+      nombreArchivoBase
     );
 
     return { totalEnfermeras: resumenEnfermeras.length, totalPacientes: padronCompleto.length };

@@ -32,10 +32,17 @@
         {
             "name": "api-offline-fallback",
             "urls": [
-                "https://salud-casa-backend-production.up.railway.app/api/**"
+                "https://salud-casa-backend-production.up.railway.app/api/**",
+                "https://salud-casa-backend-production.up.railway.app/pacientes/**",
+                "https://salud-casa-backend-production.up.railway.app/enfermeras/**",
+                "https://salud-casa-backend-production.up.railway.app/incidencias/**",
+                "https://salud-casa-backend-production.up.railway.app/evidencias/**",
+                "https://salud-casa-backend-production.up.railway.app/visitas/**",
+                "https://salud-casa-backend-production.up.railway.app/geocode/**",
+                "https://salud-casa-backend-production.up.railway.app/notificaciones/**"
             ],
             "cacheConfig": {
-                "maxSize": 120,
+                "maxSize": 250,
                 "maxAge": "3d",
                 "timeout": "4s",
                 "strategy": "freshness"
