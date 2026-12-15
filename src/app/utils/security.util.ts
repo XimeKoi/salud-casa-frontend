@@ -15,6 +15,25 @@ export function escapeHtml(value: any): string {
 }
 
 /**
+ * Neutraliza inyección de fórmulas en Excel/CSV (CWE-1236) anteponiendo un apóstrofe
+ * si un texto inicia con =, +, - o @, conservando números negativos válidos (ej. longitudes GPS).
+ */
+export function sanitizarCeldaExcel(value: any): any {
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'number') return value;
+  const str = String(value);
+  if (!str) return '';
+  const trimmed = str.trimStart();
+  if (/^-\d+(?:\.\d+)?$/.test(trimmed)) {
+    return str;
+  }
+  if (/^[=+\-@\t\r]/.test(trimmed)) {
+    return `'${str}`;
+  }
+  return str;
+}
+
+/**
  * Genera una firma simple de integridad en cliente para detectar
  * alteraciones manuales de rol/usuario en localStorage.
  */
@@ -63,6 +82,8 @@ export function limpiarCachesSensiblesAlSalir(): void {
         k === 'cuidalia_session_sig' ||
         k === 'incidenciaPaciente' ||
         k.startsWith('cuidalia_pacientes_list_') ||
+        k.startsWith('cuidalia_pacientes_raw_') ||
+        k.startsWith('cuidalia_map_pacientes_') ||
         k.startsWith('incidencias_enf_') ||
         k.startsWith('incidencias_propias_ids_') ||
         k.startsWith('pacientes_auditoria_') ||

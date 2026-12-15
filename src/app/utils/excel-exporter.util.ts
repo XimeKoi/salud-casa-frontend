@@ -1,7 +1,7 @@
 // src/app/utils/excel-exporter.util.ts
 
 import * as XLSX from 'xlsx';
-import { escapeHtml } from './security.util';
+import { escapeHtml, sanitizarCeldaExcel } from './security.util';
 
 declare const Toastify: any;
 
@@ -102,7 +102,7 @@ function construirHojaProfesional(datos: Record<string, any>[]): { ws: XLSX.Work
           .replace(/\s{2,}/g, ' ')
           .trim();
       }
-      nuevaFila[llaveLimpia] = valor;
+      nuevaFila[llaveLimpia] = sanitizarCeldaExcel(valor);
     });
     return nuevaFila;
   });

@@ -7,18 +7,12 @@ import { catchError, throwError } from 'rxjs';
 import Swal from 'sweetalert2';
 import { environment } from '../../environments/environment';
 import { OfflineSyncService } from '../services/offline-sync.service';
+import { limpiarCachesSensiblesAlSalir } from '../utils/security.util';
 
 let sesionExpiradaEnProceso = false;
 
 function limpiarSesionLocal(): void {
-  const keys = ['token', 'userData', 'rol', 'isAuthenticated', 'cuidalia_session_sig'];
-  for (const key of keys) {
-    try {
-      localStorage.removeItem(key);
-    } catch {
-      // Ignorar si storage está bloqueado
-    }
-  }
+  limpiarCachesSensiblesAlSalir();
 }
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {

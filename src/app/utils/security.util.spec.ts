@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { escapeHtml, generarFirmaSesion } from './security.util';
+import { escapeHtml, generarFirmaSesion, sanitizarCeldaExcel } from './security.util';
 
 describe('security.util', () => {
   it('escapa caracteres HTML peligrosos para prevenir XSS', () => {
@@ -16,5 +16,13 @@ describe('security.util', () => {
     expect(f1).toBe(f2);
     expect(f1).toHaveLength(8);
     expect(f1).not.toBe(f3);
+  });
+
+  it('neutraliza inyeccion de formulas en Excel sin alterar coordenadas negativas', () => {
+    expect(sanitizarCeldaExcel('=HYPERLINK("http://evil")')).toBe("'=HYPERLINK(\"http://evil\")");
+    expect(sanitizarCeldaExcel('+cmd|calc')).toBe("'+cmd|calc");
+    expect(sanitizarCeldaExcel('@SUM(1+1)')).toBe("'@SUM(1+1)");
+    expect(sanitizarCeldaExcel('-101.643607')).toBe('-101.643607');
+    expect(sanitizarCeldaExcel(-101.643607)).toBe(-101.643607);
   });
 });
