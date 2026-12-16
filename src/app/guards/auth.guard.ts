@@ -40,10 +40,10 @@ function tieneSesionValida(): boolean {
 
     const rolValido = obtenerRolActual();
     const sigGuardada = localStorage.getItem('cuidalia_session_sig');
-    if (sigGuardada && parsed && rolValido) {
+    if (parsed && rolValido) {
       const uid = parsed?.id ?? parsed?.idEnfermera ?? parsed?.username ?? '';
       const esperada = generarFirmaSesion(uid, rolValido);
-      if (sigGuardada !== esperada) {
+      if (!sigGuardada || sigGuardada !== esperada) {
         return false;
       }
     }

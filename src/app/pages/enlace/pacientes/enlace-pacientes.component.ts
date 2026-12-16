@@ -72,6 +72,7 @@ export class EnlacePacientesComponent implements OnInit {
   soloConTelefono: boolean = false;
   soloPrioritarios: boolean = false;
   soloConReferencias: boolean = false;
+  soloSinGps: boolean = false;
   ordenPacientes: 'nombre' | 'colonia' | 'estatus' | 'programa' = 'nombre';
   ordenAsc: boolean = true;
 
@@ -236,6 +237,7 @@ export class EnlacePacientesComponent implements OnInit {
     if (this.soloPrioritarios) n++;
     if (this.soloConTelefono) n++;
     if (this.soloConReferencias) n++;
+    if (this.soloSinGps) n++;
     return n;
   }
 
@@ -341,6 +343,7 @@ export class EnlacePacientesComponent implements OnInit {
     this.soloConTelefono = false;
     this.soloPrioritarios = false;
     this.soloConReferencias = false;
+    this.soloSinGps = false;
     this.cargarPacientes();
   }
 
@@ -538,6 +541,7 @@ export class EnlacePacientesComponent implements OnInit {
     this.soloConTelefono = false;
     this.soloPrioritarios = false;
     this.soloConReferencias = false;
+    this.soloSinGps = false;
     this.ordenPacientes = 'nombre';
     this.ordenAsc = true;
     this.aplicarFiltros();
@@ -578,8 +582,9 @@ export class EnlacePacientesComponent implements OnInit {
       const matchTel = !this.soloConTelefono || this.tieneTelefonoValido(p);
       const matchPrio = !this.soloPrioritarios || this.esPrioritario(p) || !!this.obtenerNotaPaciente(p);
       const matchRefs = !this.soloConReferencias || !!this.getReferenciasLimpia(p);
+      const matchSinGps = !this.soloSinGps || this.esDireccionNoEncontrada(p);
 
-      return matchText && matchProg && matchColonia && matchCalle && matchEst && matchTel && matchPrio && matchRefs;
+      return matchText && matchProg && matchColonia && matchCalle && matchEst && matchTel && matchPrio && matchRefs && matchSinGps;
     });
 
     const dir = this.ordenAsc ? 1 : -1;

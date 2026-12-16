@@ -430,6 +430,10 @@
                       <input type="checkbox" [(ngModel)]="soloConReferencias" (change)="aplicarFiltros()" />
                       <span>Solo con referencias domiciliarias</span>
                     </label>
+                    <label class="ep-check-line">
+                      <input type="checkbox" [(ngModel)]="soloSinGps" (change)="aplicarFiltros()" />
+                      <span>Solo sin ubicación GPS</span>
+                    </label>
                   </div>
                 </div>
               </div>
@@ -473,7 +477,7 @@
         </div>
 
         <!-- Chips activos coloridos -->
-        <div class="ep-active-filters" *ngIf="filtroColonia !== 'todas' || filtroPrograma !== 'todos' || soloPrioritarios || soloConTelefono || soloConReferencias">
+        <div class="ep-active-filters" *ngIf="filtroColonia !== 'todas' || filtroPrograma !== 'todos' || soloPrioritarios || soloConTelefono || soloConReferencias || soloSinGps">
           <span class="ep-af-chip" *ngIf="filtroColonia !== 'todas'">
             <i class="fas fa-city"></i> Colonia: <strong>{{ filtroColonia }}</strong>
             <button type="button" (click)="filtroColonia = 'todas'; aplicarFiltros()">&times;</button>
@@ -493,6 +497,10 @@
           <span class="ep-af-chip purple" *ngIf="soloConReferencias">
             <i class="fas fa-compass"></i> Con referencias
             <button type="button" (click)="soloConReferencias = false; aplicarFiltros()">&times;</button>
+          </span>
+          <span class="ep-af-chip warn" *ngIf="soloSinGps">
+            <i class="fas fa-location-slash"></i> Sin GPS
+            <button type="button" (click)="soloSinGps = false; aplicarFiltros()">&times;</button>
           </span>
           <span class="ep-af-count">{{ pacientesFiltrados.length | number }} pacientes mostrados</span>
         </div>

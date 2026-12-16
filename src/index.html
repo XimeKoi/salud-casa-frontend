@@ -17,20 +17,22 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="format-detection" content="telephone=no">
 
-  <!-- ⭐ FONT AWESOME, LEAFLET Y MARKERCLUSTER SE CARGAN DESDE EL BUNDLE LOCAL (sin duplicados CDN) -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet-draw@1.0.4/dist/leaflet.draw.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <!--  FONT AWESOME, LEAFLET, LEAFLET-DRAW Y MARKERCLUSTER SE CARGAN DESDE EL BUNDLE LOCAL -->
 
-  <!-- ⭐ GOOGLE FONTS -->
+  <!--  GOOGLE FONTS -->
   <link
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
     rel="stylesheet">
 
-  <!-- ⭐ SOCKET.IO -->
-  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <!--  SOCKET.IO -->
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js" crossorigin="anonymous"
+    referrerpolicy="no-referrer"></script>
 
-  <!-- ⭐ TOASTIFY -->
-  <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <!--  TOASTIFY -->
+  <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css"
+    crossorigin="anonymous" referrerpolicy="no-referrer">
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js" crossorigin="anonymous"
+    referrerpolicy="no-referrer"></script>
 
   <!-- ⭐ FAVICON Y PWA ICONS CUIDALIA (ícono opaco maskable para iOS sin bordes negros) -->
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192x192.png">
@@ -49,15 +51,22 @@
   <app-root>
     <div
       style="position: fixed; inset: 0; background: radial-gradient(circle at 25% 20%, rgba(250, 224, 138, 0.14) 0%, transparent 48%), linear-gradient(155deg, #2D0712 0%, #4A0E17 50%, #76162E 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; z-index: 999999; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;">
-      <div style="position: fixed; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #C6952C 0%, #FAE08A 50%, #C6952C 100%);"></div>
-      <div style="width: 112px; height: 112px; border-radius: 50%; padding: 4px; background: linear-gradient(135deg, #FAE08A 0%, #C6952C 100%); box-shadow: 0 20px 50px rgba(15, 2, 6, 0.55), 0 0 36px rgba(250, 224, 138, 0.22); display: flex; align-items: center; justify-content: center;">
-        <div style="width: 100%; height: 100%; border-radius: 50%; background: linear-gradient(145deg, #FFFFFF 0%, #F9F1EC 100%); display: flex; align-items: center; justify-content: center;">
+      <div
+        style="position: fixed; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #C6952C 0%, #FAE08A 50%, #C6952C 100%);">
+      </div>
+      <div
+        style="width: 112px; height: 112px; border-radius: 50%; padding: 4px; background: linear-gradient(135deg, #FAE08A 0%, #C6952C 100%); box-shadow: 0 20px 50px rgba(15, 2, 6, 0.55), 0 0 36px rgba(250, 224, 138, 0.22); display: flex; align-items: center; justify-content: center;">
+        <div
+          style="width: 100%; height: 100%; border-radius: 50%; background: linear-gradient(145deg, #FFFFFF 0%, #F9F1EC 100%); display: flex; align-items: center; justify-content: center;">
           <img src="cuidalia-casa-cuidados.png" alt="Cuidalia" style="width: 72px; height: auto;" />
         </div>
       </div>
       <div style="display: flex; flex-direction: column; align-items: center; gap: 5px;">
-        <span style="font-size: 28px; font-weight: 800; letter-spacing: -0.5px; color: #FFFFFF; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);">Cuidalia</span>
-        <span style="font-size: 12px; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; color: #FAE08A;">Cercanía que cuida</span>
+        <span
+          style="font-size: 28px; font-weight: 800; letter-spacing: -0.5px; color: #FFFFFF; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);">Cuidalia</span>
+        <span
+          style="font-size: 12px; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; color: #FAE08A;">Cercanía
+          que cuida</span>
       </div>
       <div
         style="margin-top: 10px; display: flex; align-items: center; gap: 9px; padding: 8px 16px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(250, 224, 138, 0.28); color: #FFF8EE; font-size: 12px; font-weight: 600;">

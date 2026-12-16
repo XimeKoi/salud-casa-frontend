@@ -163,4 +163,10 @@
   </div>
 </div>
 
+<div class="offline-queue-pill" *ngIf="!mostrarSplash() && offlineSync.pendientesCount > 0">
+  <i class="fas fa-cloud-arrow-up"></i>
+  <span>{{ offlineSync.pendientesCount }} cambio(s) sin sincronizar</span>
+  <button type="button" (click)="offlineSync.procesarCola()">Sincronizar ahora</button>
+</div>
+
 <router-outlet></router-outlet>
