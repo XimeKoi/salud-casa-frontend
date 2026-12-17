@@ -76,15 +76,20 @@
     <!-- ⭐ DISTRIBUCIÓN POR PERFIL                   -->
     <!-- ============================================ -->
     <div class="section">
-      <div class="sec-header">
+      <div class="sec-header" (click)="mostrarDistribucionPerfil = !mostrarDistribucionPerfil"
+        style="cursor: pointer; user-select: none;" title="Clic para mostrar u ocultar Distribución por Perfil">
         <div class="sec-title">
           <span class="sec-ico"><i class="fas fa-users"></i></span>
           <span>Distribución por Perfil</span>
         </div>
-        <span class="sec-hint">Filtrar</span>
+        <span class="sec-hint" style="display: inline-flex; align-items: center; gap: 5px;">
+          <span>{{ mostrarDistribucionPerfil ? 'Ocultar' : 'Ver' }}</span>
+          <i class="fas" [class.fa-chevron-down]="!mostrarDistribucionPerfil"
+            [class.fa-chevron-up]="mostrarDistribucionPerfil"></i>
+        </span>
       </div>
 
-      <div class="section-body">
+      <div class="section-body" *ngIf="mostrarDistribucionPerfil">
         <div class="risk-block" [class.checked]="perfiles.adulto" (click)="togglePerfil('adulto')">
           <div class="risk-upper-info">
             <span class="ru-lbl"><span class="color-dot green"></span> Adulto Mayor</span>
