@@ -714,7 +714,7 @@ export class EnlacePacientesComponent implements OnInit {
     if (tel) {
       const clean = tel.replace(/\D/g, '');
       const finalTel = clean.length === 10 ? `52${clean}` : clean;
-      window.open(`https://wa.me/${finalTel}?text=${encodeURIComponent(mensaje)}`, '_blank');
+      window.open(`https://wa.me/${finalTel}?text=${encodeURIComponent(mensaje)}`, '_blank', 'noopener,noreferrer');
     } else {
       this.copiarDato(mensaje, 'Lista de pacientes para WhatsApp');
     }
@@ -776,7 +776,7 @@ export class EnlacePacientesComponent implements OnInit {
     if (tel) {
       const clean = tel.replace(/\D/g, '');
       const finalTel = clean.length === 10 ? `52${clean}` : clean;
-      window.open(`https://wa.me/${finalTel}?text=${encodeURIComponent(texto)}`, '_blank');
+      window.open(`https://wa.me/${finalTel}?text=${encodeURIComponent(texto)}`, '_blank', 'noopener,noreferrer');
     } else {
       this.copiarDato(texto, 'Mensaje de seguimiento');
     }
@@ -800,7 +800,7 @@ export class EnlacePacientesComponent implements OnInit {
     const numLimpio = tel.replace(/\D/g, '');
     const telFinal = numLimpio.length === 10 ? `52${numLimpio}` : numLimpio;
     const texto = encodeURIComponent(`Hola ${this.enfermeraActual?.nombre_completo || 'Enfermera'}, te contacto desde la Supervisión Enlace respecto a tu padrón de pacientes.`);
-    window.open(`https://wa.me/${telFinal}?text=${texto}`, '_blank');
+    window.open(`https://wa.me/${telFinal}?text=${texto}`, '_blank', 'noopener,noreferrer');
   }
 
   obtenerPrimerTelefono(telRaw: string | undefined): string {
@@ -822,16 +822,16 @@ export class EnlacePacientesComponent implements OnInit {
     if (!digits) return;
     const telFinal = digits.length === 10 ? `52${digits}` : digits;
     const texto = encodeURIComponent(`Hola ${p.nombreCompleto || ''}, nos comunicamos del programa Salud Casa por Casa respecto a su visita domiciliaria.`);
-    window.open(`https://wa.me/${telFinal}?text=${texto}`, '_blank');
+    window.open(`https://wa.me/${telFinal}?text=${texto}`, '_blank', 'noopener,noreferrer');
   }
 
   abrirGoogleMapsPaciente(p: any, event?: Event): void {
     if (event) event.stopPropagation();
     if (p.lat && p.lng && Number(p.lat) !== 0 && Number(p.lng) !== 0) {
-      window.open(`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`, '_blank');
+      window.open(`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`, '_blank', 'noopener,noreferrer');
     } else {
       const query = encodeURIComponent(`${p.direccion || ''} ${p.colonia || ''} LEON GUANAJUATO`);
-      window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank');
+      window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank', 'noopener,noreferrer');
     }
   }
 

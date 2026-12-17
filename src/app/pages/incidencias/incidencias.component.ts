@@ -4,6 +4,7 @@ import { Component, OnInit, AfterViewInit, OnDestroy, ViewChild, ElementRef, Cha
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import { escapeHtml } from '../../utils/security.util';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
@@ -1657,7 +1658,7 @@ export class IncidenciasComponent implements OnInit, AfterViewInit, OnDestroy {
                     <i class="fas ${iconos[tipo]}" style="font-size: 24px; color: ${colores[tipo]};"></i>
                 </div>
                 <div style="padding: 16px 20px 16px 16px; flex: 1; display: flex; align-items: center;">
-                    <div style="font-weight: 600; font-size: 14px; color: #1a1a1a;">${mensaje}</div>
+                    <div style="font-weight: 600; font-size: 14px; color: #1a1a1a;">${escapeHtml(mensaje)}</div>
                 </div>
                 <button onclick="this.closest('div[style]').remove()" style="background: none; border: none; color: #bbb; cursor: pointer; padding: 8px 12px; font-size: 16px; transition: color 0.2s;">
                     <i class="fas fa-times"></i>

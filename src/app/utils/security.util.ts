@@ -34,6 +34,32 @@ export function sanitizarCeldaExcel(value: any): any {
 }
 
 /**
+ * Verifica que una URL pertenezca a un esquema seguro antes de abrirla o confiarla
+ * en un visor de recursos (evita javascript:, data:text/html, vbscript:, etc.).
+ */
+export function esUrlRecursoSegura(url: string | null | undefined): boolean {
+  if (!url || typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  const lower = trimmed.toLowerCase();
+  return (
+    lower.startsWith('https://') ||
+    lower.startsWith('http://') ||
+    lower.startsWith('blob:') ||
+    lower.startsWith('data:application/pdf') ||
+    lower.startsWith('data:image/')
+  );
+}
+
+/**
+ * Abre URLs externas seguras con noopener,noreferrer para prevenir reverse tabnabbing.
+ */
+export function abrirUrlExternaSegura(url: string | null | undefined): void {
+  if (!esUrlRecursoSegura(url)) return;
+  window.open(url!, '_blank', 'noopener,noreferrer');
+}
+
+/**
  * Genera una firma simple de integridad en cliente para detectar
  * alteraciones manuales de rol/usuario en localStorage.
  */

@@ -5,6 +5,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { abrirUrlExternaSegura, esUrlRecursoSegura } from '../../../utils/security.util';
 import { PageHeaderNavComponent } from '../../../components/page-header-nav/page-header-nav';
 import { EnlaceService, EnfermeraResumen } from '../../../services/enlace.service';
 import { 
@@ -480,8 +481,10 @@ export class EnlaceEvidenciasComponent implements OnInit, OnDestroy {
       if (blobUrl) {
         this.pdfBlobUrlActual = blobUrl;
         this.archivoUrlSegura = this.sanitizer.bypassSecurityTrustResourceUrl(`${blobUrl}#view=Fit`);
-      } else {
+      } else if (esUrlRecursoSegura(url)) {
         this.archivoUrlSegura = this.sanitizer.bypassSecurityTrustResourceUrl(url);
+      } else {
+        this.archivoUrlSegura = null;
       }
     } else {
       this.archivoUrlSegura = null;
@@ -549,7 +552,7 @@ export class EnlaceEvidenciasComponent implements OnInit, OnDestroy {
       }
     } catch (e) {
       console.error('Error descargando archivo:', e);
-      window.open(url, '_blank');
+      abrirUrlExternaSegura(url);
     }
   }
 
@@ -569,11 +572,11 @@ export class EnlaceEvidenciasComponent implements OnInit, OnDestroy {
     if (url.startsWith('data:application/pdf;base64,')) {
       const blobUrl = this.evidenciasService.crearBlobUrlPdf(url);
       if (blobUrl) {
-        window.open(`${blobUrl}#view=Fit`, '_blank');
+        window.open(`${blobUrl}#view=Fit`, '_blank', 'noopener,noreferrer');
         return;
       }
     }
-    window.open(url, '_blank');
+    abrirUrlExternaSegura(url);
   }
 
   eliminarArchivo(file: EvidenciaArchivo): void {

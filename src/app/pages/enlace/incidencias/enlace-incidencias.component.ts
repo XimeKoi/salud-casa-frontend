@@ -417,13 +417,13 @@ export class EnlaceIncidenciasComponent implements OnInit {
     const msg = encodeURIComponent(
       `Hola ${inc.enfermeraNombre || 'Enfermera'}, te contacto desde Supervisión Enlace por la incidencia #${inc.id} (${this.getTipoLabel(inc.tipo)}) del paciente ${inc.datosPaciente?.nombre || ''}.`
     );
-    window.open(`https://wa.me/${finalTel}?text=${msg}`, '_blank');
+    window.open(`https://wa.me/${finalTel}?text=${msg}`, '_blank', 'noopener,noreferrer');
   }
 
   abrirEnGoogleMaps(direccion: string, event?: Event): void {
     if (event) event.stopPropagation();
     if (!direccion) return;
-    window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccion + ' LEON GUANAJUATO')}`, '_blank');
+    window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccion + ' LEON GUANAJUATO')}`, '_blank', 'noopener,noreferrer');
   }
 
   copiarDato(valor: string | undefined, etiqueta: string, event?: Event): void {

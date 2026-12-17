@@ -4,6 +4,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Store } from '@ngrx/store';
 import { Subscription } from 'rxjs';
+import { escapeHtml } from '../../utils/security.util';
 import { AppState } from '../../store/app.state';
 import * as AppActions from '../../store/app.actions';
 import { PacientesMapService, PacienteMap } from '../../services/pacientes-map.service';
@@ -805,8 +806,8 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
                 <i class="fas ${cfg.icon}" style="font-size: 24px; color: ${cfg.color};"></i>
               </div>
               <div style="padding: 16px 20px 16px 16px; flex: 1;">
-                <div style="font-weight: 700; font-size: 15px; color: #1a1a1a; margin-bottom: 4px;">${titulo}</div>
-                <div style="font-size: 13px; color: #555; line-height: 1.4; white-space: pre-line;">${mensaje}</div>
+                <div style="font-weight: 700; font-size: 15px; color: #1a1a1a; margin-bottom: 4px;">${escapeHtml(titulo)}</div>
+                <div style="font-size: 13px; color: #555; line-height: 1.4; white-space: pre-line;">${escapeHtml(mensaje)}</div>
               </div>
               <button onclick="this.closest('.custom-toast-info-panel').remove()" style="background: none; border: none; color: #bbb; cursor: pointer; padding: 8px 12px; font-size: 16px; transition: color 0.2s;">
                 <i class="fas fa-times"></i>

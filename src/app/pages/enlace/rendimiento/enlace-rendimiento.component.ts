@@ -601,7 +601,7 @@ export class EnlaceRendimientoComponent implements OnInit {
         const cleanTel = tel.replace(/\D/g, '');
         const finalTel = cleanTel.length === 10 ? `52${cleanTel}` : cleanTel;
         const url = `https://wa.me/${finalTel}?text=${encodeURIComponent('Hola ' + enf.nombre_completo + ', me comunico desde la supervisión de Enlace Salud Casa por Casa para revisar el avance operativo.')}`;
-        window.open(url, '_blank');
+        window.open(url, '_blank', 'noopener,noreferrer');
       } else if (result.dismiss === Swal.DismissReason.cancel) {
         window.location.href = `tel:${tel.replace(/\D/g, '')}`;
       }

@@ -4,6 +4,7 @@ import { PACIENTES_YATANA_DEFAULT } from '../../data/pacientes-yatana';
 import { Component, OnInit, AfterViewInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { escapeHtml } from '../../utils/security.util';
 import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { filter } from 'rxjs/operators';
@@ -2326,8 +2327,8 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
           <i class="fas ${cfg.icon}" style="font-size: 24px; color: ${cfg.iconColor};"></i>
         </div>
         <div style="padding: 16px 20px 16px 16px; flex: 1; display: flex; flex-direction: column; justify-content: center;">
-          <div style="font-weight: 700; font-size: 15px; color: #1a1a1a; margin-bottom: 4px;">${titulo}</div>
-          <div style="font-size: 13px; color: #555; line-height: 1.4;">${mensaje}</div>
+          <div style="font-weight: 700; font-size: 15px; color: #1a1a1a; margin-bottom: 4px;">${escapeHtml(titulo)}</div>
+          <div style="font-size: 13px; color: #555; line-height: 1.4;">${escapeHtml(mensaje)}</div>
         </div>
         <button onclick="this.closest('div[style]').remove()" style="background: none; border: none; color: #bbb; cursor: pointer; padding: 8px 12px; font-size: 16px; transition: color 0.2s;">
           <i class="fas fa-times"></i>

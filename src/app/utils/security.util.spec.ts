@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { escapeHtml, generarFirmaSesion, sanitizarCeldaExcel } from './security.util';
+import { escapeHtml, generarFirmaSesion, sanitizarCeldaExcel, esUrlRecursoSegura } from './security.util';
 
 describe('security.util', () => {
   it('escapa caracteres HTML peligrosos para prevenir XSS', () => {
@@ -24,5 +24,13 @@ describe('security.util', () => {
     expect(sanitizarCeldaExcel('@SUM(1+1)')).toBe("'@SUM(1+1)");
     expect(sanitizarCeldaExcel('-101.643607')).toBe('-101.643607');
     expect(sanitizarCeldaExcel(-101.643607)).toBe(-101.643607);
+  });
+
+  it('valida esquemas seguros para visores y ventanas externas', () => {
+    expect(esUrlRecursoSegura('https://wa.me/524771234567')).toBe(true);
+    expect(esUrlRecursoSegura('blob:https://app.cuidalia/123')).toBe(true);
+    expect(esUrlRecursoSegura('data:application/pdf;base64,JVBERi0=')).toBe(true);
+    expect(esUrlRecursoSegura('javascript:alert(1)')).toBe(false);
+    expect(esUrlRecursoSegura('data:text/html,<script>alert(1)</script>')).toBe(false);
   });
 });
