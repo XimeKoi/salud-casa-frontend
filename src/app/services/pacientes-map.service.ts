@@ -615,6 +615,7 @@ export class PacientesMapService {
         perfiles?: { adulto?: boolean; discapacitado?: boolean; finado?: boolean };
         riesgos?: { g1?: boolean; g2?: boolean; g3?: boolean; g4?: boolean };
         zona?: string;
+        coloniaTerritorial?: string;
     }): PacienteMap[] {
         const id = idEnfermera !== undefined ? idEnfermera : this.obtenerIdEnfermeraActual();
         let pacientes = this.cachePacientes;
@@ -641,6 +642,14 @@ export class PacientesMapService {
                 const direccion = (p.direccion || '').toUpperCase();
                 const colonia = (p.colonia || '').toUpperCase();
                 return direccion.includes(zonaFiltro) || colonia.includes(zonaFiltro);
+            });
+        }
+
+        if (filtros.coloniaTerritorial && filtros.coloniaTerritorial.trim() !== '' && filtros.coloniaTerritorial.toUpperCase() !== 'TODAS LAS ZONAS') {
+            const colFiltro = filtros.coloniaTerritorial.toUpperCase().trim();
+            resultado = resultado.filter(p => {
+                const zTerritorial = (p.zona || this.determinarZona(p) || '').toUpperCase().trim();
+                return zTerritorial === colFiltro;
             });
         }
 

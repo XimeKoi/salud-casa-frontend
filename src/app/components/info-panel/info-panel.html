@@ -40,7 +40,7 @@
           <span class="zone-pill-badge">{{ totalPacientesOriginales | number }}</span>
         </button>
         <button type="button" class="zone-pill" *ngFor="let z of zonasDisponibles"
-          [class.active]="zonaSeleccionada === z.zona"
+          [class.active]="zonaSeleccionada.toUpperCase() === z.zona.toUpperCase()"
           (click)="seleccionarZona(z.zona)">
           <span>{{ formatearEtiquetaZona(z.zona) }}</span>
           <span class="zone-aux-tag" *ngIf="z.esAuxiliar">Aux</span>

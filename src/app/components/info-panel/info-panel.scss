@@ -539,8 +539,8 @@ $text-muted: #64748B;
   &.active {
     background: linear-gradient(135deg, $wine-dark, $wine);
     color: #FFFFFF;
-    border-color: $wine-dark;
-    box-shadow: 0 4px 10px -2px rgba(105, 28, 50, 0.35);
+    border: 2px solid $gold;
+    box-shadow: 0 4px 12px -2px rgba(105, 28, 50, 0.45);
 
     .zone-pill-badge {
       background: rgba(255, 255, 255, 0.2);

@@ -39,6 +39,7 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
   };
 
   zonaSeleccionada: string = '';
+  coloniaTerritorialSeleccionada: string = '';
   zonasDisponibles: { zona: string; count: number; esAuxiliar: boolean }[] = [];
 
   get totalPacientesOriginales(): number {
@@ -106,18 +107,14 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
   private _cambioEnfermeraListener: (() => void) | null = null;
 
   ngOnInit() {
-    try {
-      const savedZona = (localStorage.getItem('cuidalia_zona_activa') || '').trim();
-      if (savedZona) {
-        this.zonaSeleccionada = savedZona;
-        this.store.dispatch(AppActions.setZonaSeleccionada({ zona: savedZona }));
-      }
-    } catch { }
+    this.zonaSeleccionada = '';
+    this.store.dispatch(AppActions.setZonaSeleccionada({ zona: null }));
 
     this.subscriptions.push(
-      this.store.select(state => state.app.manzanaSeleccionada).subscribe(zona => {
-        if (zona) {
-          this.zonaSeleccionada = zona;
+      this.store.select(state => state.app.manzanaSeleccionada).subscribe(colonia => {
+        const nextCol = (colonia || '').trim();
+        if (nextCol !== this.coloniaTerritorialSeleccionada) {
+          this.coloniaTerritorialSeleccionada = nextCol;
           this.aplicarFiltros();
         }
       }),
@@ -267,7 +264,8 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
         g3: this.riesgosSeleccionados.g3,
         g4: this.riesgosSeleccionados.g4
       },
-      zona: this.zonaSeleccionada
+      zona: this.zonaSeleccionada,
+      coloniaTerritorial: this.coloniaTerritorialSeleccionada
     };
 
     // Asegurar que la caché tenga los pacientes del enfermero actual
@@ -721,20 +719,22 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
     this.toggleRiesgo(riesgo as any);
   }
 
-  get totalAsignados(): number {
-    const hayFiltros = this.perfiles.adulto || this.perfiles.discapacitado || this.perfiles.finado ||
+  private hayAlgunFiltroActivo(): boolean {
+    return Boolean(
+      this.perfiles.adulto || this.perfiles.discapacitado || this.perfiles.finado ||
       this.riesgosSeleccionados.g1 || this.riesgosSeleccionados.g2 ||
       this.riesgosSeleccionados.g3 || this.riesgosSeleccionados.g4 ||
-      this.zonaSeleccionada !== '';
-    return hayFiltros ? this.filteredData.total : this.currentData.total;
+      this.zonaSeleccionada !== '' ||
+      this.coloniaTerritorialSeleccionada !== ''
+    );
+  }
+
+  get totalAsignados(): number {
+    return this.hayAlgunFiltroActivo() ? this.filteredData.total : this.currentData.total;
   }
 
   get visitasHechas(): number {
-    const hayFiltros = this.perfiles.adulto || this.perfiles.discapacitado || this.perfiles.finado ||
-      this.riesgosSeleccionados.g1 || this.riesgosSeleccionados.g2 ||
-      this.riesgosSeleccionados.g3 || this.riesgosSeleccionados.g4 ||
-      this.zonaSeleccionada !== '';
-    return hayFiltros ? this.filteredData.visitas : this.currentData.visitas;
+    return this.hayAlgunFiltroActivo() ? this.filteredData.visitas : this.currentData.visitas;
   }
 
   get pendientes(): number {
@@ -742,11 +742,7 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
   }
 
   get perfilAdulto(): number {
-    const hayFiltros = this.perfiles.adulto || this.perfiles.discapacitado || this.perfiles.finado ||
-      this.riesgosSeleccionados.g1 || this.riesgosSeleccionados.g2 ||
-      this.riesgosSeleccionados.g3 || this.riesgosSeleccionados.g4 ||
-      this.zonaSeleccionada !== '';
-    return hayFiltros ? this.filteredData.p.a : this.currentData.p.a;
+    return this.hayAlgunFiltroActivo() ? this.filteredData.p.a : this.currentData.p.a;
   }
 
   get perfilAdultoMayor(): number {
@@ -754,75 +750,39 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
   }
 
   get perfilDiscapacitado(): number {
-    const hayFiltros = this.perfiles.adulto || this.perfiles.discapacitado || this.perfiles.finado ||
-      this.riesgosSeleccionados.g1 || this.riesgosSeleccionados.g2 ||
-      this.riesgosSeleccionados.g3 || this.riesgosSeleccionados.g4 ||
-      this.zonaSeleccionada !== '';
-    return hayFiltros ? this.filteredData.p.d : this.currentData.p.d;
+    return this.hayAlgunFiltroActivo() ? this.filteredData.p.d : this.currentData.p.d;
   }
 
   get perfilFinado(): number {
-    const hayFiltros = this.perfiles.adulto || this.perfiles.discapacitado || this.perfiles.finado ||
-      this.riesgosSeleccionados.g1 || this.riesgosSeleccionados.g2 ||
-      this.riesgosSeleccionados.g3 || this.riesgosSeleccionados.g4 ||
-      this.zonaSeleccionada !== '';
-    return hayFiltros ? this.filteredData.p.f : this.currentData.p.f;
+    return this.hayAlgunFiltroActivo() ? this.filteredData.p.f : this.currentData.p.f;
   }
 
   get conteoAdulto(): number {
-    const hayFiltros = this.perfiles.adulto || this.perfiles.discapacitado || this.perfiles.finado ||
-      this.riesgosSeleccionados.g1 || this.riesgosSeleccionados.g2 ||
-      this.riesgosSeleccionados.g3 || this.riesgosSeleccionados.g4 ||
-      this.zonaSeleccionada !== '';
-    return hayFiltros ? (this.filteredData.pCounts?.a || 0) : (this.currentData.pCounts?.a || 0);
+    return this.hayAlgunFiltroActivo() ? (this.filteredData.pCounts?.a || 0) : (this.currentData.pCounts?.a || 0);
   }
 
   get conteoDiscapacitado(): number {
-    const hayFiltros = this.perfiles.adulto || this.perfiles.discapacitado || this.perfiles.finado ||
-      this.riesgosSeleccionados.g1 || this.riesgosSeleccionados.g2 ||
-      this.riesgosSeleccionados.g3 || this.riesgosSeleccionados.g4 ||
-      this.zonaSeleccionada !== '';
-    return hayFiltros ? (this.filteredData.pCounts?.d || 0) : (this.currentData.pCounts?.d || 0);
+    return this.hayAlgunFiltroActivo() ? (this.filteredData.pCounts?.d || 0) : (this.currentData.pCounts?.d || 0);
   }
 
   get conteoFinado(): number {
-    const hayFiltros = this.perfiles.adulto || this.perfiles.discapacitado || this.perfiles.finado ||
-      this.riesgosSeleccionados.g1 || this.riesgosSeleccionados.g2 ||
-      this.riesgosSeleccionados.g3 || this.riesgosSeleccionados.g4 ||
-      this.zonaSeleccionada !== '';
-    return hayFiltros ? (this.filteredData.pCounts?.f || 0) : (this.currentData.pCounts?.f || 0);
+    return this.hayAlgunFiltroActivo() ? (this.filteredData.pCounts?.f || 0) : (this.currentData.pCounts?.f || 0);
   }
 
   get riesgoG1(): number {
-    const hayFiltros = this.perfiles.adulto || this.perfiles.discapacitado || this.perfiles.finado ||
-      this.riesgosSeleccionados.g1 || this.riesgosSeleccionados.g2 ||
-      this.riesgosSeleccionados.g3 || this.riesgosSeleccionados.g4 ||
-      this.zonaSeleccionada !== '';
-    return hayFiltros ? this.filteredData.g.g1 : this.currentData.g.g1;
+    return this.hayAlgunFiltroActivo() ? this.filteredData.g.g1 : this.currentData.g.g1;
   }
 
   get riesgoG2(): number {
-    const hayFiltros = this.perfiles.adulto || this.perfiles.discapacitado || this.perfiles.finado ||
-      this.riesgosSeleccionados.g1 || this.riesgosSeleccionados.g2 ||
-      this.riesgosSeleccionados.g3 || this.riesgosSeleccionados.g4 ||
-      this.zonaSeleccionada !== '';
-    return hayFiltros ? this.filteredData.g.g2 : this.currentData.g.g2;
+    return this.hayAlgunFiltroActivo() ? this.filteredData.g.g2 : this.currentData.g.g2;
   }
 
   get riesgoG3(): number {
-    const hayFiltros = this.perfiles.adulto || this.perfiles.discapacitado || this.perfiles.finado ||
-      this.riesgosSeleccionados.g1 || this.riesgosSeleccionados.g2 ||
-      this.riesgosSeleccionados.g3 || this.riesgosSeleccionados.g4 ||
-      this.zonaSeleccionada !== '';
-    return hayFiltros ? this.filteredData.g.g3 : this.currentData.g.g3;
+    return this.hayAlgunFiltroActivo() ? this.filteredData.g.g3 : this.currentData.g.g3;
   }
 
   get riesgoG4(): number {
-    const hayFiltros = this.perfiles.adulto || this.perfiles.discapacitado || this.perfiles.finado ||
-      this.riesgosSeleccionados.g1 || this.riesgosSeleccionados.g2 ||
-      this.riesgosSeleccionados.g3 || this.riesgosSeleccionados.g4 ||
-      this.zonaSeleccionada !== '';
-    return hayFiltros ? this.filteredData.g.g4 : this.currentData.g.g4;
+    return this.hayAlgunFiltroActivo() ? this.filteredData.g.g4 : this.currentData.g.g4;
   }
 
   get pctRiesgoG1(): number {

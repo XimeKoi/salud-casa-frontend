@@ -1646,7 +1646,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // ⭐ Si hay una zona/colonia específica seleccionada, filtrar sobre esa zona;
     //    si está en "Todas las zonas" (ultimaManzanaSeleccionada === null), filtrar sobre TODOS los pacientes válidos
-    const basePacientes = (!this.zonaSeleccionada && this.ultimaManzanaSeleccionada && Array.isArray(this.ultimaManzanaSeleccionada.pacientes) && this.ultimaManzanaSeleccionada.pacientes.length > 0)
+    const basePacientes = (this.ultimaManzanaSeleccionada && Array.isArray(this.ultimaManzanaSeleccionada.pacientes) && this.ultimaManzanaSeleccionada.pacientes.length > 0)
       ? this.ultimaManzanaSeleccionada.pacientes
       : (this.pacientesOriginal || []);
 
