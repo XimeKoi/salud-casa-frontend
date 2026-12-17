@@ -76,20 +76,15 @@
     <!-- ⭐ DISTRIBUCIÓN POR PERFIL                   -->
     <!-- ============================================ -->
     <div class="section">
-      <div class="sec-header" (click)="mostrarDistribucionPerfil = !mostrarDistribucionPerfil"
-        style="cursor: pointer; user-select: none;" title="Clic para mostrar u ocultar Distribución por Perfil">
+      <div class="sec-header">
         <div class="sec-title">
           <span class="sec-ico"><i class="fas fa-users"></i></span>
           <span>Distribución por Perfil</span>
         </div>
-        <span class="sec-hint" style="display: inline-flex; align-items: center; gap: 5px;">
-          <span>{{ mostrarDistribucionPerfil ? 'Ocultar' : 'Ver' }}</span>
-          <i class="fas" [class.fa-chevron-down]="!mostrarDistribucionPerfil"
-            [class.fa-chevron-up]="mostrarDistribucionPerfil"></i>
-        </span>
+        <span class="sec-hint">Filtrar</span>
       </div>
 
-      <div class="section-body" *ngIf="mostrarDistribucionPerfil">
+      <div class="section-body">
         <div class="risk-block" [class.checked]="perfiles.adulto" (click)="togglePerfil('adulto')">
           <div class="risk-upper-info">
             <span class="ru-lbl"><span class="color-dot green"></span> Adulto Mayor</span>
@@ -135,20 +130,15 @@
     <!-- ⭐ DISTRIBUCIÓN DE RIESGO                    -->
     <!-- ============================================ -->
     <div class="section">
-      <div class="sec-header" (click)="mostrarDistribucionRiesgo = !mostrarDistribucionRiesgo"
-        style="cursor: pointer; user-select: none;" title="Clic para mostrar u ocultar Distribución de Riesgo">
+      <div class="sec-header">
         <div class="sec-title">
           <span class="sec-ico"><i class="fas fa-chart-line"></i></span>
           <span>Distribución de Riesgo</span>
         </div>
-        <span class="sec-hint" style="display: inline-flex; align-items: center; gap: 5px;">
-          <span>{{ mostrarDistribucionRiesgo ? 'Ocultar' : 'Ver' }}</span>
-          <i class="fas" [class.fa-chevron-down]="!mostrarDistribucionRiesgo"
-            [class.fa-chevron-up]="mostrarDistribucionRiesgo"></i>
-        </span>
+        <span class="sec-hint">Filtrar</span>
       </div>
 
-      <div class="section-body" *ngIf="mostrarDistribucionRiesgo">
+      <div class="section-body">
         <div class="risk-block" [class.checked]="riesgosSeleccionados.g1" (click)="toggleRiesgo('g1')">
           <div class="risk-upper-info">
             <span class="ru-lbl"><span class="color-dot green"></span> Grupo 1 (Bajo)</span>

@@ -11,6 +11,7 @@ import { MapService } from '../../services/map.service';
 import { DataService } from '../../services/data';
 import { GeocodingService, GeocodingResult } from '../../services/geocoding.service';
 import { PacientesMapService, PacienteMap } from '../../services/pacientes-map.service';
+import { combinarConPacientesAuxiliares } from '../../data/pacientes-offline-loader';
 import { DistritoService, Distrito } from '../../services/distrito.service';
 import * as AppActions from '../../store/app.actions';
 import {
@@ -828,6 +829,8 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
           data = offlineConCoords;
         }
       }
+
+      data = await combinarConPacientesAuxiliares(this.idEnfermera, data);
 
       console.log(`✅ [MapComponent] ${data.length} pacientes procesados para enfermera #${this.idEnfermera}`);
 
@@ -3207,7 +3210,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       let markerIcon: L.DivIcon;
       let zIndexOffset = 0;
 
-      if (hayFiltros && cumpleFiltros) {
+      if ((hayFiltrosPerfil || hayFiltrosRiesgo) && cumpleFiltros) {
         // ⭐⭐⭐ SUPER RESALTADO: COLOR E ÍCONO SEGÚN FILTRO ACTIVO (RIESGO vs PERFIL) ⭐⭐⭐
         const size = 46;
         const fontSize = 18;
