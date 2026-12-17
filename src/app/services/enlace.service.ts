@@ -758,7 +758,7 @@ export class EnlaceService {
     {
       id: 52,
       nombre_completo: 'MARISOL RODRIGUEZ GALINDO',
-      zona: '11 LEON 55 / Aux. 11 LEON 5',
+      zona: '11 LEON 55',
       zonaAuxiliar: '11 LEON 5',
       zs: 6,
       region: '5-LEON',

@@ -112,6 +112,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   catalogoEnfermeras: EnfermeraDistrital[] = [];
   idEnfermeraSeleccionada: number = 1;
+  seleccionEnfermeraZona: string = '1';
   idEnfermeraLogueada: number = 0;
   rolUsuarioActual: string = '';
   nombreUsuarioActual: string = '';
@@ -411,6 +412,12 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
   seleccionarZonaPaciente(zona: string) {
     this.filtroZona = zona || 'todas';
     this.filtroCalle = 'todas';
+    const enf = this.enfermeraActualObj;
+    if (enf?.zonaAuxiliar && this.filtroZona.toUpperCase() === enf.zonaAuxiliar.toUpperCase()) {
+      this.seleccionEnfermeraZona = `${this.idEnfermeraSeleccionada}::AUX`;
+    } else {
+      this.seleccionEnfermeraZona = `${this.idEnfermeraSeleccionada}`;
+    }
     try {
       if (this.filtroZona && this.filtroZona !== 'todas') {
         localStorage.setItem('cuidalia_zona_activa', this.filtroZona);
@@ -425,12 +432,19 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
     const zonas = this.zonasDisponiblesPacientes;
     if (zonas.length <= 1) {
       this.filtroZona = 'todas';
+      this.seleccionEnfermeraZona = `${this.idEnfermeraSeleccionada}`;
       return;
     }
     try {
       const saved = (localStorage.getItem('cuidalia_zona_activa') || '').toUpperCase().trim();
       if (saved && zonas.some(z => z.key === saved)) {
         this.filtroZona = saved;
+        const enf = this.enfermeraActualObj;
+        this.seleccionEnfermeraZona = (enf?.zonaAuxiliar && saved === enf.zonaAuxiliar.toUpperCase())
+          ? `${this.idEnfermeraSeleccionada}::AUX`
+          : `${this.idEnfermeraSeleccionada}`;
+      } else {
+        this.seleccionEnfermeraZona = `${this.idEnfermeraSeleccionada}`;
       }
     } catch { }
   }
@@ -512,8 +526,29 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
   // ⭐ ============================================
 
   cambiarEnfermeraSeleccionada(): void {
+    const raw = String(this.seleccionEnfermeraZona || this.idEnfermeraSeleccionada || '1');
+    const esAux = raw.endsWith('::AUX');
+    const nuevoId = Number(raw.replace('::AUX', '')) || 1;
+    const cambioEnfermera = nuevoId !== Number(this.idEnfermeraSeleccionada);
+    this.idEnfermeraSeleccionada = nuevoId;
+    const enf = this.catalogoEnfermeras.find(e => Number(e.id) === nuevoId);
+    if (esAux && enf?.zonaAuxiliar) {
+      this.filtroZona = enf.zonaAuxiliar.toUpperCase().trim();
+      try { localStorage.setItem('cuidalia_zona_activa', this.filtroZona); } catch { }
+    } else if (enf?.zona) {
+      this.filtroZona = enf.zonaAuxiliar ? enf.zona.toUpperCase().trim() : 'todas';
+      try {
+        if (enf.zonaAuxiliar) localStorage.setItem('cuidalia_zona_activa', this.filtroZona);
+        else localStorage.removeItem('cuidalia_zona_activa');
+      } catch { }
+    }
     this.paginaActual = 1;
-    this.cargarPacientes();
+    if (cambioEnfermera) {
+      this.cargarPacientes();
+    } else {
+      this.filtroCalle = 'todas';
+      this.aplicarFiltros();
+    }
   }
 
   get enfermeraActualObj(): EnfermeraDistrital | undefined {

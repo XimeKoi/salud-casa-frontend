@@ -53,12 +53,28 @@
                         </span>
                     </div>
                     <div class="select-colab-wrapper">
-                        <select id="selectNurseColab" [(ngModel)]="idEnfermeraSeleccionada" (change)="cambiarEnfermeraSeleccionada()" class="select-colab-nurse">
-                            <option *ngFor="let enf of catalogoEnfermeras; let idx = index" [value]="enf.id">
-                                {{ idx + 1 }}. {{ enf.nombre_completo }} — Zona: {{ enf.zona }} (ZS {{ enf.zs }})
-                            </option>
+                        <select id="selectNurseColab" [(ngModel)]="seleccionEnfermeraZona" (change)="cambiarEnfermeraSeleccionada()" class="select-colab-nurse">
+                            <ng-container *ngFor="let enf of catalogoEnfermeras; let idx = index">
+                                <option [value]="enf.id + ''" style="color:#1e293b;background-color:#ffffff;font-weight:600;">
+                                    {{ idx + 1 }}. {{ enf.nombre_completo }} — Zona: {{ enf.zona }} (ZS {{ enf.zs }})
+                                </option>
+                                <option *ngIf="enf.zonaAuxiliar" [value]="enf.id + '::AUX'"
+                                    style="color:#1d4ed8;background-color:#eff6ff;font-weight:700;">
+                                    • {{ enf.nombre_completo }} — Zona Auxiliar: {{ enf.zonaAuxiliar }} (ZS {{ enf.zs }})
+                                </option>
+                            </ng-container>
                         </select>
                         <i class="fas fa-chevron-down select-arrow-icon"></i>
+                    </div>
+                    <div *ngIf="enfermeraActualObj?.zonaAuxiliar" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                        <span (click)="seleccionarZonaPaciente(enfermeraActualObj!.zona.toUpperCase())"
+                            style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:.73rem;font-weight:700;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">
+                            <i class="fas fa-circle" style="font-size:.45rem;"></i> Principal: {{ enfermeraActualObj!.zona }}
+                        </span>
+                        <span (click)="seleccionarZonaPaciente(enfermeraActualObj!.zonaAuxiliar!.toUpperCase())"
+                            style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:.73rem;font-weight:700;background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;">
+                            <i class="fas fa-circle" style="font-size:.45rem;"></i> Auxiliar: {{ enfermeraActualObj!.zonaAuxiliar }}
+                        </span>
                     </div>
                 </div>
             </div>
@@ -69,6 +85,10 @@
                 </span>
                 <span class="zone-info-pill" *ngIf="enfermeraActualObj">
                     <i class="fas fa-map-pin"></i> {{ enfermeraActualObj.zona }} (ZS {{ enfermeraActualObj.zs }})
+                </span>
+                <span class="zone-info-pill" *ngIf="enfermeraActualObj?.zonaAuxiliar"
+                    style="background:#eff6ff;color:#1e40af;border-color:#93c5fd;">
+                    <i class="fas fa-circle" style="font-size:.45rem;"></i> Auxiliar: {{ enfermeraActualObj!.zonaAuxiliar }}
                 </span>
                 <span class="colab-mode-badge" *ngIf="!puedeEditarCompleto">
                     <i class="fas fa-handshake-angle"></i> Modo Colaborativo

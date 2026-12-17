@@ -16,6 +16,7 @@ export interface EnfermeraDistrital {
   apellidoMaterno?: string;
   nombreCompleto?: string;
   zona: string;
+  zonaAuxiliar?: string;
   zs: number | string;
   region: string;
   distrito: string;
