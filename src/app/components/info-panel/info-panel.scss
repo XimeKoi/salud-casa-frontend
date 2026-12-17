@@ -466,3 +466,110 @@ $text-muted: #64748B;
 
   .kpi .kpi-n { font-size: 17px; }
 }
+
+// ============================================
+// ⭐ SELECTOR DE ZONA (PRINCIPAL / AUXILIAR)
+// ============================================
+.zone-switcher-card {
+  background: #FFFFFF;
+  border: 1px solid $wine-border;
+  border-radius: 14px;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 4px 12px -4px rgba(105, 28, 50, 0.12);
+}
+
+.zone-switcher-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.zone-switcher-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: $wine-dark;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  i {
+    color: $wine;
+  }
+}
+
+.zone-switcher-count {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: $wine;
+  background: $wine-soft;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.zone-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.zone-pill {
+  appearance: none;
+  border: 1px solid #E2C6CF;
+  background: #FFF9FA;
+  color: $wine-dark;
+  border-radius: 10px;
+  padding: 6px 9px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+
+  &:hover {
+    border-color: $wine;
+    background: $wine-soft;
+  }
+
+  &.active {
+    background: linear-gradient(135deg, $wine-dark, $wine);
+    color: #FFFFFF;
+    border-color: $wine-dark;
+    box-shadow: 0 4px 10px -2px rgba(105, 28, 50, 0.35);
+
+    .zone-pill-badge {
+      background: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+    }
+
+    .zone-aux-tag {
+      background: $gold;
+      color: $wine-deepest;
+    }
+  }
+}
+
+.zone-aux-tag {
+  font-size: 0.63rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: $gold-soft;
+  color: #92400E;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+}
+
+.zone-pill-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #F3E3E8;
+  color: $wine-dark;
+}

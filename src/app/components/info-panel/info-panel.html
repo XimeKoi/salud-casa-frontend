@@ -24,6 +24,32 @@
     </div>
 
     <!-- ============================================ -->
+    <!-- ⭐ SELECTOR DE ZONA (PRINCIPAL / AUXILIAR)  -->
+    <!-- ============================================ -->
+    <div class="zone-switcher-card" *ngIf="zonasDisponibles.length > 1">
+      <div class="zone-switcher-header">
+        <span class="zone-switcher-title">
+          <i class="fas fa-layer-group"></i> Elegir Zona a Visualizar
+        </span>
+        <span class="zone-switcher-count">{{ zonasDisponibles.length }} zonas</span>
+      </div>
+      <div class="zone-pills">
+        <button type="button" class="zone-pill" [class.active]="!zonaSeleccionada"
+          (click)="seleccionarZona('')">
+          <span>Todas</span>
+          <span class="zone-pill-badge">{{ pacientesOriginales.length | number }}</span>
+        </button>
+        <button type="button" class="zone-pill" *ngFor="let z of zonasDisponibles"
+          [class.active]="zonaSeleccionada === z.zona"
+          (click)="seleccionarZona(z.zona)">
+          <span>{{ z.zona }}</span>
+          <span class="zone-aux-tag" *ngIf="z.esAuxiliar">Aux</span>
+          <span class="zone-pill-badge">{{ z.count | number }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================================ -->
     <!-- ⭐ 3 KPI CARDS A TODO COLOR                  -->
     <!-- ============================================ -->
     <div class="kpi-row">

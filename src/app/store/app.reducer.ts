@@ -81,7 +81,8 @@ export const appReducer = createReducer(
     manzanasDisponibles: [],
     coloresManzanas: {},
     filtrosPerfiles: { adulto: false, discapacitado: false, referido: false },
-    filtrosRiesgos: { g1: false, g2: false, g3: false, g4: false }
+    filtrosRiesgos: { g1: false, g2: false, g3: false, g4: false },
+    zonaSeleccionada: null
   })),
 
   // ⭐ FILTROS - PERFILES
@@ -94,5 +95,11 @@ export const appReducer = createReducer(
   on(AppActions.setFiltrosRiesgos, (state, { riesgos }) => ({
     ...state,
     filtrosRiesgos: riesgos
+  })),
+
+  // ⭐ FILTROS - ZONA TERRITORIAL (PRINCIPAL / AUXILIAR)
+  on(AppActions.setZonaSeleccionada, (state, { zona }) => ({
+    ...state,
+    zonaSeleccionada: zona
   }))
 );

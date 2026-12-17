@@ -34,6 +34,8 @@ export interface PacienteMap {
     finado: boolean;
     fechaFinado: string;
     zona?: string;
+    zonaTrabajo?: string;
+    zonaAuxiliar?: string;
 }
 
 @Injectable({
@@ -534,7 +536,9 @@ export class PacientesMapService {
                 discapacidades: discapacidades,
                 finado: finadoInfo.finado,
                 fechaFinado: finadoInfo.fechaFinado,
-                zona: zona
+                zona: zona,
+                zonaTrabajo: p.zonaTrabajo || '',
+                zonaAuxiliar: p.zonaAuxiliar || ''
             });
         }
 
@@ -617,11 +621,13 @@ export class PacientesMapService {
         if (filtros.zona && filtros.zona.trim() !== '' && filtros.zona.toUpperCase() !== 'TODAS LAS ZONAS' && filtros.zona.toUpperCase() !== 'TODAS') {
             const zonaFiltro = filtros.zona.toUpperCase().trim();
             resultado = resultado.filter(p => {
-                const z = (p.zona || this.determinarZona(p)).toUpperCase();
+                const zTrabajo = ((p as any).zonaTrabajo || p.zona || this.determinarZona(p) || '').toUpperCase().trim();
+                if (zTrabajo) {
+                    return zTrabajo === zonaFiltro;
+                }
                 const direccion = (p.direccion || '').toUpperCase();
                 const colonia = (p.colonia || '').toUpperCase();
-                return z === zonaFiltro || z.includes(zonaFiltro) || zonaFiltro.includes(z) ||
-                    direccion.includes(zonaFiltro) || colonia.includes(zonaFiltro);
+                return direccion.includes(zonaFiltro) || colonia.includes(zonaFiltro);
             });
         }
 

@@ -15,6 +15,7 @@ export interface AppState {
   isAuthenticated: boolean;
   filtrosPerfiles: { adulto: boolean; discapacitado: boolean; referido: boolean; finado?: boolean };
   filtrosRiesgos: { g1: boolean; g2: boolean; g3: boolean; g4: boolean };
+  zonaSeleccionada: string | null;
 }
 
 // ⭐ INICIALIZAR CON ARRAY VACÍO - LAS ZONAS SE CARGAN DESDE EL MAPA
@@ -32,5 +33,6 @@ export const initialState: AppState = {
   userData: null,
   isAuthenticated: false,
   filtrosPerfiles: { adulto: false, discapacitado: false, referido: false, finado: false },
-  filtrosRiesgos: { g1: false, g2: false, g3: false, g4: false }
+  filtrosRiesgos: { g1: false, g2: false, g3: false, g4: false },
+  zonaSeleccionada: null
 };

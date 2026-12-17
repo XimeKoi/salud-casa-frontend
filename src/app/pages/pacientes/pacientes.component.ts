@@ -36,6 +36,8 @@ interface Paciente {
   telefono: string;
   colonia: string;
   seccion: string;
+  zonaTrabajo?: string;
+  zonaAuxiliar?: string;
   estadoVisita: 'completada' | 'pendiente' | 'incidencia' | 'rechazo';
   fechaProgramada?: Date;
   tieneIncidencia: boolean;
@@ -115,6 +117,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
   pacientes: Paciente[] = [];
   pacientesFiltrados: Paciente[] = [];
   filtroBusqueda = '';
+  filtroZona = 'todas';
   filtroCalle = 'todas';
   filtroEstado = 'todos';
   filtroRiesgo = 'todos';
@@ -374,10 +377,38 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  // ⭐ CATÁLOGO DE ZONAS (PRINCIPAL / AUXILIAR) DEL PADRÓN ACTUAL
+  get zonasDisponiblesPacientes(): { key: string; label: string; count: number; esAuxiliar: boolean }[] {
+    const mapa = new Map<string, { key: string; label: string; count: number; esAuxiliar: boolean }>();
+    for (const p of this.pacientes) {
+      const z = (p.zonaTrabajo || '').trim();
+      if (!z) continue;
+      const key = z.toUpperCase();
+      const esAux = Boolean((p as any).zonaAuxiliar);
+      let item = mapa.get(key);
+      if (!item) {
+        item = { key, label: z, count: 0, esAuxiliar: esAux };
+        mapa.set(key, item);
+      } else {
+        item.esAuxiliar = item.esAuxiliar || esAux;
+      }
+      item.count++;
+    }
+    return Array.from(mapa.values()).sort((a, b) => Number(a.esAuxiliar) - Number(b.esAuxiliar) || b.count - a.count);
+  }
+
+  seleccionarZonaPaciente(zona: string) {
+    this.filtroZona = zona || 'todas';
+    this.filtroCalle = 'todas';
+    this.aplicarFiltros();
+  }
+
   // ⭐ CATÁLOGO DE CALLES ÚNICAS DEL PADRÓN ACTUAL (EXCLUSIVO POR CALLE, SIN REFERENCIAS)
   get callesDisponiblesPacientes(): { key: string; label: string; count: number }[] {
     const mapa = new Map<string, { key: string; label: string; count: number }>();
+    const zonaFiltro = this.filtroZona && this.filtroZona !== 'todas' ? this.filtroZona.toUpperCase().trim() : '';
     for (const p of this.pacientes) {
+      if (zonaFiltro && (p.zonaTrabajo || '').toUpperCase().trim() !== zonaFiltro) continue;
       const info = descomponerDireccion(p);
       if (!info.calleNormalizada || info.calleNormalizada.length < 2) continue;
       let item = mapa.get(info.calleNormalizada);
@@ -393,6 +424,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
   // ⭐ LIMPIAR TODOS LOS FILTROS
   limpiarFiltros() {
     this.filtroBusqueda = '';
+    this.filtroZona = 'todas';
     this.filtroCalle = 'todas';
     this.filtroEstado = 'todos';
     this.filtroRiesgo = 'todos';
@@ -494,6 +526,8 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
                 telefono: p.telefonoCelular || p.telefonoFijo || '',
                 colonia: this.extraerColonia(p.direccion, p.zonaTrabajo),
                 seccion: p.zonaTrabajo?.split('-').pop() || '',
+                zonaTrabajo: p.zonaTrabajo || '',
+                zonaAuxiliar: p.zonaAuxiliar || '',
                 estadoVisita: this.mapearEstatus(p.estatus),
                 fechaProgramada: p.fechaProgramada ? new Date(p.fechaProgramada) : new Date(),
                 tieneIncidencia: this.mapearEstatus(p.estatus) === 'incidencia',
@@ -595,6 +629,8 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
                 telefono: p.telefonoCelular || p.telefonoFijo || p.telefono || '',
                 colonia: this.extraerColonia(p.direccion, p.colonia || p.zonaTrabajo),
                 seccion: p.zonaTrabajo?.split('-').pop() || '',
+                zonaTrabajo: p.zonaTrabajo || '',
+                zonaAuxiliar: p.zonaAuxiliar || '',
                 estadoVisita: this.mapearEstatus(p.estatus),
                 fechaProgramada: p.fechaProgramada ? new Date(p.fechaProgramada) : new Date(),
                 tieneIncidencia: this.mapearEstatus(p.estatus) === 'incidencia',
@@ -648,6 +684,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
     // Si ya estamos viendo el padrón propio en pantalla, exportamos (respetando filtro de calle/estatus si está activo)
     if (Number(this.idEnfermeraSeleccionada) === Number(idYo) && this.pacientes && this.pacientes.length > 0) {
       const hayFiltroActivo =
+        this.filtroZona !== 'todas' ||
         this.filtroCalle !== 'todas' ||
         this.filtroEstado !== 'todos' ||
         this.filtroRiesgo !== 'todos' ||
@@ -699,6 +736,8 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
             telefono: p.telefonoCelular || p.telefonoFijo || p.telefono || '',
             colonia: this.extraerColonia(p.direccion, p.zonaTrabajo),
             seccion: p.zonaTrabajo?.split('-').pop() || '',
+            zonaTrabajo: p.zonaTrabajo || '',
+            zonaAuxiliar: p.zonaAuxiliar || '',
             estadoVisita: this.mapearEstatus(p.estatus),
             tieneIncidencia: ['INCIDENCIA', 'CAMBIO DE DOMICILIO'].includes((p.estatus || '').toUpperCase()),
             apellidoPaterno: p.apellidoPaterno || '',
@@ -743,6 +782,8 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
                 telefono: p.telefonoCelular || p.telefonoFijo || p.telefono || '',
                 colonia: this.extraerColonia(p.direccion, p.zonaTrabajo),
                 seccion: p.zonaTrabajo?.split('-').pop() || '',
+                zonaTrabajo: p.zonaTrabajo || '',
+                zonaAuxiliar: p.zonaAuxiliar || '',
                 estadoVisita: this.mapearEstatus(p.estatus),
                 tieneIncidencia: false,
                 programa: p.programa || 'PAM',
@@ -1220,6 +1261,12 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
   aplicarFiltros() {
     let base = [...this.pacientes];
 
+    // ⭐ FILTRO POR ZONA (PRINCIPAL / AUXILIAR)
+    if (this.filtroZona && this.filtroZona !== 'todas') {
+      const zonaFiltro = this.filtroZona.toUpperCase().trim();
+      base = base.filter(p => (p.zonaTrabajo || '').toUpperCase().trim() === zonaFiltro);
+    }
+
     // ⭐ FILTRO POR TAB
     if (this.tabActivo === 'pendientes') {
       base = base.filter(p => p.estadoVisita === 'pendiente');
@@ -1415,6 +1462,8 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
       telefono: p.telefonoCelular || p.telefonoFijo || p.telefono || '',
       colonia: this.extraerColonia(p.direccion, p.colonia || p.zonaTrabajo),
       seccion: p.zonaTrabajo?.split('-').pop() || '',
+      zonaTrabajo: p.zonaTrabajo || '',
+      zonaAuxiliar: p.zonaAuxiliar || '',
       estadoVisita: this.mapearEstatus(p.estatus),
       fechaProgramada: p.fechaProgramada ? new Date(p.fechaProgramada) : new Date(),
       tieneIncidencia: ['INCIDENCIA', 'CAMBIO DE DOMICILIO'].includes((p.estatus || '').toUpperCase()),

@@ -64,3 +64,8 @@ export const setFiltrosRiesgos = createAction(
   '[Filtros] Set Riesgos',
   props<{ riesgos: { g1: boolean; g2: boolean; g3: boolean; g4: boolean } }>()
 );
+
+export const setZonaSeleccionada = createAction(
+  '[Filtros] Set Zona Seleccionada',
+  props<{ zona: string | null }>()
+);

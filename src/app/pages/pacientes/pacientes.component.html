@@ -132,6 +132,28 @@
                 </button>
             </div>
 
+            <!-- Selector rápido de Zona cuando la enfermera tiene 2 o más zonas -->
+            <div class="zona-switcher-bar" *ngIf="zonasDisponiblesPacientes.length > 1" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px;padding:10px 14px;background:#fff;border:1px solid #f0d7df;border-radius:14px;box-shadow:0 4px 12px -4px rgba(105,28,50,.08);">
+                <span style="font-size:.82rem;font-weight:700;color:#4a0e17;display:inline-flex;align-items:center;gap:6px;">
+                    <i class="fas fa-layer-group" style="color:#691c32;"></i> Zona a visualizar:
+                </span>
+                <button type="button" (click)="seleccionarZonaPaciente('todas')"
+                    [style.background]="filtroZona === 'todas' ? 'linear-gradient(135deg,#4a0e17,#691c32)' : '#fdf2f5'"
+                    [style.color]="filtroZona === 'todas' ? '#fff' : '#4a0e17'"
+                    style="border:1px solid #e2c6cf;border-radius:10px;padding:6px 12px;font-size:.8rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+                    <span>Todas</span>
+                    <span style="font-size:.72rem;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.22);border:1px solid rgba(0,0,0,.06);">{{ pacientes.length | number }}</span>
+                </button>
+                <button type="button" *ngFor="let z of zonasDisponiblesPacientes" (click)="seleccionarZonaPaciente(z.key)"
+                    [style.background]="filtroZona === z.key ? 'linear-gradient(135deg,#4a0e17,#691c32)' : '#fdf2f5'"
+                    [style.color]="filtroZona === z.key ? '#fff' : '#4a0e17'"
+                    style="border:1px solid #e2c6cf;border-radius:10px;padding:6px 12px;font-size:.8rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+                    <span>{{ z.label }}</span>
+                    <span *ngIf="z.esAuxiliar" style="font-size:.66rem;font-weight:800;text-transform:uppercase;padding:1px 6px;border-radius:6px;background:#fef3c7;color:#92400e;">Aux</span>
+                    <span style="font-size:.72rem;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.22);border:1px solid rgba(0,0,0,.06);">{{ z.count | number }}</span>
+                </button>
+            </div>
+
             <!-- Barra de Filtros y Búsqueda -->
             <div class="filter-toolbar">
                 <div class="search-input-wrapper">
@@ -145,6 +167,17 @@
                 </div>
 
                 <div class="filters-group">
+                    <!-- Filtro por Zona (cuando tiene zona auxiliar) -->
+                    <div class="select-wrapper" *ngIf="zonasDisponiblesPacientes.length > 1">
+                        <i class="fas fa-layer-group select-icon"></i>
+                        <select [(ngModel)]="filtroZona" (change)="seleccionarZonaPaciente(filtroZona)" class="custom-select">
+                            <option value="todas">Todas las zonas ({{ pacientes.length }})</option>
+                            <option *ngFor="let z of zonasDisponiblesPacientes" [value]="z.key">
+                                {{ z.label }}{{ z.esAuxiliar ? ' (Auxiliar)' : '' }} ({{ z.count }})
+                            </option>
+                        </select>
+                    </div>
+
                     <!-- Filtro Exclusivo por Calle -->
                     <div class="select-wrapper">
                         <i class="fas fa-road select-icon"></i>
@@ -184,7 +217,7 @@
 
                     <!-- Botón Limpiar Filtros -->
                     <button
-                        *ngIf="filtroBusqueda || filtroCalle !== 'todas' || filtroEstado !== 'todos' || filtroRiesgo !== 'todos' || tabActivo !== 'todos'"
+                        *ngIf="filtroBusqueda || filtroZona !== 'todas' || filtroCalle !== 'todas' || filtroEstado !== 'todos' || filtroRiesgo !== 'todos' || tabActivo !== 'todos'"
                         class="btn-reset-filters" (click)="limpiarFiltros()" title="Restablecer todos los filtros">
                         <i class="fas fa-filter-circle-xmark"></i> <span>Limpiar Filtros</span>
                     </button>

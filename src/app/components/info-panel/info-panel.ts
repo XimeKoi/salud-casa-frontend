@@ -39,6 +39,7 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
   };
 
   zonaSeleccionada: string = '';
+  zonasDisponibles: { zona: string; count: number; esAuxiliar: boolean }[] = [];
 
   currentData = {
     total: 0,
@@ -103,8 +104,17 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.subscriptions.push(
       this.store.select(state => state.app.manzanaSeleccionada).subscribe(zona => {
-        this.zonaSeleccionada = zona || '';
-        this.aplicarFiltros();
+        if (zona) {
+          this.zonaSeleccionada = zona;
+          this.aplicarFiltros();
+        }
+      }),
+      this.store.select(state => state.app.zonaSeleccionada).subscribe(zona => {
+        const next = (zona || '').trim();
+        if (next !== this.zonaSeleccionada) {
+          this.zonaSeleccionada = next;
+          this.aplicarFiltros();
+        }
       })
     );
 
@@ -114,6 +124,37 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
     window.addEventListener('cambioEnfermeraSupervisada', this._cambioEnfermeraListener);
 
     this.cargarPacientesYCalcular();
+  }
+
+  seleccionarZona(zona: string) {
+    const next = (zona || '').trim();
+    this.zonaSeleccionada = next;
+    this.store.dispatch(AppActions.setZonaSeleccionada({ zona: next || null }));
+    this.aplicarFiltros();
+  }
+
+  private actualizarZonasDisponibles() {
+    const mapa = new Map<string, { count: number; esAuxiliar: boolean }>();
+    for (const p of this.pacientesOriginales) {
+      const z = String((p as any).zonaTrabajo || p.zona || '').trim();
+      if (!z) continue;
+      const esAux = Boolean((p as any).zonaAuxiliar);
+      const prev = mapa.get(z);
+      if (prev) {
+        prev.count += 1;
+        prev.esAuxiliar = prev.esAuxiliar || esAux;
+      } else {
+        mapa.set(z, { count: 1, esAuxiliar: esAux });
+      }
+    }
+    this.zonasDisponibles = Array.from(mapa.entries())
+      .map(([zona, info]) => ({ zona, count: info.count, esAuxiliar: info.esAuxiliar }))
+      .sort((a, b) => Number(a.esAuxiliar) - Number(b.esAuxiliar) || b.count - a.count);
+
+    if (this.zonasDisponibles.length <= 1 && this.zonaSeleccionada) {
+      this.zonaSeleccionada = '';
+      this.store.dispatch(AppActions.setZonaSeleccionada({ zona: null }));
+    }
   }
 
   togglePerfil(perfil: 'adulto' | 'discapacitado' | 'finado') {
@@ -138,6 +179,7 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
 
       this.pacientes = pacientes;
       this.pacientesOriginales = [...this.pacientes];
+      this.actualizarZonasDisponibles();
 
       this.calcularDatosGenerales();
       this.aplicarFiltros();

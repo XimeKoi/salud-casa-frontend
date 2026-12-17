@@ -96,6 +96,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
 
   filtrosPerfiles = { adulto: false, discapacitado: false, referido: false, finado: false };
   filtrosRiesgos = { g1: false, g2: false, g3: false, g4: false };
+  zonaSeleccionada = '';
 
   mostrarModalPaciente: boolean = false;
   pacienteGuardando: boolean = false;
@@ -1051,6 +1052,14 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
           if (changed && this.datosCargados && this.mapInicializado) {
             this.aplicarFiltrosYEnfocar();
           }
+        }
+      }),
+      this.store.select(state => state.app.zonaSeleccionada).subscribe(zona => {
+        const next = (zona || '').trim();
+        const changed = next !== this.zonaSeleccionada;
+        this.zonaSeleccionada = next;
+        if (changed && this.datosCargados && this.mapInicializado) {
+          this.aplicarFiltrosYEnfocar();
         }
       })
     );
@@ -3086,7 +3095,8 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     const hayFiltrosPerfil = this.filtrosPerfiles.adulto || this.filtrosPerfiles.discapacitado || this.filtrosPerfiles.referido || (this.filtrosPerfiles as any).finado;
     const hayFiltrosRiesgo = this.filtrosRiesgos.g1 || this.filtrosRiesgos.g2 ||
       this.filtrosRiesgos.g3 || this.filtrosRiesgos.g4;
-    const hayFiltros = hayFiltrosPerfil || hayFiltrosRiesgo;
+    const hayFiltroZona = Boolean(this.zonaSeleccionada && this.zonaSeleccionada.trim() !== '');
+    const hayFiltros = hayFiltrosPerfil || hayFiltrosRiesgo || hayFiltroZona;
     const esBusqueda = this.pacientes.length < 50;
 
     if (!this.pacientesLayerGroup) {
@@ -3145,6 +3155,13 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       );
 
       let cumpleFiltros = true;
+
+      if (hayFiltroZona) {
+        const zPaciente = String((paciente as any).zonaTrabajo || paciente.zona || '').toUpperCase().trim();
+        if (zPaciente !== this.zonaSeleccionada.toUpperCase().trim()) {
+          cumpleFiltros = false;
+        }
+      }
 
       if (hayFiltrosPerfil) {
         const cumplePerfil =

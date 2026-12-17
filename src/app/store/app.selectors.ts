@@ -28,3 +28,8 @@ export const selectFiltrosRiesgos = createSelector(
     selectAppState,
     (state) => state.filtrosRiesgos
 );
+
+export const selectZonaSeleccionada = createSelector(
+    selectAppState,
+    (state) => state.zonaSeleccionada
+);
