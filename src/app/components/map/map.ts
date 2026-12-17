@@ -914,9 +914,14 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       if (this.mapInicializado) {
         console.log('🔄 Renderizando marcadores y enfocando mapa con popup...');
         this.limpiarMarcadoresPacientes();
-        this.agregarMarcadoresPacientes(false);
-        this.dibujarTodasLasZonas();
-        this.enfocarZonaConMasPacientes(false, true);
+        if (this.zonaSeleccionada) {
+          this.dibujarTodasLasZonas();
+          this.aplicarFiltrosYEnfocar();
+        } else {
+          this.agregarMarcadoresPacientes(false);
+          this.dibujarTodasLasZonas();
+          this.enfocarZonaConMasPacientes(false, true);
+        }
       }
 
       this.cdr.detectChanges();
@@ -1638,7 +1643,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // ⭐ Si hay una zona/colonia específica seleccionada, filtrar sobre esa zona;
     //    si está en "Todas las zonas" (ultimaManzanaSeleccionada === null), filtrar sobre TODOS los pacientes válidos
-    const basePacientes = (this.ultimaManzanaSeleccionada && Array.isArray(this.ultimaManzanaSeleccionada.pacientes) && this.ultimaManzanaSeleccionada.pacientes.length > 0)
+    const basePacientes = (!this.zonaSeleccionada && this.ultimaManzanaSeleccionada && Array.isArray(this.ultimaManzanaSeleccionada.pacientes) && this.ultimaManzanaSeleccionada.pacientes.length > 0)
       ? this.ultimaManzanaSeleccionada.pacientes
       : (this.pacientesOriginal || []);
 
@@ -4798,7 +4803,8 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
   hayFiltrosActivos(): boolean {
     const hayPerfil = this.filtrosPerfiles.adulto || this.filtrosPerfiles.discapacitado || this.filtrosPerfiles.referido || (this.filtrosPerfiles as any).finado;
     const hayRiesgo = this.filtrosRiesgos.g1 || this.filtrosRiesgos.g2 || this.filtrosRiesgos.g3 || this.filtrosRiesgos.g4;
-    return Boolean(hayPerfil || hayRiesgo || this.calleSeleccionadaKey || this.filtroEstatusMapa !== 'todos');
+    const hayZona = Boolean(this.zonaSeleccionada && this.zonaSeleccionada.trim() !== '');
+    return Boolean(hayPerfil || hayRiesgo || hayZona || this.calleSeleccionadaKey || this.filtroEstatusMapa !== 'todos');
   }
 
   // ⭐⭐⭐ FILTRO EXCLUSIVO POR CALLE Y ESTATUS DE VISITA (SIN MEZCLAR REFERENCIAS) ⭐⭐⭐
