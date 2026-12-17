@@ -755,7 +755,8 @@ export class LoginComponent implements OnInit {
             curp: 'ROGM920116MGTDLR07',
             role: 'enfermera',
             rol: 'enfermera',
-            zona: '11 LEON 55',
+            zona: '11 LEON 55 / Aux. 11 LEON 5',
+            zonaAuxiliar: '11 LEON 5',
             zs: 6,
             distrito: 'DISTRITO 03',
             region: '5-LEON',
@@ -779,7 +780,7 @@ export class LoginComponent implements OnInit {
           Swal.fire({
             icon: 'success',
             title: 'Bienvenida Marisol Rodríguez Galindo',
-            text: 'Acceso autorizado - Zona 11 LEON 55 (429 pacientes cargados)',
+            text: 'Acceso autorizado - Zona 11 LEON 55 + Auxiliar 11 LEON 5 (1,029 pacientes cargados)',
             timer: 2000,
             showConfirmButton: false,
             confirmButtonColor: '#7A192B'

@@ -14,6 +14,7 @@ export interface EnfermeraResumen {
   nombre_completo: string;
   username?: string;
   zona: string;
+  zonaAuxiliar?: string;
   zs: number | string;
   region: string;
   distrito: string;
@@ -757,7 +758,8 @@ export class EnlaceService {
     {
       id: 52,
       nombre_completo: 'MARISOL RODRIGUEZ GALINDO',
-      zona: '11 LEON 55',
+      zona: '11 LEON 55 / Aux. 11 LEON 5',
+      zonaAuxiliar: '11 LEON 5',
       zs: 6,
       region: '5-LEON',
       distrito: 'DISTRITO 03',
@@ -766,14 +768,14 @@ export class EnlaceService {
       curp: 'ROGM920116MGTDLR07',
       no_cedula: '12794546',
       nivel_academico: 'TECNICO EN ENFERMERIA',
-      totalPacientes: 429,
-      visitados: 252,
-      pendientes: 177,
-      rechazos: 50,
-      cambiosDomicilio: 22,
-      incidencias: 102,
-      finados: 3,
-      progresoPct: 59,
+      totalPacientes: 1029,
+      visitados: 567,
+      pendientes: 462,
+      rechazos: 140,
+      cambiosDomicilio: 100,
+      incidencias: 205,
+      finados: 9,
+      progresoPct: 55,
       metaDiaria: 15,
       visitasHoy: 8
     },
