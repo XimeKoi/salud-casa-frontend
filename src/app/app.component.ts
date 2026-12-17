@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { SwUpdate, VersionReadyEvent } from '@angular/service-worker';
 import { Subscription, filter } from 'rxjs';
+import { OfflineSyncService } from './services/offline-sync.service';
 
 @Component({
   selector: 'app-root',
@@ -13,6 +14,7 @@ import { Subscription, filter } from 'rxjs';
 })
 export class AppComponent implements OnInit, OnDestroy {
   private swUpdate = inject(SwUpdate, { optional: true });
+  public readonly offlineSync = inject(OfflineSyncService);
   private swSub?: Subscription;
   private swCheckInterval?: ReturnType<typeof setInterval>;
   private visibilityListener = () => {
@@ -28,6 +30,7 @@ export class AppComponent implements OnInit, OnDestroy {
   splashEstadoTexto = signal<string>('Iniciando plataforma médica...');
 
   ngOnInit() {
+    this.offlineSync.init();
     this.iniciarSecuenciaSplash();
     this.configurarActualizacionPWA();
   }

@@ -37,7 +37,7 @@
         <button type="button" class="zone-pill" [class.active]="!zonaSeleccionada"
           (click)="seleccionarZona('')">
           <span>Todas</span>
-          <span class="zone-pill-badge">{{ pacientesOriginales.length | number }}</span>
+          <span class="zone-pill-badge">{{ totalPacientesOriginales | number }}</span>
         </button>
         <button type="button" class="zone-pill" *ngFor="let z of zonasDisponibles"
           [class.active]="zonaSeleccionada === z.zona"

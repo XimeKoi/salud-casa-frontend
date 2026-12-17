@@ -41,6 +41,10 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
   zonaSeleccionada: string = '';
   zonasDisponibles: { zona: string; count: number; esAuxiliar: boolean }[] = [];
 
+  get totalPacientesOriginales(): number {
+    return this.pacientesOriginales.length;
+  }
+
   currentData = {
     total: 0,
     visitas: 0,
