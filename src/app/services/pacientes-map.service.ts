@@ -5,7 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom, from, Observable, of } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
-import { cargarPacientesOfflinePorId } from '../data/pacientes-offline-loader';
+import { cargarPacientesOfflinePorId, combinarConPacientesAuxiliares } from '../data/pacientes-offline-loader';
 
 export interface PacienteMap {
     id: number;
@@ -104,7 +104,9 @@ export class PacientesMapService {
         return this.http.get<any[]>(`${this.apiUrl}/pacientes/enfermera/${id}`).pipe(
             switchMap(data => {
                 if (data && Array.isArray(data) && data.length > 0) {
-                    return of(this.procesarPacientes(data));
+                    return from(combinarConPacientesAuxiliares(id, data)).pipe(
+                        map(combinados => this.procesarPacientes(combinados))
+                    );
                 }
                 return from(this.obtenerPacientesOfflineAsync(id)).pipe(
                     map(items => this.procesarPacientes(items || []))
@@ -129,14 +131,15 @@ export class PacientesMapService {
 
             // ⭐ GUARDAR COPIA LOCAL PARA MODO SIN CONEXIÓN (OFFLINE)
             if (pacientes && Array.isArray(pacientes) && pacientes.length > 0) {
+                const pacientesCombinados = await combinarConPacientesAuxiliares(id, pacientes);
                 try {
-                    localStorage.setItem('cuidalia_pacientes_raw_' + id, JSON.stringify(pacientes));
-                    localStorage.setItem('cuidalia_map_pacientes_' + id, JSON.stringify(pacientes));
-                    console.log(`💾 [Offline Cache] ${pacientes.length} pacientes guardados localmente para enfermera ${id}`);
+                    localStorage.setItem('cuidalia_pacientes_raw_' + id, JSON.stringify(pacientesCombinados));
+                    localStorage.setItem('cuidalia_map_pacientes_' + id, JSON.stringify(pacientesCombinados));
+                    console.log(`💾 [Offline Cache] ${pacientesCombinados.length} pacientes guardados localmente para enfermera ${id}`);
                 } catch (e) {
                     console.warn('⚠️ No se pudo guardar en localStorage:', e);
                 }
-                return pacientes;
+                return pacientesCombinados;
             }
 
             // Si el backend devolvió un array vacío [] (caso de enfermeras 77..92):
@@ -149,7 +152,17 @@ export class PacientesMapService {
     public async obtenerPacientesOfflineAsync(idEnfermera: number): Promise<any[]> {
         const directo = this.leerCacheOfflineSync(idEnfermera);
         const tieneCoords = directo.some((p: any) => p?.lat && p?.lng && Number(p.lat) !== 0 && Number(p.lng) !== 0);
-        if (directo.length > 0 && tieneCoords) return directo;
+        if (directo.length > 0 && tieneCoords) {
+            const combinados = await combinarConPacientesAuxiliares(idEnfermera, directo);
+            if (combinados.length > directo.length) {
+                this.memoriaOffline.set(Number(idEnfermera), combinados);
+                try {
+                    localStorage.setItem('cuidalia_pacientes_raw_' + Number(idEnfermera), JSON.stringify(combinados));
+                    localStorage.setItem('cuidalia_map_pacientes_' + Number(idEnfermera), JSON.stringify(combinados));
+                } catch { }
+            }
+            return combinados;
+        }
 
         const id = Number(idEnfermera);
         const cargado = await cargarPacientesOfflinePorId(id);

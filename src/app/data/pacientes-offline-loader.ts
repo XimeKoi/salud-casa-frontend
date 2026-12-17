@@ -69,3 +69,32 @@ export async function cargarPacientesOfflinePorId(idEnfermera: number): Promise<
     return [];
   }
 }
+
+export async function combinarConPacientesAuxiliares(idEnfermera: number, listaBD: any[]): Promise<any[]> {
+  const base = Array.isArray(listaBD) ? listaBD : [];
+  const local = await cargarPacientesOfflinePorId(idEnfermera);
+  if (local.length === 0) {
+    return base;
+  }
+
+  const auxiliares = local.filter((p: any) => Boolean(p?.zonaAuxiliar));
+  if (auxiliares.length === 0) {
+    return base;
+  }
+
+  const zonaPrincipal = String(local.find((p: any) => !p?.zonaAuxiliar && p?.zonaTrabajo)?.zonaTrabajo || '').trim();
+  const idsExistentes = new Set(base.map((p: any) => p?.id).filter((v: any) => v !== undefined && v !== null));
+  const normalizadosBD = base.map((p: any) => {
+    if (!p?.zonaTrabajo && zonaPrincipal) {
+      return { ...p, zonaTrabajo: zonaPrincipal };
+    }
+    return p;
+  });
+
+  const faltantesAux = auxiliares.filter((p: any) => !idsExistentes.has(p?.id));
+  if (faltantesAux.length === 0) {
+    return normalizadosBD;
+  }
+
+  return [...normalizadosBD, ...faltantesAux];
+}

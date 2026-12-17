@@ -12,6 +12,7 @@ import { Subscription } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { DistritalService, EnfermeraDistrital } from '../../services/distrital.service';
 import { PacientesMapService } from '../../services/pacientes-map.service';
+import { combinarConPacientesAuxiliares } from '../../data/pacientes-offline-loader';
 import { exportarAExcelProfesional } from '../../utils/excel-exporter.util';
 import {
   descomponerDireccion,
@@ -508,7 +509,10 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.http.get<any[]>(`${this.apiUrl}/pacientes/enfermera/${idEnfermera}/con-riesgo`)
       .subscribe({
-        next: (data: any[]) => {
+        next: async (rawData: any[]) => {
+          const data = Array.isArray(rawData) && rawData.length > 0
+            ? await combinarConPacientesAuxiliares(idEnfermera, rawData)
+            : rawData;
           if (Array.isArray(data) && data.length > 0) {
             this.pacientes = data.map((p: any) => {
               const discMotriz = !!(p.discapacidadMotriz || p.discapacidades?.motriz);
@@ -611,7 +615,10 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
     const idEnfermera = this.obtenerIdEnfermeraActual();
     this.http.get<any[]>(`${this.apiUrl}/pacientes/enfermera/${idEnfermera}`)
       .subscribe({
-        next: (data: any[]) => {
+        next: async (rawData: any[]) => {
+          const data = Array.isArray(rawData) && rawData.length > 0
+            ? await combinarConPacientesAuxiliares(idEnfermera, rawData)
+            : rawData;
           if (Array.isArray(data) && data.length > 0) {
             this.pacientes = data.map((p: any) => {
               const discMotriz = !!(p.discapacidadMotriz || p.discapacidades?.motriz);
@@ -1354,12 +1361,17 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
       if (listCache) {
         const parsed = JSON.parse(listCache);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          console.log(`📶 [Offline Pacientes] Cargados ${parsed.length} pacientes reales desde caché local para enfermera ${idEnfermera}`);
-          this.pacientes = parsed.map((p: any) => this.aplicarAuditoriaLocal({
-            ...p,
-            fechaProgramada: p.fechaProgramada ? new Date(p.fechaProgramada) : new Date(),
-            fechaPendiente: p.fechaPendiente ? new Date(p.fechaPendiente) : null
-          }));
+          const combinados = await combinarConPacientesAuxiliares(idEnfermera, parsed);
+          console.log(`📶 [Offline Pacientes] Cargados ${combinados.length} pacientes reales desde caché local para enfermera ${idEnfermera}`);
+          this.pacientes = combinados.map((p: any) =>
+            p.estadoVisita
+              ? this.aplicarAuditoriaLocal({
+                  ...p,
+                  fechaProgramada: p.fechaProgramada ? new Date(p.fechaProgramada) : new Date(),
+                  fechaPendiente: p.fechaPendiente ? new Date(p.fechaPendiente) : null
+                })
+              : this.mapearPacienteLocal(p)
+          );
           this.cargarHistorialDesdeLocalStorage();
           this.cargarPendientesDesdeLocalStorage();
           this.aplicarFiltros();
@@ -1374,8 +1386,9 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
       if (rawCache) {
         const raw = JSON.parse(rawCache);
         if (Array.isArray(raw) && raw.length > 0) {
-          console.log(`📶 [Offline Pacientes] Mapeando ${raw.length} pacientes desde raw caché local`);
-          this.pacientes = raw.map((p: any) => this.mapearPacienteLocal(p));
+          const combinados = await combinarConPacientesAuxiliares(idEnfermera, raw);
+          console.log(`📶 [Offline Pacientes] Mapeando ${combinados.length} pacientes desde raw caché local`);
+          this.pacientes = combinados.map((p: any) => this.mapearPacienteLocal(p));
           this.cargarHistorialDesdeLocalStorage();
           this.cargarPendientesDesdeLocalStorage();
           this.aplicarFiltros();
