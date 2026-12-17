@@ -290,17 +290,25 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   // ⭐ CONTADORES PARA BADGES Y KPIS
-  // ⭐ CONTADORES PARA BADGES Y TABS
+  // ⭐ CONTADORES PARA BADGES Y TABS (RESPETAN ZONA ELEGIDA)
+  get pacientesBaseZona(): Paciente[] {
+    if (!this.filtroZona || this.filtroZona === 'todas') {
+      return this.pacientes;
+    }
+    const zonaFiltro = this.filtroZona.toUpperCase().trim();
+    return this.pacientes.filter(p => (p.zonaTrabajo || '').toUpperCase().trim() === zonaFiltro);
+  }
+
   get totalPacientesCount(): number {
-    return this.pacientes.length;
+    return this.pacientesBaseZona.length;
   }
 
   get pacientesPendientesCount(): number {
-    return this.pacientes.filter(p => p.estadoVisita === 'pendiente').length;
+    return this.pacientesBaseZona.filter(p => p.estadoVisita === 'pendiente').length;
   }
 
   get pacientesEnEsperaCount(): number {
-    return this.pacientes.filter(p =>
+    return this.pacientesBaseZona.filter(p =>
       p.estadoVisita === 'pendiente' &&
       p.diasPendiente !== null &&
       (p.diasPendiente ?? 0) < 20
@@ -308,7 +316,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   get pacientesVencidosCount(): number {
-    return this.pacientes.filter(p =>
+    return this.pacientesBaseZona.filter(p =>
       p.estadoVisita === 'pendiente' &&
       p.diasPendiente !== null &&
       (p.diasPendiente ?? 0) >= 20
@@ -316,15 +324,15 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   get pacientesCompletadasCount(): number {
-    return this.pacientes.filter(p => p.estadoVisita === 'completada').length;
+    return this.pacientesBaseZona.filter(p => p.estadoVisita === 'completada').length;
   }
 
   get pacientesIncidenciasCount(): number {
-    return this.pacientes.filter(p => p.estadoVisita === 'incidencia').length;
+    return this.pacientesBaseZona.filter(p => p.estadoVisita === 'incidencia').length;
   }
 
   get pacientesRechazosCount(): number {
-    return this.pacientes.filter(p => p.estadoVisita === 'rechazo').length;
+    return this.pacientesBaseZona.filter(p => p.estadoVisita === 'rechazo').length;
   }
 
   // ⭐ CAMBIAR TAB
@@ -388,7 +396,9 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
       const esAux = Boolean((p as any).zonaAuxiliar);
       let item = mapa.get(key);
       if (!item) {
-        item = { key, label: z, count: 0, esAuxiliar: esAux };
+        const match = z.match(/(\d+)\s*$/);
+        const label = match ? `Zona ${match[1].padStart(2, '0')} · ${z}` : z;
+        item = { key, label, count: 0, esAuxiliar: esAux };
         mapa.set(key, item);
       } else {
         item.esAuxiliar = item.esAuxiliar || esAux;
@@ -401,7 +411,28 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
   seleccionarZonaPaciente(zona: string) {
     this.filtroZona = zona || 'todas';
     this.filtroCalle = 'todas';
+    try {
+      if (this.filtroZona && this.filtroZona !== 'todas') {
+        localStorage.setItem('cuidalia_zona_activa', this.filtroZona);
+      } else {
+        localStorage.removeItem('cuidalia_zona_activa');
+      }
+    } catch { }
     this.aplicarFiltros();
+  }
+
+  private sincronizarZonaDesdeDashboard() {
+    const zonas = this.zonasDisponiblesPacientes;
+    if (zonas.length <= 1) {
+      this.filtroZona = 'todas';
+      return;
+    }
+    try {
+      const saved = (localStorage.getItem('cuidalia_zona_activa') || '').toUpperCase().trim();
+      if (saved && zonas.some(z => z.key === saved)) {
+        this.filtroZona = saved;
+      }
+    } catch { }
   }
 
   // ⭐ CATÁLOGO DE CALLES ÚNICAS DEL PADRÓN ACTUAL (EXCLUSIVO POR CALLE, SIN REFERENCIAS)
@@ -426,6 +457,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
   limpiarFiltros() {
     this.filtroBusqueda = '';
     this.filtroZona = 'todas';
+    try { localStorage.removeItem('cuidalia_zona_activa'); } catch { }
     this.filtroCalle = 'todas';
     this.filtroEstado = 'todos';
     this.filtroRiesgo = 'todos';
@@ -600,6 +632,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
           } catch (e) { }
           this.cargarHistorialDesdeLocalStorage();
           this.cargarPendientesDesdeLocalStorage();
+          this.sincronizarZonaDesdeDashboard();
           this.aplicarFiltros();
           this.loading = false;
           this.cdr.detectChanges();
@@ -1374,6 +1407,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
           );
           this.cargarHistorialDesdeLocalStorage();
           this.cargarPendientesDesdeLocalStorage();
+          this.sincronizarZonaDesdeDashboard();
           this.aplicarFiltros();
           this.loading = false;
           this.cdr.detectChanges();
@@ -1391,6 +1425,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
           this.pacientes = combinados.map((p: any) => this.mapearPacienteLocal(p));
           this.cargarHistorialDesdeLocalStorage();
           this.cargarPendientesDesdeLocalStorage();
+          this.sincronizarZonaDesdeDashboard();
           this.aplicarFiltros();
           this.loading = false;
           this.cdr.detectChanges();
@@ -1412,6 +1447,7 @@ export class PacientesComponent implements OnInit, AfterViewInit, OnDestroy {
       this.pacientes = offlineData.map((p: any) => this.mapearPacienteLocal(p));
       this.cargarHistorialDesdeLocalStorage();
       this.cargarPendientesDesdeLocalStorage();
+      this.sincronizarZonaDesdeDashboard();
       this.aplicarFiltros();
       this.loading = false;
       this.cdr.detectChanges();

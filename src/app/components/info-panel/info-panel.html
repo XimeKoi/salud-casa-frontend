@@ -42,7 +42,7 @@
         <button type="button" class="zone-pill" *ngFor="let z of zonasDisponibles"
           [class.active]="zonaSeleccionada === z.zona"
           (click)="seleccionarZona(z.zona)">
-          <span>{{ z.zona }}</span>
+          <span>{{ formatearEtiquetaZona(z.zona) }}</span>
           <span class="zone-aux-tag" *ngIf="z.esAuxiliar">Aux</span>
           <span class="zone-pill-badge">{{ z.count | number }}</span>
         </button>

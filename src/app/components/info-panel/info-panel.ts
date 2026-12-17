@@ -106,6 +106,14 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
   private _cambioEnfermeraListener: (() => void) | null = null;
 
   ngOnInit() {
+    try {
+      const savedZona = (localStorage.getItem('cuidalia_zona_activa') || '').trim();
+      if (savedZona) {
+        this.zonaSeleccionada = savedZona;
+        this.store.dispatch(AppActions.setZonaSeleccionada({ zona: savedZona }));
+      }
+    } catch { }
+
     this.subscriptions.push(
       this.store.select(state => state.app.manzanaSeleccionada).subscribe(zona => {
         if (zona) {
@@ -133,8 +141,21 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
   seleccionarZona(zona: string) {
     const next = (zona || '').trim();
     this.zonaSeleccionada = next;
+    try {
+      if (next) localStorage.setItem('cuidalia_zona_activa', next);
+      else localStorage.removeItem('cuidalia_zona_activa');
+    } catch { }
     this.store.dispatch(AppActions.setZonaSeleccionada({ zona: next || null }));
     this.aplicarFiltros();
+  }
+
+  formatearEtiquetaZona(zona: string): string {
+    const match = zona.match(/(\d+)\s*$/);
+    if (match) {
+      const num = match[1].padStart(2, '0');
+      return `Zona ${num} · ${zona}`;
+    }
+    return zona;
   }
 
   private actualizarZonasDisponibles() {
@@ -157,6 +178,14 @@ export class InfoPanelComponent implements OnInit, OnDestroy {
 
     if (this.zonasDisponibles.length <= 1 && this.zonaSeleccionada) {
       this.zonaSeleccionada = '';
+      try { localStorage.removeItem('cuidalia_zona_activa'); } catch { }
+      this.store.dispatch(AppActions.setZonaSeleccionada({ zona: null }));
+    } else if (
+      this.zonaSeleccionada &&
+      !this.zonasDisponibles.some(z => z.zona.toUpperCase() === this.zonaSeleccionada.toUpperCase())
+    ) {
+      this.zonaSeleccionada = '';
+      try { localStorage.removeItem('cuidalia_zona_activa'); } catch { }
       this.store.dispatch(AppActions.setZonaSeleccionada({ zona: null }));
     }
   }
